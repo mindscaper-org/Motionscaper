@@ -5,17 +5,13 @@ import test from 'node:test';
 import { extractJob } from './helpers/workflow-jobs.js';
 
 test('Motion candidate tags use desktop quality and Node gates without entering inherited publishers', async () => {
-	const workflow = await readFile(new URL('../.github/workflows/desktop-preview.yml', import.meta.url), 'utf8');
+	const workflow = await readFile(new URL('../.github/workflows/motionscaper-candidate.yml', import.meta.url), 'utf8');
 	for (const stage of ['alpha', 'beta', 'rc']) assert.ok(workflow.includes(`'motionscaper-v*-${stage}.*'`));
-	assert.match(extractJob(workflow, 'build'), /const product = release\?\.productId \?\?/u);
-	assert.match(extractJob(workflow, 'quality'), /release-products: \$\{\{ needs\.build\.outputs\.release-products \}\}/u);
-	const motion = extractJob(workflow, 'motionscaper-preview');
-	assert.match(motion, /needs: \[quality, tests\]/u);
-	assert.match(motion, /startsWith\(github.ref, 'refs\/tags\/motionscaper-v'\)/u);
-	assert.match(motion, /uses: \.\/\.github\/workflows\/motionscaper-desktop-preview.yml/u);
-	for (const job of ['publish-assistance-runtime-handoff', 'professional-native-source', 'soundscaper-project-library-lease-matrix']) {
-		assert.match(extractJob(workflow, job), /!startsWith\(github.ref, 'refs\/tags\/motionscaper-v'\)/u);
-	}
+	assert.match(extractJob(workflow, 'quality'), /uses: \.\/\.github\/workflows\/quality\.yml/u);
+	const packages = extractJob(workflow, 'package');
+	assert.match(packages, /needs: quality/u);
+	assert.match(packages, /uses: \.\/\.github\/workflows\/motionscaper-desktop-preview\.yml/u);
+	assert.doesNotMatch(workflow, /contents: write|gh release/u);
 });
 
 test('Motion preview packages exact helper results with own smoke and mandatory source inventory without publishing', async () => {
