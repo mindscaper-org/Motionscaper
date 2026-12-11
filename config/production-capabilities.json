@@ -63,7 +63,7 @@
 			"architecture": "x64",
 			"packageGate": "smoke-tested",
 			"evidence": [
-				".github/workflows/desktop-preview.yml"
+				"evidence/repository-split/workflows/desktop-preview.yml"
 			]
 		},
 		{
@@ -71,7 +71,7 @@
 			"architecture": "arm64",
 			"packageGate": "smoke-tested",
 			"evidence": [
-				".github/workflows/desktop-preview.yml"
+				"evidence/repository-split/workflows/desktop-preview.yml"
 			]
 		},
 		{
@@ -79,7 +79,7 @@
 			"architecture": "arm64",
 			"packageGate": "smoke-tested",
 			"evidence": [
-				".github/workflows/desktop-preview.yml"
+				"evidence/repository-split/workflows/desktop-preview.yml"
 			]
 		},
 		{
@@ -92,7 +92,7 @@
 				"scripts/desktop-smoke.mjs",
 				"tests/desktop-smoke-probe.test.js",
 				"tests/desktop-smoke.test.js",
-				".github/workflows/desktop-preview.yml"
+				"evidence/repository-split/workflows/desktop-preview.yml"
 			]
 		},
 		{
@@ -100,7 +100,7 @@
 			"architecture": "arm64",
 			"packageGate": "smoke-tested",
 			"evidence": [
-				".github/workflows/desktop-preview.yml"
+				"evidence/repository-split/workflows/desktop-preview.yml"
 			]
 		}
 	],
@@ -192,7 +192,7 @@
 						"tests/desktop-smoke-probe.test.js",
 						"tests/desktop-project-library-lease-matrix.test.js",
 						"tests/desktop-project-library-lease-smoke.test.js",
-						".github/workflows/desktop-preview.yml",
+						"evidence/repository-split/workflows/desktop-preview.yml",
 						"src/soundscaper/editor-project.ts",
 						"src/soundscaper/editor-project-runtime-profile.ts",
 						"src/soundscaper/editor-controller.ts",
@@ -592,7 +592,7 @@
 						"tests/desktop-project-library-lease-smoke.test.js",
 						"tests/desktop-smoke.test.js",
 						"tests/desktop-smoke-probe.test.js",
-						".github/workflows/desktop-preview.yml",
+						"evidence/repository-split/workflows/desktop-preview.yml",
 						"src/framescaper/editor-project.ts",
 						"src/framescaper/editor-controller.ts",
 						"src/framescaper/editor-project-runtime-profile.ts",

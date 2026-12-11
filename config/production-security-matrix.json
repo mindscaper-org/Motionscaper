@@ -2009,7 +2009,7 @@
 				},
 				{
 					"kind": "workflow",
-					"path": ".github/workflows/desktop-preview.yml"
+					"path": "evidence/repository-split/workflows/desktop-preview.yml"
 				},
 				{
 					"kind": "implementation",
@@ -2642,7 +2642,7 @@
 				},
 				{
 					"kind": "workflow",
-					"path": ".github/workflows/desktop-preview.yml"
+					"path": "evidence/repository-split/workflows/desktop-preview.yml"
 				},
 				{
 					"kind": "test",
@@ -5193,7 +5193,7 @@
 						},
 						{
 							"kind": "workflow",
-							"path": ".github/workflows/desktop-preview.yml"
+							"path": "evidence/repository-split/workflows/desktop-preview.yml"
 						}
 					],
 					"policyAuthority": "family-v1-active",
@@ -5253,7 +5253,7 @@
 						},
 						{
 							"kind": "workflow",
-							"path": ".github/workflows/desktop-preview.yml"
+							"path": "evidence/repository-split/workflows/desktop-preview.yml"
 						}
 					],
 					"policyAuthority": "family-v1-active",
@@ -8450,7 +8450,7 @@
 						},
 						{
 							"kind": "workflow",
-							"path": ".github/workflows/desktop-preview.yml"
+							"path": "evidence/repository-split/workflows/desktop-preview.yml"
 						}
 					],
 					"policyAuthority": "family-v1-active"
@@ -9165,7 +9165,7 @@
 						},
 						{
 							"kind": "workflow",
-							"path": ".github/workflows/desktop-preview.yml"
+							"path": "evidence/repository-split/workflows/desktop-preview.yml"
 						},
 						{
 							"kind": "implementation",
@@ -14164,7 +14164,7 @@
 						},
 						{
 							"kind": "workflow",
-							"path": ".github/workflows/desktop-preview.yml"
+							"path": "evidence/repository-split/workflows/desktop-preview.yml"
 						}
 					],
 					"policyAuthority": "family-v1-active"
@@ -15880,7 +15880,7 @@
 						},
 						{
 							"kind": "workflow",
-							"path": ".github/workflows/desktop-preview.yml"
+							"path": "evidence/repository-split/workflows/desktop-preview.yml"
 						}
 					],
 					"policyAuthority": "family-v1-active"

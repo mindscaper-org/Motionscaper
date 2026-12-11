@@ -18,7 +18,7 @@ test('every native payload is produced by repository CI or target packaging', ()
 test('commented-out CI commands and broken per-target rows cannot satisfy the producer audit', async () => {
 	const fixture = await producerFixture();
 	try {
-		const workflowPath = join(fixture, '.github/workflows/framescaper-openfx-native-build.yml');
+		const workflowPath = join(fixture, 'evidence/repository-split/workflows/framescaper-openfx-native-build.yml');
 		const source = await readFile(workflowPath, 'utf8');
 		await writeFile(workflowPath, source
 			.replace('node scripts/build-framescaper-openfx-host.mjs',
@@ -34,7 +34,7 @@ test('commented-out CI commands and broken per-target rows cannot satisfy the pr
 test('the native producer audit requires the macOS verifier and its authenticated handoff', async () => {
 	const fixture = await producerFixture();
 	try {
-		const path = join(fixture, '.github/workflows/soundscaper-professional-native-build.yml');
+		const path = join(fixture, 'evidence/repository-split/workflows/soundscaper-professional-native-build.yml');
 		const workflow = await readFile(path, 'utf8');
 		await writeFile(path, workflow.replace('needs.build-macos.outputs.handoff-sha256', "'unchecked'"));
 		const audit = auditNativePayloadProducers(fixture);
@@ -124,7 +124,7 @@ test('native producer audit rejects repeated pipeline inputs', async () => {
 test('package generation binds helper-backed targets and its platform environment', async () => {
 	const fixture = await producerFixture();
 	try {
-		const workflowPath = join(fixture, '.github/workflows/desktop-nightly-tests.yml');
+		const workflowPath = join(fixture, 'evidence/repository-split/workflows/desktop-nightly-tests.yml');
 		const workflow = await readFile(workflowPath, 'utf8');
 		await writeFile(workflowPath, workflow
 			.replaceAll('          SOUNDSCAPER_DESKTOP_TARGET_ARCH: ${{ matrix.target.arch }}',
