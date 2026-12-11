@@ -1,8 +1,6 @@
 name: Motionscaper package inventory
 
 on:
-  push:
-    tags: ['motionscaper-v*-alpha.*', 'motionscaper-v*-beta.*', 'motionscaper-v*-rc.*']
   workflow_call:
     inputs:
       expected-channel:
