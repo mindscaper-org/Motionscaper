@@ -110,7 +110,9 @@ test('Motion dependency helper preserves include paths and existing output when 
 	assert.equal(result.status, 0, result.stderr);
 	assert.equal(readFileSync(destination, 'utf8'), expected(target));
 	assert.match(result.stderr, /unrelated diagnostic/u);
-	const failed = spawnSync('bash', [helper, target, destination, 'bash', '-c', 'printf "incomplete\n"; exit 7'], options);
+	const failingCompiler = join(root, 'failing compiler.sh');
+	writeFileSync(failingCompiler, 'printf "incomplete\\n"\nexit 7\n');
+	const failed = spawnSync('bash', [helper, target, destination, 'bash', failingCompiler], options);
 	assert.ifError(failed.error);
 	assert.equal(failed.signal, null);
 	assert.equal(failed.status, 7, failed.stderr);

@@ -8,7 +8,7 @@ import { createContext, runInContext } from 'node:vm';
 import { crc32, deflateSync } from 'node:zlib';
 import test, { mock } from 'node:test';
 import type { Page } from '@playwright/test';
-import { motionSustainedOpfsSource, readMotionSustainedDestination } from '../scripts/performance/motionscaper-sustained-opfs.ts';
+import { installMotionSustainedOpfs, readMotionSustainedDestination } from '../scripts/performance/motionscaper-sustained-opfs.ts';
 import { verifyMotionSustainedPng } from '../scripts/performance/motionscaper-sustained-png.ts';
 import { motionTarFileHeader, motionTarPadding } from '../src/common/editor/motion-tar.ts';
 
@@ -120,7 +120,8 @@ test('Motion serialized OPFS adapter awaits one real file write, records close, 
 		async removeEntry() { await rm(root, { recursive: true }); },
 	}; } } }, WritableStream, Uint8Array, DOMException });
 	try {
-		runInContext(motionSustainedOpfsSource({ directoryName: 'motion-owned' }), context);
+		const install = runInContext(`(${installMotionSustainedOpfs.toString()})`, context) as typeof installMotionSustainedOpfs;
+		install({ directoryName: 'motion-owned' });
 		await runInContext(`(async()=>{await __motionSustainedDestination.prepare('sequence.tar'); const h=await showSaveFilePicker({suggestedName:'actual.tar'}); const w=(await h.createWritable()).getWriter(); await w.write(new Uint8Array(150000)); await w.close();})()`, context);
 		const first = runInContext('__motionSustainedDestination.snapshot()', context) as { bytes: number; writes: number; closed: boolean; maxOutstandingWrites: number };
 		assert.equal(first.bytes, 150000); assert.equal(first.writes, 3); assert.equal(first.closed, true); assert.equal(first.maxOutstandingWrites, 1); assert.equal(maximum, 1);
