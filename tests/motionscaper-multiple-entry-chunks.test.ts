@@ -11,9 +11,9 @@ test('single-entry editors retain bridge copy in the shared catalog without anot
 	const inventory = '/fixture/src/common/i18n/editor-copy-inventory.ts';
 	const copy = '/fixture/src/common/i18n/editor-motion-link-bridge-copy.ts';
 	const modules: Readonly<Record<string, string>> = {
-		[main]: `globalThis.loadEditor = () => import('${bootstrap}'); globalThis.site = ${JSON.stringify('main '.repeat(5_000))};`,
-		[bootstrap]: `import { english } from '${inventory}'; globalThis.editor = english + ${JSON.stringify('editor '.repeat(4_000))};`,
-		[inventory]: `import { copy } from '${copy}'; export const english = copy + ${JSON.stringify('catalog '.repeat(4_000))};`,
+		[main]: `globalThis.loadEditor = () => import('${bootstrap}'); globalThis.site = "${'main '.repeat(5_000)}";`,
+		[bootstrap]: `import { english } from '${inventory}'; globalThis.editor = english + "${'editor '.repeat(4_000)}";`,
+		[inventory]: `import { copy } from '${copy}'; export const english = copy + "${'catalog '.repeat(4_000)}";`,
 		[copy]: 'export const copy = "composition-link-instructions";',
 	};
 	const bundle = await rolldown({
@@ -56,8 +56,8 @@ test('Motion and successor main pages do not eagerly load the separate compositi
 	// Retained entry payloads exceed the real 20 KB group threshold. Both entries
 	// share an initial dependency, but their private code must remain independent.
 	const modules: Readonly<Record<string, string>> = {
-		[main]: `import { product } from '${identity}'; globalThis.main = product + ${JSON.stringify('main '.repeat(5_000))};`,
-		[bridge]: `import { product } from '${identity}'; import { wire } from '${wire}'; import { copy } from '${copy}'; globalThis.bridge = product + wire + copy + ${JSON.stringify('bridge '.repeat(5_000))};`,
+		[main]: `import { product } from '${identity}'; globalThis.main = product + "${'main '.repeat(5_000)}";`,
+		[bridge]: `import { product } from '${identity}'; import { wire } from '${wire}'; import { copy } from '${copy}'; globalThis.bridge = product + wire + copy + "${'bridge '.repeat(5_000)}";`,
 		[wire]: 'export const wire = "composition-link-protocol";',
 		[copy]: 'export const copy = "composition-link-instructions";',
 		[identity]: 'export const product = "shared-product-identity";',

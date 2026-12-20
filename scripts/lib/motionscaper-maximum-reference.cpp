@@ -7,6 +7,7 @@ extern "C" {
 #include <libavutil/mem.h>
 #include <libswscale/swscale.h>
 }
+#include <cstddef>
 #include <cstdint>
 #include <bit>
 #include <algorithm>
@@ -92,7 +93,7 @@ int main(int argc, char** argv) {
 				require(sws, "Reference converter unavailable"); const auto* matrix = sws_getCoefficients(SWS_CS_ITU709);
 				const int configured = sws_setColorspaceDetails(sws, matrix, 0, matrix, 1, 0, 1 << 16, 1 << 16);
 				if (configured < 0) { sws_freeContext(sws); throw std::runtime_error("Reference matrix unavailable"); }
-				std::vector<std::uint16_t> pixels(width * height * 4);
+				std::vector<std::uint16_t> pixels(static_cast<std::size_t>(width) * height * 4);
 				std::uint8_t* output[] = {reinterpret_cast<std::uint8_t*>(pixels.data()), nullptr, nullptr, nullptr}; const int stride[] = {width * 8, 0, 0, 0};
 				const int rows = sws_scale(sws, f.data, f.linesize, 0, height, output, stride); sws_freeContext(sws); require(rows == height, "Incomplete reference picture");
 				std::vector<float> row(width * 4);

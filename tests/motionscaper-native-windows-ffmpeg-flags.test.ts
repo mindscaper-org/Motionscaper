@@ -216,7 +216,8 @@ test('Windows FFmpeg flags adaptation refuses mixed line endings without changin
 	const directory = mkdtempSync(join(tmpdir(), 'motion-ffmpeg-flags-mixed-'));
 	context.after(() => rmSync(directory, { recursive: true, force: true }));
 	const file = join(directory, 'configure');
-	const original = Buffer.from(fixture.replace('\n', '\r\n'));
+	const firstLineEnd = fixture.indexOf('\n');
+	const original = Buffer.from(`${fixture.slice(0, firstLineEnd)}\r${fixture.slice(firstLineEnd)}`);
 	writeFileSync(file, original);
 	const result = adapt(file);
 	assert.notEqual(result.status, 0);
