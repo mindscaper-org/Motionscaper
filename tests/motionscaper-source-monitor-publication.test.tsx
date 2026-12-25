@@ -26,7 +26,13 @@ for (const change of ['source', 'reopen', 'project'] as const) for (const cleanu
 			view: () => ({ sourceId, openRevision, positionFrame, sourceFrameCount: 120, frameRate: { num: 30, den: 1 }, mediaSeconds: positionFrame / 30 }),
 			seek(value: number) { published.push(value); positionFrame = value; },
 		};
-		const controller = { getSnapshot: () => snapshot, actions: { video: { sourceMonitor, getSourceVisualData: () => ({ available: true }) } } };
+		const telemetry = { positionFrame: 0 };
+		const controller = {
+			getSnapshot: () => snapshot,
+			getTelemetrySnapshot: () => telemetry,
+			subscribeTelemetry: () => () => undefined,
+			actions: { video: { sourceMonitor, getSourceVisualData: () => ({ available: true }) } },
+		};
 		bindProductVideoVisualPreviewRuntime(controller, createProductVideoVisualPreviewRuntime(async () => null, undefined, undefined, {
 			ownsSource: () => true,
 			createFrame: ({ signal }) => new Promise<Frame>(resolve => pending.push({ signal, resolve })),
