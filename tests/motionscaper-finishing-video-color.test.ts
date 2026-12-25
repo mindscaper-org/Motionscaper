@@ -76,7 +76,7 @@ test('Motion finishing planar encode retains close and cancellation semantics', 
 		const h = harness([0, 0, 255, 255], mode === 'abort' ? { abort: new AbortController() } : { failEncode: true });
 		await assert.rejects(produceVideoWebCodecsChunks({ ...h.request, ...{ rgbaOutput: output } }), mode === 'abort' ? /abort/iu : /encode refused/u);
 		assert.equal(h.frames.length, 1); assert.equal(h.frames[0]!.init.format, 'I420');
-		assert.equal(h.frames[0]!.closed, 1); assert.deepEqual(h.counts(), { closed: 1, writes: mode === 'abort' ? 1 : 0 });
+		assert.equal(h.frames[0]!.closed, 1); assert.deepEqual(h.counts(), { closed: 1, writes: 0 });
 	}
 });
 

@@ -122,7 +122,15 @@ test('eager successor inspection keeps the actual archive ZIP imports behind arc
 		[input]: `export async function withScapeProjectInput(value, signal, action) { return action(await (await import('${reader}')).read(value, signal)); }`,
 		[reader]: `import { ZipReader } from '${zip}'; export const read = value => new ZipReader(value);`,
 		[zip]: `globalThis.zipLoaded = ${JSON.stringify('zip-codecs '.repeat(3_000))}; export class ZipWriter {} export class ZipReader {} export class BlobWriter {} export class TextReader {}`,
-		[shared]: 'export const sha256 = {}, bytesToHex = globalThis.bytesToHex, createBlobScapeArchiveByteSource = globalThis.byteSource, assertScapeArchiveByteSource = globalThis.assertByteSource, readScapeArchiveByteRange = globalThis.byteRange, copyScapeArchiveEntry = globalThis.copyEntry, readScapeArchiveEnvelope = globalThis.envelope, EXTERNAL_MEDIA_ENCODING = "external", verifyScapeAssetBytes = globalThis.verifyAsset, indexScapeProjectAssets = globalThis.indexAssets, indexScapeProjectTimingAssets = globalThis.indexTiming, cloneFramescaperProject = globalThis.cloneProject, createFramescaperScapeProjectAssetExtension = globalThis.assetExtension, FRAMESCAPER_PROJECT_RUNTIME_PROFILE = {}, normalizeFramescaperSuccessorProject = globalThis.normalizeProject;',
+		[shared]: `export const sha256 = {}, bytesToHex = globalThis.bytesToHex,
+			createBlobScapeArchiveByteSource = globalThis.byteSource, assertScapeArchiveByteSource = globalThis.assertByteSource,
+			readScapeArchiveByteRange = globalThis.byteRange, copyScapeArchiveEntry = globalThis.copyEntry,
+			readScapeArchiveEnvelope = globalThis.envelope, EXTERNAL_MEDIA_ENCODING = "external",
+			verifyScapeAssetBytes = globalThis.verifyAsset, indexScapeProjectAssets = globalThis.indexAssets,
+			indexScapeProjectTimingAssets = globalThis.indexTiming, indexScapeTimingReferences = globalThis.indexTimingReferences,
+			cloneFramescaperProject = globalThis.cloneProject, createFramescaperScapeProjectAssetExtension = globalThis.assetExtension,
+			FRAMESCAPER_ARCHIVE_CHUNK_BYTES = 65536, FRAMESCAPER_PROJECT_RUNTIME_PROFILE = {},
+			normalizeFramescaperSuccessorProject = globalThis.normalizeProject;`,
 	};
 	const chunks = await generate(modules, main), eager = reached(chunks, main);
 	assert.ok(eager.has(writer), 'the real inspection API remains synchronously importable');
