@@ -122,7 +122,8 @@ test('Composition Canvas clears a direct-edit failure when switching to another 
 	const manager = page.getByRole('dialog', { name: 'Compositions', exact: true });
 	await manager.getByLabel('Composition name', { exact: true }).fill('Independent composition');
 	await manager.getByRole('button', { name: 'Create Empty Composition', exact: true }).click();
-	await expect(manager.getByRole('option', { name: 'Independent composition', exact: true })).toBeAttached();
+	const compositions = manager.getByRole('combobox', { name: 'Composition', exact: true });
+	await expect(compositions.locator('option').filter({ hasText: /^Independent composition$/u })).toHaveCount(1);
 	await manager.getByRole('button', { name: 'Close', exact: true }).last().click();
 	await menu(page, 'Layer', 'Paths and Motion');
 	const paths = page.getByRole('dialog', { name: 'Paths and Motion', exact: true });
