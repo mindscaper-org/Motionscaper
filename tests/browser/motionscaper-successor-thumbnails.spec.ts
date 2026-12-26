@@ -45,7 +45,8 @@ const projection=playback.projectForPlayback(project).project;
 const projected=runtime.projectForRuntimeConsumers(project); const timelineClip=projected.clips[0];
 const visual=Object.freeze({available:true});const copy=bundledCatalogForLocale('en');let position=0,sourceId='linked',markIn=null;let paint=()=>{};
 let snapshot=Object.freeze({project,readOnly:false});
-const controller={getSnapshot:()=>snapshot,actions:{projectBin:{getVisualData:()=>visual,instanceCount:()=>1,stopPreview(){}},video:{getClipVisualData:()=>visual,getSourceVisualData:()=>visual,sourceMonitor:{view:()=>({sourceId,sourceName:'Saved Scene',markIn,positionFrame:position,sourceFrameCount:120,openRevision:1,frameRate:offer.output.frameRate,mediaSeconds:position*1001/30000,timecodeLabel:String(position)}),seek(frame){position=Math.max(0,Math.min(119,frame));paint();},step(delta){this.seek(position+delta);},markIn(){markIn=position;paint();},markOut(){},clearMarks(){}}},edit:{commit(){}}}};
+const telemetry = Object.freeze({ positionFrame: 0 });
+const controller={getSnapshot:()=>snapshot,getTelemetrySnapshot:()=>telemetry,subscribeTelemetry:()=>()=>{},actions:{projectBin:{getVisualData:()=>visual,instanceCount:()=>1,stopPreview(){}},video:{getClipVisualData:()=>visual,getSourceVisualData:()=>visual,sourceMonitor:{view:()=>({sourceId,sourceName:'Saved Scene',markIn,positionFrame:position,sourceFrameCount:120,openRevision:1,frameRate:offer.output.frameRate,mediaSeconds:position*1001/30000,timecodeLabel:String(position)}),seek(frame){position=Math.max(0,Math.min(119,frame));paint();},step(delta){this.seek(position+delta);},markIn(){markIn=position;paint();},markOut(){},clearMarks(){}}},edit:{commit(){}}}};
 bindFramescaperSuccessorCompositionPreview({controller,store,readAsset:async()=>{throw Error('No original in solid scene');}});
 const root=createRoot(document.getElementById('root'));
 paint=()=>root.render(React.createElement(React.Fragment,null,

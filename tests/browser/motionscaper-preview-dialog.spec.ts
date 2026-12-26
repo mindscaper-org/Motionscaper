@@ -10,6 +10,26 @@ async function menu(page: Page, top: string, command: string): Promise<void> {
 }
 
 test('menu-opened motion preview paints real alpha pixels, seeks, plays and releases its worker on close', async ({ page }: { page: Page }) => {
+	await page.addInitScript(() => {
+		const active = new WeakMap<Worker, { terminated: boolean }>();
+		const observations: { terminated: boolean }[] = [];
+		globalThis.Worker = class extends Worker {
+			constructor(url: string | URL, options?: WorkerOptions) {
+				super(url, options);
+				if (options?.name === 'motionscaper-composition-preview') {
+					const observation = { terminated: false };
+					active.set(this, observation); observations.push(observation);
+				}
+			}
+			override terminate() {
+				super.terminate();
+				const observation = active.get(this);
+				if (observation) observation.terminated = true;
+			}
+		};
+		Object.assign(globalThis, { readMotionWorkerTermination: () => observations.map(worker => worker.terminated) });
+	});
+	const workerTermination = () => page.evaluate(() => (globalThis as typeof globalThis & { readMotionWorkerTermination(): boolean[] }).readMotionWorkerTermination());
 	await page.goto('/embed/en/');
 	await menu(page, 'File', 'New Composition');
 	await page.getByLabel('Width', { exact: true }).fill('64'); await page.getByLabel('Height', { exact: true }).fill('64');
@@ -17,12 +37,15 @@ test('menu-opened motion preview paints real alpha pixels, seeks, plays and rele
 	await page.getByRole('button', { name: 'Create', exact: true }).click();
 	await expect(page.getByRole('dialog')).toHaveCount(0);
 	await expect(page.locator('canvas.motionscaper-preview-canvas')).toHaveCount(0);
-	expect(page.workers()).toHaveLength(0);
+	expect(await workerTermination()).toEqual([]);
 	await menu(page, 'Layer', 'New Solid');
 	await page.getByLabel('Width', { exact: true }).fill('32'); await page.getByLabel('Height', { exact: true }).fill('32');
 	await page.getByLabel('Fill color', { exact: true }).fill('#ff0000'); await page.getByLabel('Opacity (%)', { exact: true }).fill('50');
 	await page.getByRole('button', { name: 'Create', exact: true }).click();
 	await expect(page.getByRole('dialog')).toHaveCount(0);
+	await expect(page.locator('[data-motion-canvas-preview]')).toHaveAttribute('data-motion-rendered', /^\d+$/u);
+	const workspace = await workerTermination();
+	expect(workspace).toEqual([false]);
 	await menu(page, 'View', 'Composition Preview');
 	const dialog = page.getByRole('dialog', { name: 'Composition Preview', exact: true });
 	const canvas = dialog.locator('canvas');
@@ -32,7 +55,7 @@ test('menu-opened motion preview paints real alpha pixels, seeks, plays and rele
 		return [Array.from(context.getImageData(8, 8, 1, 1).data), Array.from(context.getImageData(48, 48, 1, 1).data)];
 	});
 	expect(await pixels()).toEqual([[255, 0, 0, 128], [0, 0, 0, 0]]);
-	expect(page.workers().length).toBeGreaterThan(0);
+	expect((await workerTermination()).slice(workspace.length)).toEqual([false]);
 	await dialog.getByLabel('Frame', { exact: true }).fill('10');
 	await expect(canvas).toHaveAttribute('data-motion-frame', '10');
 	expect(await pixels()).toEqual([[255, 0, 0, 128], [0, 0, 0, 0]]);
@@ -45,7 +68,7 @@ test('menu-opened motion preview paints real alpha pixels, seeks, plays and rele
 	expect(await pixels()).toEqual([[255, 0, 0, 128], [0, 0, 0, 0]]);
 	await page.keyboard.press('Escape');
 	await expect(dialog).toHaveCount(0);
-	await expect.poll(() => page.workers().length).toBe(0);
+	await expect.poll(async () => (await workerTermination())[workspace.length]).toBe(true);
 	await expect(page.getByRole('menuitem', { name: 'View', exact: true })).toBeFocused();
 });
 

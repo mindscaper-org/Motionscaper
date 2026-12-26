@@ -40,7 +40,8 @@ test('native import rejects malformed AEPX and opens the pinned XML project with
 	await dialog.getByRole('button', { name: 'Review Import', exact: true }).click();
 	await expect(dialog.getByRole('region', { name: 'Conversion report', exact: true })).toContainText('Native AEPX import decoded 6 compositions');
 	await expect(dialog.getByLabel('Original font face file — TimesNewRomanPSMT')).toBeVisible();
-	await dialog.getByRole('button', { name: 'Close', exact: true }).last().click(); await expect(page.locator('[data-motion-project-title]')).toHaveCount(0);
+	await dialog.getByRole('button', { name: 'Close', exact: true }).last().click(); await expect(dialog).toBeHidden();
+	await expect(page.locator('[data-motion-project-title]')).toHaveText('Untitled Composition');
 });
 
 test('native AEP editable text retains a fractional style and one styled line break without a hidden font requirement', async ({ page }) => {

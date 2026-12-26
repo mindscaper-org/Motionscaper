@@ -19,7 +19,8 @@ test('M02 competing Motion windows retain one recovery owner and release its pro
 	expect(locks.some(name => name?.startsWith('kw-media-audio-editor-lock:'))).toBe(false);
 	const peer = await context.newPage(); await peer.goto('/embed/en/'); await menu(peer, 'File', 'Project Library');
 	await peer.getByRole('button', { name: 'Recover unsaved changes', exact: true }).click();
-	await expect(peer.getByRole('alert')).toBeVisible(); await expect(peer.locator('[data-motion-project-title]')).toHaveCount(0);
+	await expect(peer.getByRole('alert')).toBeVisible();
+	await expect(peer.locator('[data-motion-project-title]')).toHaveText('Untitled Composition');
 	await page.close();
 	await peer.getByRole('button', { name: 'Recover unsaved changes', exact: true }).click();
 	await expect(peer.locator('[data-motion-project-title]')).toHaveText('Retained recovery');

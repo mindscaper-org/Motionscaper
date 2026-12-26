@@ -12,8 +12,11 @@ async function create(page: Page): Promise<void> {
 	await page.getByLabel('Fill color', { exact: true }).fill('#ff0000'); await page.getByRole('button', { name: 'Create', exact: true }).click(); await expect(page.getByRole('dialog')).toHaveCount(0);
 }
 async function opacity(page: Page, frame: number): Promise<number> {
-	await menu(page, 'View', 'Composition Preview'); const canvas = page.getByRole('dialog').locator('canvas'); await expect(canvas).toHaveAttribute('data-motion-frame', '0');
-	await page.getByLabel('Frame', { exact: true }).fill(String(frame)); await expect(canvas).toHaveAttribute('data-motion-frame', String(frame));
+	await menu(page, 'View', 'Composition Preview');
+	const preview = page.getByRole('dialog', { name: 'Composition Preview', exact: true });
+	const canvas = preview.locator('canvas'); await expect(canvas).toHaveAttribute('data-motion-frame', '0');
+	await preview.getByRole('textbox', { name: 'Frame', exact: true }).fill(String(frame));
+	await expect(canvas).toHaveAttribute('data-motion-frame', String(frame));
 	const alpha = await canvas.evaluate((element: HTMLCanvasElement) => element.getContext('2d')!.getImageData(50, 50, 1, 1).data[3]!); await close(page); return alpha;
 }
 test('stable property expressions render, bake atomically, undo and survive reopening', async ({ page }: { page: Page }) => {
