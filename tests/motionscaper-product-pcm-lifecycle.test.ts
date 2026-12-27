@@ -19,7 +19,7 @@ function fixture() {
 	const runtime: SourceLifecycleServiceRuntime<unknown, typeof project, Provider> = {
 		MAXIMUM_WAVEFORM_PCM_WINDOW_ENTRIES: 2, MAXIMUM_WAVEFORM_PCM_WINDOW_FRAMES: 100, SHORT_SOURCE_AUDIO_BUFFER_MAX_BYTES: 1024,
 		activateVideoSource: refusal, allProjectClips: value => value.clips, audioBufferChannels: () => [], clipSourceWindowRange: (_clip, startFrame, endFrame) => ({ startFrame, endFrame }),
-		clipWaveformPcmRequests: new Map(), clipWaveformPcmWindows: new Map(), copy: {}, createStoredChunkProviderCandidate: () => { throw new Error('No stored source candidacy'); },
+		clipWaveformPcmRequests: new Map(), copy: {}, createStoredChunkProviderCandidate: () => { throw new Error('No stored source candidacy'); },
 		resolveProductAudioSource: request => resolver(request),
 		engine: { getAudioContext: refusal, setChunkSources: () => undefined }, findClip: (value, id) => value.clips.find(clip => clip.id === id), findSource: (value, id) => value.sources.find(source => source.id === id),
 		generateStoredWaveformPeaks: refusal, generateWaveformPeaks: refusal, getProject: () => live,
