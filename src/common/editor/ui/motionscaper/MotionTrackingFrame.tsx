@@ -6,10 +6,11 @@ import { motionTrackingSourceTime } from '../../motion-tracking-authority.ts';
 import { createMotionMediaProvider } from '../../motion-media-provider.ts';
 import { motionSurfaceToRgba8 } from '../../motion-surface.ts';
 import { loadMotionscaperAssetBytes, type MotionAssetReader } from '../../../../motionscaper/editor-render-resources.ts';
+import { clamp, clampUpperFirst } from '../../../foundation/number-clamp.ts';
 interface Drag { readonly pointerId: number; readonly index: number; readonly original: readonly MotionVector2[] }
 function stepPixel(position: number, movement: number, extent: number) {
-	if (movement > 0) return Math.max(position, Math.min(position + movement, extent - 1));
-	return movement < 0 ? Math.min(position, Math.max(position + movement, 0)) : position;
+	if (movement > 0) return clamp(position + movement, position, extent - 1);
+	return movement < 0 ? clampUpperFirst(position + movement, 0, position) : position;
 }
 export default function MotionTrackingFrame({ copy, source, store, frame, points, disabled, onPoints }: Readonly<{
 	copy: Readonly<Record<string, string>>; source: MotionTrackingSource; store: MotionAssetReader; frame: number;

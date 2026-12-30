@@ -16,6 +16,7 @@ import { motionTrackingReadiness } from '../../motion-tracking-admission.ts';
 import { createMotionMediaProvider } from '../../motion-media-provider.ts';
 import type { MotionVector2 } from '../../motion-property.ts';
 import { parseMotionNumberInput } from './motion-exact-input.ts';
+import { clamp } from '../../../foundation/number-clamp.ts';
 type Mode = MotionTrackingSettings['mode'];
 function seeds(width: number, height: number, mode: Mode): readonly MotionVector2[] {
 	return mode === 'point' ? [[Math.floor(width / 3), Math.floor(height / 3)]] : [[width / 4, height / 4], [width * 3 / 4, height / 4], [width * 3 / 4, height * 3 / 4], [width / 4, height * 3 / 4]];
@@ -56,7 +57,7 @@ export default function MotionTrackingDialog({ copy, project, store, busy, canUn
 		if (result) {
 			const at = changed ? result.settings.firstFrame : frame; const current = result.samples.find(item => item.frame === at);
 			if (changed) setFrame(at); setPoints(current?.status === 'lost' ? result.settings.points : current?.points ?? result.settings.points);
-		} else if (source && changed) { setPoints(seeds(source.asset.width, source.asset.height, mode)); setFirst(String(Math.max(0, Math.ceil(source.layer.inFrame.num / source.layer.inFrame.den)))); setCount(String(Math.max(1, Math.min(30, Math.floor(source.layer.outFrame.num / source.layer.outFrame.den) - Math.ceil(source.layer.inFrame.num / source.layer.inFrame.den))))); }
+		} else if (source && changed) { setPoints(seeds(source.asset.width, source.asset.height, mode)); setFirst(String(Math.max(0, Math.ceil(source.layer.inFrame.num / source.layer.inFrame.den)))); setCount(String(clamp(Math.floor(source.layer.outFrame.num / source.layer.outFrame.den) - Math.ceil(source.layer.inFrame.num / source.layer.inFrame.den), 1, 30))); }
 	}, [result, source, mode, frame, composition.id]);
 	const run = async (operation: () => Promise<void>) => {
 		setWorking(true); setError(null); setStatus(null);
