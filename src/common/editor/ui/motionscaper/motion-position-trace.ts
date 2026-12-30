@@ -5,7 +5,7 @@ import type { MotionSpatialProperty } from '../../motion-spatial-edit.ts';
 import { compareRationals, type Rational } from '../../timeline-time.ts';
 import { graphFrame, graphNumber } from './motion-graph-geometry.ts';
 
-const positionId = ({ num, den }: Rational): string => `${num}/${den}`;
+const positionId = ({ num, den }: Rational) => `${num}/${den}`;
 const SAMPLE_INTERVALS = 160;
 
 export function motionPositionTrace(curves: MotionSpatialProperty['curves'], anchors: readonly Rational[], duration: number,
@@ -31,7 +31,7 @@ export function motionPositionTrace(curves: MotionSpatialProperty['curves'], anc
 		const curve = curves[axis];
 		curve?.segments.forEach((segment, index) => {
 			if (segment.kind !== 'hold') return;
-			const start = curve.anchors[index]!, finish = curve.anchors[index + 1]!;
+			const start = curve.anchors[index], finish = curve.anchors[index + 1];
 			if (start.value === finish.value) return;
 			const key = positionId(finish.position);
 			holds.set(key, { ...holds.get(key), [axis]: start.value });

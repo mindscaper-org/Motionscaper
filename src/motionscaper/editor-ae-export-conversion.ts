@@ -23,13 +23,13 @@ export interface PreparedMotionscaperAeExport {
 	readonly media: readonly { readonly path: string; readonly asset: MotionAsset }[];
 }
 const preparedExports = new WeakSet<PreparedMotionscaperAeExport>();
-export function assertPreparedMotionscaperAeExport(value: PreparedMotionscaperAeExport): void {
+export function assertPreparedMotionscaperAeExport(value: PreparedMotionscaperAeExport) {
 	if (!preparedExports.has(value)) throw new TypeError('Review a Motion AE export before packaging it.');
 }
 const number = (value: Rational) => value.num / value.den;
 const extensions: Readonly<Record<string, string>> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/tiff': 'tiff', 'image/exr': 'exr',
 	'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm', 'video/x-matroska': 'mkv', 'video/x-msvideo': 'avi' };
-function flat(layer: MotionLayer): boolean {
+function flat(layer: MotionLayer) {
 	const { anchor, position, scale, rotation } = layer.transform;
 	return !layer.is3D && anchor.value[2] === 0 && !anchor.curves[2] && position.value[2] === 0 && !position.curves[2]
 		&& scale.value[2] === 1 && !scale.curves[2] && rotation.value[0] === 0 && rotation.value[1] === 0 && !rotation.curves[0] && !rotation.curves[1];

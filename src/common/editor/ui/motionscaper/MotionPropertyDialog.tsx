@@ -25,7 +25,7 @@ export default function MotionPropertyDialog({ copy, project, busy, canUndo, can
 	const [path, setPath] = useState('transform.position'); const [channel, setChannel] = useState(0); const [selected, setSelected] = useState<readonly Rational[]>([]);
 	const [at, setAt] = useState('0'); const [value, setValue] = useState('0'); const [delta, setDelta] = useState('1'); const [shape, setShape] = useState<InterpolationShape['kind']>('linear');
 	const [handles, setHandles] = useState<readonly string[]>(['', '', '', '']); const [error, setError] = useState<string | null>(null); const [working, setWorking] = useState(false);
-	const composition = project.compositions.find((entry) => entry.id === compositionId) ?? project.compositions[0]!;
+	const composition = project.compositions.find((entry) => entry.id === compositionId) ?? project.compositions[0];
 	const layer = composition.layers.find((entry) => entry.id === layerId) ?? composition.layers[0];
 	const properties = layer ? motionLayerProperties(layer).filter((entry): entry is typeof entry & { readonly property: MotionNumericProperty } => entry.property.kind !== 'path') : [];
 	const current = properties.find((entry) => entry.path === path) ?? properties[0]; const property = current?.property;
@@ -33,12 +33,12 @@ export default function MotionPropertyDialog({ copy, project, busy, canUndo, can
 	const channelLabels = property?.kind === 'color' ? ['r', 'g', 'b', 'a'] : count === 1 ? ['value'] : ['x', 'y', 'z'];
 	const content = property ? motionPropertyChannel(property, activeChannel) : null; const curve = content?.curve;
 	const chosen = selected.filter((position) => curve?.anchors.some((anchor) => compareRationals(anchor.position, position) === 0));
-	const from = chosen.length === 1 ? curve?.anchors.findIndex((anchor) => compareRationals(anchor.position, chosen[0]!) === 0) ?? -1 : -1;
+	const from = chosen.length === 1 ? curve?.anchors.findIndex((anchor) => compareRationals(anchor.position, chosen[0]) === 0) ?? -1 : -1;
 	const begin = from >= 0 ? curve?.anchors[from] : undefined; const end = from >= 0 ? curve?.anchors[from + 1] : undefined;
 	const segment = from >= 0 ? curve?.segments[from] : undefined;
 	const disabled = busy || working;
 	const reset = () => { setSelected([]); setHandles(['', '', '', '']); setError(null); };
-	const run = async (operation: () => Promise<void>) => { setError(null); setWorking(true); try { await operation(); } catch (failure) { setError(failure instanceof Error ? failure.message : copy.motionscaperFailed!); } finally { setWorking(false); } };
+	const run = async (operation: () => Promise<void>) => { setError(null); setWorking(true); try { await operation(); } catch (failure) { setError(failure instanceof Error ? failure.message : copy.motionscaperFailed); } finally { setWorking(false); } };
 	const edit = (create: () => MotionscaperPropertyEdit) => {
 		if (!layer || !current) return;
 		void run(async () => { await onEdit(createMotionscaperPropertyCommands({ project, compositionId: composition.id, layerId: layer.id, propertyPath: current.path, edit: create() })); });

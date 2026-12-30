@@ -69,7 +69,7 @@ export function createMotionAeRenderStream(options: Readonly<{
 	});
 	return { writable, assertComplete() { if (state !== 'closed') throw new Error('AE rendered sequence is not complete.'); } };
 }
-function assertPng(bytes: Uint8Array, plan: MotionRenderPlan): void {
+function assertPng(bytes: Uint8Array, plan: MotionRenderPlan) {
 	if (bytes.length < 33 || [137, 80, 78, 71, 13, 10, 26, 10].some((byte, index) => byte !== bytes[index])) throw new Error('AE rendered frame is not a PNG.');
 	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 	if (view.getUint32(8) !== 13 || view.getUint32(12) !== 0x49484452 || view.getUint32(16) !== plan.width || view.getUint32(20) !== plan.height || bytes[24] !== 8 || bytes[25] !== 6) throw new Error('AE rendered PNG does not match the pinned dimensions or 8-bit RGBA carrier.');

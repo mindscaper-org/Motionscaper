@@ -23,7 +23,7 @@ export interface MotionNativePayloadManifest {
 	readonly signing?: MotionNativeSigningProof;
 }
 export interface MotionNativeExecutable { readonly path: string; readonly manifest: MotionNativePayloadManifest }
-export function motionscaperNativePayloadPath(target: MotionNativePayloadTarget): string {
+export function motionscaperNativePayloadPath(target: MotionNativePayloadTarget) {
 	return `runtime/motionscaper-media-host/motionscaper-media-host${target.startsWith('win-') ? '.exe' : ''}`;
 }
 export function parseMotionscaperNativePayload(value: unknown): MotionNativePayloadManifest {
@@ -44,7 +44,7 @@ export function parseMotionscaperNativePayload(value: unknown): MotionNativePayl
 		target, helper: helper && Object.freeze(helper), ...(signing ? { signing } : {}) });
 }
 /** Release assembly must retain the genuine compile tuple even when codesign changes packaged bytes. */
-export function assertMotionscaperNativeCompileProvenance(payloadInput: unknown, expected: MotionNativeCompileProvenance): void {
+export function assertMotionscaperNativeCompileProvenance(payloadInput: unknown, expected: MotionNativeCompileProvenance) {
 	const payload = parseMotionscaperNativePayload(payloadInput);
 	const original = payload.signing?.original ?? payload.helper;
 	if (!payload.helper || !original || payload.target !== expected.target || original.byteLength !== expected.byteLength
@@ -81,10 +81,10 @@ export async function loadMotionscaperNativeExecutable(resourcesRoot: string, ma
 	assertSoundscaperNativeBinaryArchitecture(bytes, manifest.target);
 	return Object.freeze({ path, manifest });
 }
-function record(value: unknown, keys: readonly string[]): Record<string, unknown> {
+function record(value: unknown, keys: readonly string[]) {
 	if (!value || typeof value !== 'object' || Array.isArray(value) || JSON.stringify(Object.keys(value).sort()) !== JSON.stringify([...keys].sort())) throw new Error('Motionscaper native payload fields are not closed.');
 	return value as Record<string, unknown>;
 }
-function digest(value: unknown): string {
+function digest(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f\d]{64}$/u.test(value)) throw new Error('Motionscaper native payload digest is invalid.'); return value;
 }

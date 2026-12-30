@@ -44,7 +44,7 @@ export async function assembleMotionRelease(options: { root: string; inputs: str
 			|| helperPin?.sha256 !== payload.helper.sha256 || helperPin.byteLength !== payload.helper.byteLength
 			|| manifestPin?.sha256 !== nativePayloadPin.sha256 || manifestPin.byteLength !== nativePayloadPin.byteLength) throw new Error('Motion release stage authority changed.');
 		const [platform, arch] = target.split('-');
-		assertMotionscaperPackagedSmoke(await readFile(join(root, 'smoke.txt'), 'utf8'), { platform: platform === 'mac' ? 'darwin' : platform === 'win' ? 'win32' : 'linux', arch: arch!, version, nativeProres: true });
+		assertMotionscaperPackagedSmoke(await readFile(join(root, 'smoke.txt'), 'utf8'), { platform: platform === 'mac' ? 'darwin' : platform === 'win' ? 'win32' : 'linux', arch: arch, version, nativeProres: true });
 		const targetEvidence = join(options.evidence, target); await mkdir(targetEvidence);
 		await copyFile(join(root, 'receipt.json'), join(targetEvidence, 'receipt.json'), 1);
 		for (const file of receipt.files) {
@@ -61,13 +61,13 @@ export async function assembleMotionRelease(options: { root: string; inputs: str
 	await writeFile(join(options.output, 'SHA256SUMS'), files.map(file => `${file.sha256}  ${file.path}\n`).join(''), { flag: 'wx' });
 	await writeFile(join(options.evidence, 'release-inventory.json'), `${JSON.stringify({ schemaVersion: 1, productId: 'motionscaper', tag: options.tag, channel: release.channel, sourceRevision: revision, applicationVersion: version, qualification: 'target-native-packaged-smoke; signing-and-installation-receipts-separate', files }, null, '\t')}\n`, { flag: 'wx' });
 }
-async function json(path: string): Promise<unknown> {
+async function json(path: string) {
 	const bytes = await pinMotionReleaseFile(resolve(path, '..'), path.split(/[\\/]/u).at(-1)!);
 	if (bytes.byteLength > 8 * 1024 * 1024) throw new Error('Motion release metadata exceeds its bound.');
 	return JSON.parse(await readFile(path, 'utf8')) as unknown;
 }
-export async function main(args = process.argv.slice(2)): Promise<void> {
-	const { values } = parseArgs({ args, options: Object.fromEntries(['inputs', 'native-results', 'output', 'evidence', 'source-inputs', 'tag', 'expected-channel'].map(key => [key, { type: 'string' as const }])) });
+export async function main(args = process.argv.slice(2)) {
+	const { values } = parseArgs({ args, options: Object.fromEntries(['inputs', 'native-results', 'output', 'evidence', 'source-inputs', 'tag', 'expected-channel'].map(key => [key, { type: 'string' }])) });
 	for (const key of ['inputs', 'native-results', 'output', 'evidence', 'source-inputs', 'tag']) if (typeof values[key] !== 'string' || !values[key]) throw new Error(`Motion preview assembly requires --${key}.`);
 	const expectedChannel = values['expected-channel'] ?? 'candidate';
 	if (expectedChannel !== 'candidate' && expectedChannel !== 'stable') throw new Error('Motion expected release channel must be candidate or stable.');

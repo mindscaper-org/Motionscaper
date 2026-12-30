@@ -25,7 +25,7 @@ export async function createMotionscaperAeRenderPackage(prepared: PreparedMotion
 	const original = await exportMotionscaperArchive(prepared.revision.project, asset => store.readAsset(asset), { maximumBlobBytes: MOTION_AE_RENDER_PACKAGE_LIMITS.originalArchiveBytes, signal });
 	if (!original) throw new Error('AE rendered export did not preserve its original project archive.');
 	const chunks: ArrayBuffer[] = [], frames: MotionAeRenderedFrame[] = [];
-	const destination = createScapeExportDestination(new WritableStream<Uint8Array>({ write(chunk) { chunks.push(chunk.slice().buffer); } }), 'application/zip', MOTION_AE_RENDER_PACKAGE_LIMITS.packageBytes);
+	const destination = createScapeExportDestination(new WritableStream({ write(chunk) { chunks.push(chunk.slice().buffer); } }), 'application/zip', MOTION_AE_RENDER_PACKAGE_LIMITS.packageBytes);
 	const writer = new ZipWriter(destination.target, { level: 0, zip64: true, dataDescriptor: true, dataDescriptorSignature: true, extendedTimestamp: true, useWebWorkers: false, signal });
 	try {
 		await writer.add('original.mscape', new BlobReader(original), { level: 0, zip64: true, signal });

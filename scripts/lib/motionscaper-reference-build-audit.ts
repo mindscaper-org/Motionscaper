@@ -36,7 +36,7 @@ export function validateMotionReferenceBuildAudit(input: unknown, expected: Moti
 		|| value.compileBudgetMs !== 60_000 || typeof value.compileElapsedMs !== 'number' || !Number.isFinite(value.compileElapsedMs)
 		|| value.compileElapsedMs < 0 || value.compileElapsedMs > 60_000) throw new Error('Reference compiler audit source, target, binary or deadline differs.');
 	const path = expected.target.startsWith('win-') ? win32 : posix;
-	const absolute = (input: unknown): string => {
+	const absolute = (input: unknown) => {
 		if (typeof input !== 'string' || !path.isAbsolute(input) || path.resolve(input) !== input || /[\0\r\n;]/u.test(input)) throw new Error('Reference compiler audit path is invalid.');
 		return input;
 	};
@@ -66,11 +66,11 @@ export function validateMotionReferenceBuildAudit(input: unknown, expected: Moti
 	return value as unknown as MotionReferenceBuildAudit;
 }
 
-export function hashMotionReferenceAudit(value: string | Uint8Array): string { return createHash('sha256').update(value).digest('hex'); }
-function record(input: unknown, keys: readonly string[]): Record<string, unknown> {
+export function hashMotionReferenceAudit(value: string | Uint8Array) { return createHash('sha256').update(value).digest('hex'); }
+function record(input: unknown, keys: readonly string[]) {
 	if (!input || typeof input !== 'object' || Array.isArray(input) || JSON.stringify(Object.keys(input).sort()) !== JSON.stringify([...keys].sort())) throw new Error('Reference compiler audit fields are not closed.');
 	return input as Record<string, unknown>;
 }
-function digest(input: unknown): string {
+function digest(input: unknown) {
 	if (typeof input !== 'string' || !/^[a-f\d]{64}$/u.test(input)) throw new Error('Reference compiler audit digest is invalid.'); return input;
 }

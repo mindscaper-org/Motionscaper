@@ -60,7 +60,7 @@ export async function runMotionscaperSmokeProcess(options: SmokeProcess): Promis
 	});
 }
 
-function record(value: unknown): Record<string, unknown> {
+function record(value: unknown) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid Motionscaper smoke evidence.');
 	return value as Record<string, unknown>;
 }

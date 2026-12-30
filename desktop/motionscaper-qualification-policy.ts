@@ -23,7 +23,7 @@ const choices = {
 	'successor-export': ['Export Frame sequence as ProRes 4444', 'save', 'output.mov', 'successor-export'],
 } as const;
 
-export function verifyMotionQualificationOwner(expected: MotionQualificationOwner, actual: MotionQualificationOwner): void {
+export function verifyMotionQualificationOwner(expected: MotionQualificationOwner, actual: MotionQualificationOwner) {
 	for (const value of [expected, actual]) {
 		if (!['linux', 'win32', 'darwin'].includes(value.platform) || !Number.isSafeInteger(value.pid) || value.pid < 1
 			|| !Number.isSafeInteger(value.parent) || value.parent < 0 || !/^[1-9]\d{0,24}(?:\.\d{1,6})?$/u.test(value.birth)) throw new Error('Invalid process identity.');
@@ -48,7 +48,7 @@ export function motionQualificationChooserRequest(owner: MotionQualificationOwne
 
 /** Native controllers return the actual app status; mere retirement is never a successful workflow. */
 export function motionQualificationApplicationExitAccepted(terminal: Readonly<{ code: number | null; signal: NodeJS.Signals | null }> | null,
-	permitted: ReadonlySet<number>, nativeClosure?: unknown): boolean {
+	permitted: ReadonlySet<number>, nativeClosure?: unknown) {
 	if (!terminal) return false;
 	const code = terminal.signal === null ? terminal.code : terminal.code !== null ? null
 		: terminal.signal === 'SIGTERM' ? 143 : terminal.signal === 'SIGKILL' ? 137 : null;
@@ -61,7 +61,7 @@ export function motionQualificationApplicationExitAccepted(terminal: Readonly<{ 
 }
 
 /** A capability probe is admission metadata, never an actual UI/workflow qualification. */
-export function verifyMotionQualificationWindowsProbe(probe: unknown, interactive: boolean, arch: string = process.arch): void {
+export function verifyMotionQualificationWindowsProbe(probe: unknown, interactive: boolean, arch: string = process.arch) {
 	if (!probe || typeof probe !== 'object') throw new Error('Missing Windows controller probe.');
 	const value = probe as { schemaVersion?: unknown; platform?: unknown; architecture?: unknown; hostQualified?: unknown; capabilities?: unknown };
 	if (value.schemaVersion !== 1 || value.platform !== 'win32' || value.hostQualified !== false) throw new Error('Invalid Windows controller probe.');

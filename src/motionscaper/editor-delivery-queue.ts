@@ -32,12 +32,12 @@ export interface MotionDeliveryQueueOptions {
 const MIB = 1024 * 1024;
 // Electron preserves the desktop error name in the message, even when crossing into the isolated renderer as Error.
 const NATIVE_ABORT_PREFIX = "Error invoking remote method 'motionscaper:v1:delivery': AbortError:";
-function bound(value: number | undefined, fallback: number, maximum: number): number {
+function bound(value: number | undefined, fallback: number, maximum: number) {
 	const result = value ?? fallback;
 	if (!Number.isSafeInteger(result) || result < 1 || result > maximum) throw new RangeError('Motion render queue admission is invalid.');
 	return result;
 }
-function renderFailureMessage(error: unknown, project: MotionDeliveryIntent['project']): string {
+function renderFailureMessage(error: unknown, project: MotionDeliveryIntent['project']) {
 	return motionExpressionErrorMessage(error, project) ?? (error instanceof Error ? error.message : String(error));
 }
 /** Locally composed delivery errors put the original render outcome before cleanup failures. */
@@ -52,7 +52,7 @@ function primaryRenderFailure(failure: unknown): unknown {
 	}
 	return failure;
 }
-export function createMotionscaperDeliveryQueue(options: MotionDeliveryQueueOptions): MotionscaperDeliveryQueue { return new MotionscaperDeliveryQueue(options); }
+export function createMotionscaperDeliveryQueue(options: MotionDeliveryQueueOptions) { return new MotionscaperDeliveryQueue(options); }
 
 /** Runtime-owned jobs retain immutable intent; the store retains original bodies until this queue closes. */
 export class MotionscaperDeliveryQueue {
@@ -68,7 +68,7 @@ export class MotionscaperDeliveryQueue {
 		this.#maximumJobOutputBytes = bound(options.maximumJobOutputBytes, 64 * MIB, 128 * MIB);
 		this.#maximumIntentBytes = bound(options.maximumIntentBytes, 32 * MIB, 64 * MIB);
 	}
-	snapshot = (): readonly MotionDeliveryJob[] => this.#snapshot;
+	snapshot = () => this.#snapshot;
 	subscribe = (listener: () => void): (() => void) => { this.#listeners.add(listener); return () => { this.#listeners.delete(listener); }; };
 	output(id: string): Blob | null { const output = this.#jobs.get(id)?.output; return output instanceof Blob ? output : null; }
 	intent(id: string): MotionDeliveryIntent {
@@ -150,7 +150,7 @@ export class MotionscaperDeliveryQueue {
 			finally { job.cancellation = null; }
 		})(); return job.cancellation;
 	}
-	remove(id: string): void {
+	remove(id: string) {
 		const job = this.#jobs.get(id); if (!job) return;
 		if (job.cleanupRequired || job.cancellation || ['queued', 'rendering'].includes(job.view.status)) throw new Error('Cancel this render job before removing it.');
 		this.#jobs.delete(id); job.output = null; this.#emit();
@@ -166,7 +166,7 @@ export class MotionscaperDeliveryQueue {
 			this.#jobs.clear(); this.#emit(); this.#listeners.clear();
 		})(); return this.#closing;
 	}
-	#assertOpen(): void { if (this.#closed) throw new Error('Motion render queue is closed.'); }
-	#update(job: QueuedJob, update: Partial<MotionDeliveryJob>): void { job.view = Object.freeze({ ...job.view, ...update }); this.#emit(); }
+	#assertOpen() { if (this.#closed) throw new Error('Motion render queue is closed.'); }
+	#update(job: QueuedJob, update: Partial<MotionDeliveryJob>) { job.view = Object.freeze({ ...job.view, ...update }); this.#emit(); }
 	#emit(): void { this.#snapshot = Object.freeze([...this.#jobs.values()].map(job => job.view)); for (const listener of this.#listeners) { try { listener(); } catch { /* Observer failures cannot revoke output. */ } } }
 }

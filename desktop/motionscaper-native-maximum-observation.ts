@@ -8,7 +8,7 @@ import type { launchMotionSustainedApplication } from '../scripts/performance/mo
 /** The distinct 32,768-frame case has one continuous 1800s observation, retaining the existing
  * 100ms cadence, 1s maximum gap and absolute byte ceilings. The fixed 300/1200 policy is unchanged.
  */
-export function inspectMotionMaximumMemory(value: MotionSustainedMemorySample, prior: MotionSustainedMemorySample | null, frames: number, deadline: number): void {
+export function inspectMotionMaximumMemory(value: MotionSustainedMemorySample, prior: MotionSustainedMemorySample | null, frames: number, deadline: number) {
 	if (!Number.isSafeInteger(value.completedFrames) || value.completedFrames < (prior?.completedFrames ?? 0) || value.completedFrames > frames) throw new Error('Maximum-workload progress changed or exceeded its range.');
 	if (![value.elapsedMs, value.telemetryElapsedMs, value.rssBytes, value.pssBytes, ...value.isolateUsedHeapBytes, ...value.isolateTotalHeapBytes, ...value.wasmCapacityBytes].every(bytes => Number.isFinite(bytes) && bytes >= 0)) throw new Error('Maximum-workload memory evidence is not finite.');
 	if (value.elapsedMs > deadline || value.elapsedMs < (prior?.elapsedMs ?? 0) || value.elapsedMs - (prior?.elapsedMs ?? 0) > bounds.maximumSampleGapMs

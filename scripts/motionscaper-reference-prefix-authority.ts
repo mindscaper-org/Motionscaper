@@ -8,7 +8,7 @@ import { MOTION_NATIVE_TARGETS } from './lib/motionscaper-native-source.ts';
 import { createMotionReferencePrefixAuthority } from './lib/motionscaper-reference-prefix.ts';
 import { requireMotionReferenceHost } from './lib/motionscaper-reference-target.ts';
 
-export async function main(args = process.argv.slice(2)): Promise<void> {
+export async function main(args = process.argv.slice(2)) {
 	const { values } = parseArgs({ args, options: { target: { type: 'string' }, 'native-result': { type: 'string' },
 		'native-work': { type: 'string' }, output: { type: 'string' }, 'github-output': { type: 'string' } } });
 	const target = MOTION_NATIVE_TARGETS.find(target => target === values.target);

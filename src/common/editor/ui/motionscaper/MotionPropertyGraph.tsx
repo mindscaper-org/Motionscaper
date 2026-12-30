@@ -24,7 +24,7 @@ export default function MotionPropertyGraph({ copy, property, channel, duration,
 	const y = (value: number) => TOP + (axes.maximumValue - value) / (axes.maximumValue - axes.minimumValue) * PLOT_HEIGHT;
 	const path = display.points.reduce((result, point, index) => point.value === null ? result : `${result}${index === 0 || display.points[index - 1]?.value === null ? 'M' : 'L'}${x(point.frame)},${y(point.value)} `, '');
 	const chosen = new Set(selected.map((at) => `${at.num}/${at.den}`));
-	const handles = display.handles.filter((handle) => { const at = display.curve!.anchors[handle.segment]!.position; return chosen.has(`${at.num}/${at.den}`); });
+	const handles = display.handles.filter((handle) => { const at = display.curve!.anchors[handle.segment].position; return chosen.has(`${at.num}/${at.den}`); });
 	const apply = (target: Target, frame: number, value: number) => target.kind === 'key'
 		? moveMotionGraphKey(property, channel, target.from, graphFrame(Math.max(0, frame)), value)
 		: moveMotionGraphHandle(property, channel, target.segment, target.handle, graphFrame(frame), value, mode, frameRate);

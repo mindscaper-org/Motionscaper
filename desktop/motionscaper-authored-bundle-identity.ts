@@ -10,7 +10,7 @@ export async function motionAuthoredBundleIdentity(directory: string) {
 	const metadata = (value: Awaited<ReturnType<typeof lstat>>) => ({ dev: value.dev, ino: value.ino, mode: value.mode,
 		uid: value.uid, gid: value.gid, mtimeMs: value.mtimeMs, ctimeMs: value.ctimeMs });
 	const files: string[] = [], links: string[] = [], directories: { path: string; metadata: ReturnType<typeof metadata> }[] = [];
-	const visit = async (name: string): Promise<void> => {
+	const visit = async (name: string) => {
 		const path = join(directory, name), before = await lstat(path); assert.ok(before.isDirectory());
 		directories.push({ path: name, metadata: metadata(before) });
 		const entries = await readdir(path, { withFileTypes: true });

@@ -21,8 +21,8 @@ export class MotionDesktopQuitOwner {
 		this.#completion ??= Promise.resolve().then(() => this.#clean());
 		return this.#completion;
 	}
-	async #clean(): Promise<void> {
-		const attempt = async (dispose: () => void | Promise<void>): Promise<unknown[]> => {
+	async #clean() {
+		const attempt = async (dispose: () => void | Promise<void>) => {
 			try { await dispose(); return []; } catch (error) { return [error]; }
 		};
 		const [files, delivery] = await Promise.all([
@@ -41,7 +41,7 @@ export class MotionDesktopQuitOwner {
 		try { this.options.quit(); }
 		catch (error) { this.#released = false; this.#report(error); }
 	}
-	#report(error: unknown): void {
+	#report(error: unknown) {
 		try { this.options.reportFailure(error); }
 		catch (reportingError) { console.error(new AggregateError([error, reportingError], 'Native desktop cleanup failure could not be displayed.')); }
 	}

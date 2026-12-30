@@ -39,7 +39,7 @@ export function motionMaximumScenePixel(kind: MotionMaximumScene, frame: number,
 	return over(premultiply([.8, .1, .2], .5, rectangle(rx - 12, ry - 12, 8, 8)), receiver);
 }
 
-function qualityPixel(frame: number, x: number, y: number, controls: Controls): Pixel {
+function qualityPixel(frame: number, x: number, y: number, controls: Controls) {
 	const shutter = controls.shutterSamples ?? 64, count = controls.lensSamples ?? 64;
 	if (![shutter, count].every(value => Number.isSafeInteger(value) && value >= 1 && value <= 64)) throw new RangeError('Maximum-scene oracle samples must be from one to 64.');
 	// Symmetric equal-area paired disk strata. A one-sample control is the pinhole.

@@ -11,7 +11,7 @@ export default function MotionShapeCollection({ copy, layer, disabled, onEdit, o
 	copy: Readonly<Record<string, string>>; layer: Extract<MotionLayer, { kind: 'shapes' }>; disabled: boolean;
 	onEdit: (edit: MotionscaperShapeEdit) => void; onError: (error: unknown) => void;
 }>) {
-	const [selected, setSelected] = useState(''); const current = layer.shapes.find((entry) => entry.id === selected) ?? layer.shapes[0]!;
+	const [selected, setSelected] = useState(''); const current = layer.shapes.find((entry) => entry.id === selected) ?? layer.shapes[0];
 	const index = layer.shapes.indexOf(current); const [kind, setKind] = useState('rectangle'); const [values, setValues] = useState(['0', '0', '100', '100']);
 	const add = () => { try {
 		const [x, y, width, height] = values.map(parseMotionNumberInput) as [number, number, number, number];
@@ -20,7 +20,7 @@ export default function MotionShapeCollection({ copy, layer, disabled, onEdit, o
 			: motionPolygonPath({ center: [x + width / 2, y + height / 2], radius: Math.min(width, height) / 2, innerRadius: Math.min(width, height) / 5, points: 5 });
 		const id = crypto.randomUUID(); onEdit({ type: 'add', index: layer.shapes.length, value: { id, path, fill: current.fill, stroke: current.stroke } }); setSelected(id);
 	} catch (error) { onError(error); } };
-	const reorder = (delta: number) => { const ids = layer.shapes.map(({ id }) => id); [ids[index], ids[index + delta]] = [ids[index + delta]!, ids[index]!]; onEdit({ type: 'reorder', ids }); };
+	const reorder = (delta: number) => { const ids = layer.shapes.map(({ id }) => id); [ids[index], ids[index + delta]] = [ids[index + delta], ids[index]]; onEdit({ type: 'reorder', ids }); };
 	return <fieldset disabled={disabled} className="motionscaper-timeline-actions"><legend>{copy.motionscaperShapesCollection}</legend>
 		<label>{copy.motionscaperShapePath}<EditorSelect value={current.id} onChange={(event) => setSelected(event.currentTarget.value)}>{layer.shapes.map((entry, offset) => <option data-motion-shape key={entry.id} value={entry.id}>{copy.motionscaperShapePath} {offset + 1}</option>)}</EditorSelect></label>
 		<Button variant="secondary" disabled={index === 0} onClick={() => reorder(-1)}>{copy.motionscaperMoveEarlier}</Button>

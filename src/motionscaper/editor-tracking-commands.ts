@@ -80,7 +80,7 @@ function apply(composition: MotionComposition, resultValue: MotionTrackingResult
 		const strength = motionNumber(request.strength, 'stabilization strength', 0, 1);
 		const transforms = result.samples.map(sample => {
 			if (sample.status === 'lost') throw new Error('Unresolved stabilization loss.');
-			const inverse = motionTrackingStabilization(result.settings.points.map((point, index) => ({ source: point, target: sample.points[index]!, confidence: 1 })), strength);
+			const inverse = motionTrackingStabilization(result.settings.points.map((point, index) => ({ source: point, target: sample.points[index], confidence: 1 })), strength);
 			const angle = baseline.rotation[2] * Math.PI / 180; const scale = baseline.scale[0];
 			// Conjugate source-space inverse motion through the original static source transform.
 			const c = Math.cos(inverse.rotationRadians) * inverse.scale; const s = Math.sin(inverse.rotationRadians) * inverse.scale;
@@ -106,19 +106,19 @@ function apply(composition: MotionComposition, resultValue: MotionTrackingResult
 	const application = normalizeMotionTrackingApplication({ ...partial, sourceGeometryDigest: motionTrackingGeometryDigest(resultingSource), targetDigest: motionTrackingTargetDigest(replacement, partial) });
 	return { ...composition, layers, trackingApplications: [...(composition.trackingApplications ?? []).filter(item => !(item.targetLayerId === target.id && item.kind === kind && item.effectId === effectId)), application] };
 }
-function animated(property: MotionVector3Property): boolean { return property.expression !== null || property.curves.some(Boolean); }
+function animated(property: MotionVector3Property) { return property.expression !== null || property.curves.some(Boolean); }
 function baselineFor(layer: MotionLayer): MotionTrackingBaseline { const { anchor, position, scale, rotation } = layer.transform; return { anchor: anchor.value, position: position.value, scale: scale.value, rotation: rotation.value }; }
 function staticBaseline(layer: MotionLayer): MotionTrackingBaseline {
 	if ([layer.transform.anchor, layer.transform.position, layer.transform.scale, layer.transform.rotation].some(animated)) throw new Error('Tracking projection requires a static 2D source/target transform; bake animated geometry first.');
 	return baselineFor(layer);
 }
-function matrix(baseline: MotionTrackingBaseline): MotionMatrix4 {
+function matrix(baseline: MotionTrackingBaseline) {
 	if (baseline.rotation[0] !== 0 || baseline.rotation[1] !== 0 || baseline.position[2] !== 0 || baseline.anchor[2] !== 0 || baseline.scale[2] !== 1 || Math.abs(baseline.scale[0] * baseline.scale[1]) < 1e-12) throw new Error('Tracking application requires a nonsingular 2D transform; bake unsupported geometry first.');
 	return motionTransformMatrix({ ...baseline, opacity: 1 });
 }
 function map(matrix: MotionMatrix4, point: MotionVector2): MotionVector2 { return [matrix[0] * point[0] + matrix[4] * point[1] + matrix[12], matrix[1] * point[0] + matrix[5] * point[1] + matrix[13]]; }
 function unmap(matrix: MotionMatrix4, point: MotionVector2): MotionVector2 { const x = point[0] - matrix[12]; const y = point[1] - matrix[13]; const determinant = matrix[0] * matrix[5] - matrix[1] * matrix[4]; return [(matrix[5] * x - matrix[4] * y) / determinant, (matrix[0] * y - matrix[1] * x) / determinant]; }
 function vectorCurve(result: MotionTrackingResult, layer: MotionLayer, values: readonly (readonly number[])[]) {
-	return { value: values[0]!, curves: values[0]!.map((_, channel) => ({ anchors: values.map((value, index) => ({ position: subtractRationals(result.samples[index]!.frame, layer.startFrame), value: value[channel]! })), segments: values.slice(1).map(() => ({ kind: 'linear' as const })) })) };
+	return { value: values[0]!, curves: values[0]!.map((_, channel) => ({ anchors: values.map((value, index) => ({ position: subtractRationals(result.samples[index].frame, layer.startFrame), value: value[channel] })), segments: values.slice(1).map(() => ({ kind: 'linear' as const })) })) };
 }
 function curve3(result: MotionTrackingResult, layer: MotionLayer, values: readonly MotionVector3[]): MotionVector3Property { return motionPropertyOfKind({ kind: 'vector3', expression: null, ...vectorCurve(result, layer, values) }, 'vector3'); }

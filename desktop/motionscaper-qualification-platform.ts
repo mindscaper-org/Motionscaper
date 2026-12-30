@@ -10,7 +10,7 @@ export function motionQualificationTarget(platform: NodeJS.Platform = process.pl
 }
 
 export function requireMotionQualificationHost(target: string, env: NodeJS.ProcessEnv = process.env,
-	platform: NodeJS.Platform = process.platform, arch: string = process.arch): void {
+	platform: NodeJS.Platform = process.platform, arch: string = process.arch) {
 	if (motionQualificationTarget(platform, arch) !== target) throw new Error('Qualification target differs from the actual native host.');
 	if (platform === 'linux' && !/^:\d+$/u.test(env.DISPLAY ?? '')) {
 		throw new Error('Linux qualification requires an X11 display.');

@@ -34,14 +34,14 @@ function source(id: unknown, url: unknown, byteLength: unknown, sha256: unknown)
 	if (!/^[A-Za-z\d][A-Za-z\d._+-]*$/u.test(path)) throw new Error('Motion corresponding-source archive name is invalid.');
 	return { id, path, url, byteLength, sha256 };
 }
-export async function stageMotionReleaseSources(options: { repositoryRoot: string; sourceRevision: string; sourceInputsRoot: string; outputRoot: string }, fetchImpl: typeof fetch = fetch): Promise<void> {
+export async function stageMotionReleaseSources(options: { repositoryRoot: string; sourceRevision: string; sourceInputsRoot: string; outputRoot: string }, fetchImpl: typeof fetch = fetch) {
 	const plan = await motionReleaseSourcePlan(options.repositoryRoot); await mkdir(options.sourceInputsRoot, { recursive: false });
 	try {
 		for (const source of plan) await downloadMotionReleaseSource(source, join(options.sourceInputsRoot, source.path), fetchImpl);
 		await stageDesktopReleaseSources({ ...options, inputs: plan.map(source => ({ name: source.path, bundlePath: `bundled-codecs/${source.id}/${source.path}`, byteLength: source.byteLength, sha256: source.sha256 })) });
 	} finally { await rm(options.sourceInputsRoot, { recursive: true, force: true }); }
 }
-export async function downloadMotionReleaseSource(source: MotionReleaseSource, destination: string, fetchImpl: typeof fetch = fetch): Promise<void> {
+export async function downloadMotionReleaseSource(source: MotionReleaseSource, destination: string, fetchImpl: typeof fetch = fetch) {
 	const response = await fetchImpl(source.url, { redirect: 'follow', signal: AbortSignal.timeout(300_000) });
 	if (!response.ok || !response.body || !response.url.startsWith('https://')) throw new Error('Motion corresponding-source download failed.');
 	const handle = await open(destination, 'wx', 0o600); const hash = createHash('sha256'); let size = 0; let complete = false;
@@ -54,4 +54,4 @@ export async function downloadMotionReleaseSource(source: MotionReleaseSource, d
 		await handle.sync(); complete = true;
 	} finally { try { await handle.close(); } finally { if (!complete) await rm(destination, { force: true }); } }
 }
-function digest(bytes: Uint8Array): string { return createHash('sha256').update(bytes).digest('hex'); }
+function digest(bytes: Uint8Array) { return createHash('sha256').update(bytes).digest('hex'); }

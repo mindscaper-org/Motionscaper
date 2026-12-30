@@ -28,7 +28,7 @@ export function createMotionscaperDeliveryAuthority(options: {
 	let current: Job | null = null; let opening = false; let disposed = false; let releasedToken: string | null = null;
 	const admitted = new Set<Promise<unknown>>(), openingUploads = new Set<OpeningUpload>();
 	let disposing: Promise<void> | null = null;
-	function track<Value>(action: () => Promise<Value>): Promise<Value> {
+	function track<Value>(action: () => Promise<Value>) {
 		let resolve!: (value: Value | PromiseLike<Value>) => void, reject!: (reason: unknown) => void;
 		const promise = new Promise<Value>((complete, fail) => { resolve = complete; reject = fail; }); admitted.add(promise);
 		void promise.then(() => { admitted.delete(promise); }, () => { admitted.delete(promise); });
@@ -43,7 +43,7 @@ export function createMotionscaperDeliveryAuthority(options: {
 		if (failures.length) throw new AggregateError(failures, 'Motionscaper native temporary custody cleanup failed.');
 		if (current === job) current = null; releasedToken = job.token;
 	}
-	async function cleanOpening(value: OpeningUpload): Promise<void> {
+	async function cleanOpening(value: OpeningUpload) {
 		const results = await Promise.allSettled([...value.files].map(async ([file, closed]) => {
 			if (!closed) { await file.close(); value.files.set(file, true); }
 		}));
@@ -52,7 +52,7 @@ export function createMotionscaperDeliveryAuthority(options: {
 		if (failures.length) throw new AggregateError(failures, 'Motionscaper delivery admission cleanup failed.');
 		openingUploads.delete(value);
 	}
-	async function conclude<T>(job: Job, action: () => Promise<T>): Promise<T> {
+	async function conclude<T>(job: Job, action: () => Promise<T>) {
 		let result: T;
 		try { result = await action(); }
 		catch (primary) {
@@ -65,9 +65,9 @@ export function createMotionscaperDeliveryAuthority(options: {
 		}
 		await clean(job); return result;
 	}
-	async function operation<T>(job: Job, action: () => Promise<T>): Promise<T> {
+	async function operation<T>(job: Job, action: () => Promise<T>) {
 		if (job.pending || job.failed) throw new Error('Motionscaper delivery capability is busy or failed.');
-		let done!: () => void; job.pending = new Promise<void>(resolve => { done = resolve; });
+		let done!: () => void; job.pending = new Promise(resolve => { done = resolve; });
 		try { job.signal.signal.throwIfAborted(); return await action(); }
 		catch (error) { job.failed = true; throw error; }
 		finally { job.pending = null; done(); }

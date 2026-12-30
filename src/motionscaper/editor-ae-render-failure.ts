@@ -4,7 +4,7 @@ import { MotionDeliveryCleanupFailure } from '../common/editor/motion-delivery-c
 export function normalizeMotionscaperAeRenderFailure(error: unknown, signal: AbortSignal): unknown {
 	const reason: unknown = signal.reason;
 	if (!signal.aborted || !(reason instanceof DOMException) || reason.name !== 'AbortError') return error;
-	const pending: unknown[] = [error], seen = new Set<unknown>(); let count = 0;
+	const pending = [error], seen = new Set<unknown>(); let count = 0;
 	while (pending.length) {
 		const item = pending.pop(); if (++count > 64) return error;
 		if (item === reason) continue;

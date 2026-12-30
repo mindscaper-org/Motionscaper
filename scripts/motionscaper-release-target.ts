@@ -34,7 +34,7 @@ export async function qualifyMotionReleaseTarget(options: { root: string; target
 	let smoke: string;
 	try {
 		smoke = await runMotionscaperSmokeProcess({ command: executable, args: ['--motionscaper-shell-smoke', '--disable-gpu', `--user-data-dir=${profile}`], cwd: options.root, environment: process.env });
-		assertMotionscaperPackagedSmoke(smoke, { platform: nativePlatform, arch: arch!, version: applicationVersion, nativeProres: true });
+		assertMotionscaperPackagedSmoke(smoke, { platform: nativePlatform, arch: arch, version: applicationVersion, nativeProres: true });
 	} finally { await rm(profile, { recursive: true, force: true, maxRetries: 4, retryDelay: 250 }); }
 	await mkdir(options.output, { recursive: false });
 	const names = motionReleasePackageNames(options.target, applicationVersion);
@@ -50,7 +50,7 @@ export async function qualifyMotionReleaseTarget(options: { root: string; target
 	const receipt = validateMotionReleaseReceipt({ schemaVersion: 1, productId: 'motionscaper', target: options.target, applicationVersion, sourceRevision, files });
 	await writeFile(join(options.output, 'receipt.json'), `${JSON.stringify(receipt, null, '\t')}\n`, { flag: 'wx' });
 }
-export async function main(args = process.argv.slice(2)): Promise<void> {
+export async function main(args = process.argv.slice(2)) {
 	const { values } = parseArgs({ args, options: { target: { type: 'string' }, 'native-result': { type: 'string' }, 'product-root': { type: 'string' }, output: { type: 'string' } } });
 	const target = MOTION_NATIVE_TARGETS.find(target => target === values.target);
 	if (!target || !values['native-result'] || !values['product-root'] || !values.output) throw new Error('Motion target qualification requires --target, --native-result, --product-root and --output.');

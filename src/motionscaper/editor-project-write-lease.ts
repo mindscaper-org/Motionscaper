@@ -30,7 +30,7 @@ export class MotionProjectWriteLeases {
 	readonly #claims = new Set<Promise<MotionProjectWriteLease>>();
 	constructor(options: MotionProjectLeaseOptions) { this.#options = options; }
 	#now(): number { return motionInteger((this.#options.now ?? Date.now)(), 'lease clock'); }
-	#canAcquire(): boolean { return !this.#closed && this.#options.canAcquire?.() !== false; }
+	#canAcquire() { return !this.#closed && this.#options.canAcquire?.() !== false; }
 	async acquire(projectId: string): Promise<MotionProjectWriteLease> {
 		motionId(projectId); if (!this.#canAcquire()) throw new MotionProjectLeaseError();
 		// A setup/import writer may be transferred once into an owning document session.
@@ -62,10 +62,10 @@ export class MotionProjectWriteLeases {
 		try {
 			const database = await this.#options.database();
 			await transact(database, [MOTION_PROJECT_LEASE_STORE], 'readwrite', async stores => {
-				const prior: unknown = await request(stores[MOTION_PROJECT_LEASE_STORE]!.get(projectId));
+				const prior: unknown = await request(stores[MOTION_PROJECT_LEASE_STORE].get(projectId));
 				if (prior !== undefined && physical?.method !== 'navigator-locks' && read(prior, projectId).expiresAt > this.#now()) throw new MotionProjectLeaseError();
 				if (!this.#canAcquire() || !held.active) throw new MotionProjectLeaseError();
-				await request(stores[MOTION_PROJECT_LEASE_STORE]!.put({ id: projectId, token: lease.token, expiresAt: this.#now() + DURATION } satisfies LeaseRecord));
+				await request(stores[MOTION_PROJECT_LEASE_STORE].put({ id: projectId, token: lease.token, expiresAt: this.#now() + DURATION } satisfies LeaseRecord));
 			});
 			this.#held.set(lease, held);
 			if (!this.#canAcquire() || !held.active) throw new MotionProjectLeaseError();
@@ -77,22 +77,22 @@ export class MotionProjectWriteLeases {
 			throw error;
 		}
 	}
-	#lose(held: Held): void { held.active = false; if (held.timer !== null) clearInterval(held.timer); held.timer = null; }
-	async #renew(held: Held): Promise<void> {
+	#lose(held: Held) { held.active = false; if (held.timer !== null) clearInterval(held.timer); held.timer = null; }
+	async #renew(held: Held) {
 		const database = await this.#options.database();
 		await transact(database, [MOTION_PROJECT_LEASE_STORE], 'readwrite', stores => this.assert(stores, held.lease, true));
 	}
 	async assert(stores: Stores, lease: MotionProjectWriteLease, renew = false): Promise<void> {
 		const held = this.#held.get(lease);
 		if (this.#closed || !held?.active) throw new MotionProjectLeaseError();
-		const value: unknown = await request(stores[MOTION_PROJECT_LEASE_STORE]!.get(lease.projectId));
+		const value: unknown = await request(stores[MOTION_PROJECT_LEASE_STORE].get(lease.projectId));
 		const current = value === undefined ? null : read(value, lease.projectId);
 		if (!held.active || current?.token !== lease.token || held.physical?.method !== 'navigator-locks' && current.expiresAt <= this.#now()) {
 			this.#lose(held); throw new MotionProjectLeaseError();
 		}
-		if (renew) await request(stores[MOTION_PROJECT_LEASE_STORE]!.put({ ...current, expiresAt: this.#now() + DURATION }));
+		if (renew) await request(stores[MOTION_PROJECT_LEASE_STORE].put({ ...current, expiresAt: this.#now() + DURATION }));
 	}
-	async release(lease: MotionProjectWriteLease): Promise<void> {
+	async release(lease: MotionProjectWriteLease) {
 		const held = this.#held.get(lease); if (!held) return;
 		this.#lose(held);
 		held.releasing ??= this.#release(held);
@@ -102,14 +102,14 @@ export class MotionProjectWriteLeases {
 		const { lease } = held;
 		const database = await this.#options.database();
 		await transact(database, [MOTION_PROJECT_LEASE_STORE], 'readwrite', async stores => {
-			const value: unknown = await request(stores[MOTION_PROJECT_LEASE_STORE]!.get(lease.projectId));
-			if (value !== undefined && read(value, lease.projectId).token === lease.token) await request(stores[MOTION_PROJECT_LEASE_STORE]!.delete(lease.projectId));
+			const value: unknown = await request(stores[MOTION_PROJECT_LEASE_STORE].get(lease.projectId));
+			if (value !== undefined && read(value, lease.projectId).token === lease.token) await request(stores[MOTION_PROJECT_LEASE_STORE].delete(lease.projectId));
 		});
 		// Keep both the token and physical exclusion until durable release succeeds.
 		held.physical?.release(); await held.physical?.finished;
 		this.#held.delete(lease);
 	}
-	async close(): Promise<void> {
+	async close() {
 		this.#closed = true;
 		await Promise.allSettled(this.#claims); this.#defaults.clear();
 		const results = await Promise.allSettled([...this.#held.keys()].map(lease => this.release(lease)));

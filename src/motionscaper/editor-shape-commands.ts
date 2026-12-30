@@ -27,7 +27,7 @@ export function createMotionscaperShapeCommands(options: Readonly<{ project: unk
 		const id = motionId(edit.type === 'replace' ? edit.value.id : edit.id); const index = values.findIndex((value) => value.id === id);
 		if (index < 0) throw new ReferenceError(`Motion shape ${id} is missing.`);
 		shapes = edit.type === 'remove' ? values.filter((value) => value.id !== id) : edit.type === 'duplicate'
-			? [...values.slice(0, index + 1), { ...values[index]!, id: motionId(edit.newId) }, ...values.slice(index + 1)]
+			? [...values.slice(0, index + 1), { ...values[index], id: motionId(edit.newId) }, ...values.slice(index + 1)]
 			: values.map((value) => value.id === id ? edit.value : value);
 	}
 	const commands: readonly MotionscaperProjectCommand[] = [{ type: 'layer/replace', compositionId, layer: { ...layer, shapes } }];

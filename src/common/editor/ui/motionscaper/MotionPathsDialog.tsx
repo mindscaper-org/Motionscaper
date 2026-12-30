@@ -14,7 +14,6 @@ import { enableMotionSpatialBezier, setMotionSpatialHandle, setMotionSpatialKey 
 import { editMotionKeyframes, type MotionKeyframeClipboard } from '../../motion-keyframe-edit.ts';
 import { MOTION_PATH_MAXIMUM_VERTICES, motionPathMinimumVertices, motionPropertyOfKind, type MotionVector2 } from '../../motion-property.ts';
 import { compileMotionProperty } from '../../motion-property-evaluation.ts';
-import type { Rational } from '../../timeline-time.ts';
 import { motionPlaneGeometry, type MotionPlaneProperty } from './motion-plane-geometry.ts';
 import { motionPropertyLabel } from './motion-property-ui.ts';
 import { parseMotionExactInput as exact, parseMotionNumberInput as number } from './motion-exact-input.ts';
@@ -30,13 +29,13 @@ export default function MotionPathsDialog({ copy, project, busy, canUndo, canRed
 	const [frame, setFrame] = useState('0'), [target, setTarget] = useState<'base' | 'key'>('base'), [selected, setSelected] = useState('');
 	const [x, setX] = useState('0'), [y, setY] = useState('0'), [draft, setDraft] = useState<MotionPlaneProperty | null>(null);
 	const [pointDraft, setPointDraft] = useState<{ key: string; x: string; y: string } | null>(null), [working, setWorking] = useState(false), [error, setError] = useState<string | null>(null);
-	const composition = project.compositions.find((entry) => entry.id === compositionId) ?? project.compositions[0]!;
+	const composition = project.compositions.find((entry) => entry.id === compositionId) ?? project.compositions[0];
 	const layer = composition.layers.find((entry) => entry.id === layerId) ?? composition.layers[0];
 	const properties = layer ? motionLayerProperties(layer).filter((entry): entry is typeof entry & { readonly property: MotionPlaneProperty } => entry.property.kind === 'path' || (entry.path === 'transform.position' && (entry.property.kind === 'vector2' || entry.property.kind === 'vector3'))) : [];
 	const current = properties.find((entry) => entry.path === path) ?? properties[0];
 	const expressionDriven = current?.property.expression?.enabled === true;
 	const property = expressionDriven ? undefined : current?.property;
-	const position = useMemo((): Rational | null => { try { const value = exact(frame); return value.num < 0 ? null : value; } catch { return null; } }, [frame]);
+	const position = useMemo(() => { try { const value = exact(frame); return value.num < 0 ? null : value; } catch { return null; } }, [frame]);
 	const options = useMemo(() => ({ duration: composition.durationFrames, position: target === 'key' ? position ?? { num: 0, den: 1 } : null, selected, copy }), [composition.durationFrames, target, position, selected, copy]);
 	const geometry = useMemo(() => property ? motionPlaneGeometry(property, options) : { path: '', points: [] }, [property, options]);
 	const display = useMemo(() => draft ? motionPlaneGeometry(draft, options) : geometry, [draft, options, geometry]);
@@ -59,7 +58,7 @@ export default function MotionPathsDialog({ copy, project, busy, canUndo, canRed
 	const minimumPoints = topology && topology.vertices.length <= motionPathMinimumVertices(topology.closed);
 	const cannotClose = topology && !topology.closed && topology.vertices.length < motionPathMinimumVertices(true);
 	const reset = () => { setSelected(''); setDraft(null); setPointDraft(null); setError(null); };
-	const run = async (operation: () => Promise<void>) => { setWorking(true); setError(null); try { await operation(); } catch (failure) { setError(failure instanceof Error ? failure.message : copy.motionscaperFailed!); } finally { setWorking(false); } };
+	const run = async (operation: () => Promise<void>) => { setWorking(true); setError(null); try { await operation(); } catch (failure) { setError(failure instanceof Error ? failure.message : copy.motionscaperFailed); } finally { setWorking(false); } };
 	const commit = (create: () => MotionPlaneProperty, onCommitted?: () => void) => {
 		if (!layer || !current) return;
 		void run(async () => {
@@ -111,12 +110,12 @@ export default function MotionPathsDialog({ copy, project, busy, canUndo, canRed
 					<Button variant="secondary" disabled={vertex === null || Boolean(lastOpenPoint) || maximumPoints} onClick={() => commit(() => editMotionPath(property, { type: 'insert', after: vertex! }))}>{copy.motionscaperInsertPathPoint}</Button>
 					<Button variant="secondary" disabled={vertex === null || Boolean(minimumPoints)} onClick={() => commit(() => editMotionPath(property, { type: 'remove', vertex: vertex! }))}>{copy.motionscaperRemovePathPoint}</Button>
 					<label><EditorInput type="checkbox" disabled={Boolean(cannotClose)} checked={property.value.closed} onChange={(event) => { const closed = event.currentTarget.checked; commit(() => editMotionPath(property, { type: 'closed', closed })); }} />{copy.motionscaperClosedPath}</label>
-					{minimumPoints && <p>{topology!.closed ? copy.motionscaperClosedPathMinimum : copy.motionscaperOpenPathMinimum}</p>}
+					{minimumPoints && <p>{topology.closed ? copy.motionscaperClosedPathMinimum : copy.motionscaperOpenPathMinimum}</p>}
 					{lastOpenPoint && <p>{copy.motionscaperInsertPathEarlier}</p>}
 					{maximumPoints && <p>{copy.motionscaperPathMaximum}</p>}
 				</>}
 			</fieldset>
-			{property.kind === 'path' && <MotionPathKeyframes key={`${composition.id}/${layer?.id}/${current?.path}`} copy={copy} property={property} frameRate={composition.frameRate} position={position} disabled={disabled} clipboard={clipboard} onCopy={onCopyKeys} onEdit={commit} onError={(failure) => setError(failure instanceof Error ? failure.message : copy.motionscaperFailed!)} />}
+			{property.kind === 'path' && <MotionPathKeyframes key={`${composition.id}/${layer?.id}/${current?.path}`} copy={copy} property={property} frameRate={composition.frameRate} position={position} disabled={disabled} clipboard={clipboard} onCopy={onCopyKeys} onEdit={commit} onError={(failure) => setError(failure instanceof Error ? failure.message : copy.motionscaperFailed)} />}
 		</> : <p>{expressionDriven ? copy.motionscaperExpressionPathReadOnly : copy.motionscaperNoLayers}</p>}
 		{error && <p role="alert">{copy.motionscaperEditFailed} {error}</p>}
 	</AudioEditorDialogShell>;

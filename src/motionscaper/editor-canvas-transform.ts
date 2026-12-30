@@ -31,8 +31,8 @@ function context(options: SceneOptions): SceneContext {
 	return { project: revision.project, layers: frame.layers, revisionDigest: revision.digest, width: frame.width, height: frame.height };
 }
 const xy = (value: readonly number[]): MotionVector2 => [value[0]!, value[1]!];
-function checkPoint(point: MotionVector2): void { if (point.length !== 2 || point.some(value => !Number.isFinite(value) || Math.abs(value) > 1e9)) throw new RangeError('Canvas coordinates must remain finite and bounded.'); }
-function writableTransform(layers: ReadonlyMap<string, MotionLayer>, layer: MotionLayer): void {
+function checkPoint(point: MotionVector2) { if (point.length !== 2 || point.some(value => !Number.isFinite(value) || Math.abs(value) > 1e9)) throw new RangeError('Canvas coordinates must remain finite and bounded.'); }
+function writableTransform(layers: ReadonlyMap<string, MotionLayer>, layer: MotionLayer) {
 	for (let ancestor: MotionLayer | undefined = layer; ancestor; ancestor = ancestor.parentId ? layers.get(ancestor.parentId) : undefined) {
 		if (ancestor.is3D) throw new Error('Use 3D Scene and Quality to edit this layer or its 3D parent.');
 	}
@@ -70,7 +70,7 @@ export function motionscaperCanvasScene(options: SceneOptions): MotionCanvasScen
 		const rotationHandle: MotionVector2 = distance > 1e-8 ? [top[0] + dx * 24 / distance, top[1] + dy * 24 / distance] : [top[0], top[1] - 24];
 		let scaleCorner = 0; let largest = -1;
 		const locals = [[x, y], [x + bounds.width, y], [x + bounds.width, y + bounds.height], [x, y + bounds.height]];
-		for (let index = 0; index < 4; index++) { const value = Math.abs((locals[index]![0]! - layer.state.transform.anchor[0]) * (locals[index]![1]! - layer.state.transform.anchor[1])); if (value > largest) { largest = value; scaleCorner = index; } }
+		for (let index = 0; index < 4; index++) { const value = Math.abs((locals[index][0] - layer.state.transform.anchor[0]) * (locals[index][1] - layer.state.transform.anchor[1])); if (value > largest) { largest = value; scaleCorner = index; } }
 		layers.push({ layerId: layer.state.id, name: layer.state.name, corners, anchor, rotationHandle, scaleCorner, bounds, inverseWorld, editable: reason === null, reason });
 	}
 	return freezeMotionValue({ revisionDigest: scene.revisionDigest, width: scene.width, height: scene.height, layers });
@@ -99,7 +99,7 @@ export function beginMotionscaperCanvasTransform(options: SceneOptions & Readonl
 	const parent = multiplyMotionMatrices(evaluated.worldMatrix, inverseMotionAffineMatrix(motionTransformMatrix(evaluated.state.transform)));
 	const inverseParent = inverseMotionAffineMatrix(parent); const start = transformMotionPoint(inverseParent, [...options.start, 0]);
 	const position = layer.transform.position.value; const rotation = layer.transform.rotation.value; const scale = layer.transform.scale.value;
-	const unrotate = (point: readonly number[]): MotionVector2 => { const angle = -rotation[2] * Math.PI / 180, x = point[0]! - position[0], y = point[1]! - position[1]; return [x * Math.cos(angle) - y * Math.sin(angle), x * Math.sin(angle) + y * Math.cos(angle)]; };
+	const unrotate = (point: readonly number[]): MotionVector2 => { const angle = -rotation[2] * Math.PI / 180, x = point[0] - position[0], y = point[1] - position[1]; return [x * Math.cos(angle) - y * Math.sin(angle), x * Math.sin(angle) + y * Math.cos(angle)]; };
 	const preview = (point: MotionVector2) => {
 		checkPoint(point); let transform = layer.transform; const target = transformMotionPoint(inverseParent, [...point, 0]);
 		if (options.mode === 'move') {

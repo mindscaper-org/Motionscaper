@@ -39,30 +39,30 @@ export function createMotionscaperFileAuthority(dialogs: MotionFileDialogs, opti
 	const admitted = new Set<Promise<unknown>>(), openingFiles = new Set<OpeningFile>();
 	let disposing: Promise<void> | null = null;
 	let disposed = false; let opening = 0;
-	function track<Value>(action: () => Promise<Value>): Promise<Value> {
+	function track<Value>(action: () => Promise<Value>) {
 		let resolve!: (value: Value | PromiseLike<Value>) => void, reject!: (reason: unknown) => void;
 		const promise = new Promise<Value>((complete, fail) => { resolve = complete; reject = fail; }); admitted.add(promise);
 		void promise.then(() => { admitted.delete(promise); }, () => { admitted.delete(promise); });
 		try { void action().then(resolve, reject); } catch (error) { reject(error); } return promise;
 	}
-	async function closeOpening(value: OpeningFile): Promise<void> {
+	async function closeOpening(value: OpeningFile) {
 		if (!value.closed) { await value.file.close(); value.closed = true; }
 		if (value.save) { await assertMotionSaveDirectory(value.save.path, value.save.parent); await rm(value.save.temporary, { force: true }); }
 		openingFiles.delete(value);
 	}
 	const active = () => { if (disposed) throw new Error('Motionscaper file authority is closed.'); };
-	function reader(token: string): ReadCapability { active(); const value = readers.get(token); if (!value) throw new Error('Unknown Motionscaper read capability.'); return value; }
-	function writer(token: string): WriteCapability { active(); const value = writers.get(token); if (!value) throw new Error('Unknown Motionscaper write capability.'); return value; }
-	function beginOperation(value: WriteCapability): () => void {
+	function reader(token: string) { active(); const value = readers.get(token); if (!value) throw new Error('Unknown Motionscaper read capability.'); return value; }
+	function writer(token: string) { active(); const value = writers.get(token); if (!value) throw new Error('Unknown Motionscaper write capability.'); return value; }
+	function beginOperation(value: WriteCapability) {
 		value.busy = true; let release!: () => void;
-		value.flight = new Promise<void>(resolve => { release = resolve; });
+		value.flight = new Promise(resolve => { release = resolve; });
 		return () => { value.busy = false; delete value.flight; release(); };
 	}
-	function remember(token: string, receipt: MotionSaveFileReceipt | null): void {
+	function remember(token: string, receipt: MotionSaveFileReceipt | null) {
 		completed.set(token, receipt);
 		while (completed.size > 256) { const retired = completed.keys().next().value!; completed.delete(retired); recoveryTokens.delete(retired); }
 	}
-	async function settleRecovered(path: string, recovered: MotionRecoveredPublication): Promise<void> {
+	async function settleRecovered(path: string, recovered: MotionRecoveredPublication) {
 		for (const [token, value] of writers) if (value.path === path && value.transactionId === recovered.transactionId) {
 			if (value.busy) throw new Error('The recovered Motion Save still has an active operation.');
 			if (!value.closed) { await value.file.close(); value.closed = true; }
@@ -347,13 +347,13 @@ export function createMotionscaperFileAuthority(dialogs: MotionFileDialogs, opti
 		cancel: (request: Parameters<MotionFileAuthority['cancel']>[0]) => track(() => authority.cancel(request)),
 	});
 }
-function integer(value: number, label: string): void { if (!Number.isSafeInteger(value) || value < 0) throw new RangeError(`Invalid Motionscaper ${label}.`); }
-function identity(value: string): void { if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value)) throw new TypeError('Invalid Motionscaper project identity.'); }
-function safeName(value: string): string {
+function integer(value: number, label: string) { if (!Number.isSafeInteger(value) || value < 0) throw new RangeError(`Invalid Motionscaper ${label}.`); }
+function identity(value: string) { if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u.test(value)) throw new TypeError('Invalid Motionscaper project identity.'); }
+function safeName(value: string) {
 	const name = withProjectFileExtension(value.replace(/[\\/\p{Cc}<>:"|?*]/gu, '_').trim() || 'Motionscaper project', '.mscape');
 	return `${name.slice(0, -'.mscape'.length).slice(0, 180) || 'Motionscaper project'}.mscape`;
 }
-function assertFingerprint(expected: Fingerprint | null, actual: Fingerprint | null): void { if (JSON.stringify(expected) !== JSON.stringify(actual)) throw new Error('The selected Motionscaper archive changed outside this save.'); }
+function assertFingerprint(expected: Fingerprint | null, actual: Fingerprint | null) { if (JSON.stringify(expected) !== JSON.stringify(actual)) throw new Error('The selected Motionscaper archive changed outside this save.'); }
 async function optionalFile(path: string): Promise<Fingerprint | null> {
 	if (!isAbsolute(path)) throw new TypeError('A native Motionscaper dialog must select an absolute path.');
 	const stats = await lstat(path, { bigint: true }).catch((error: unknown) => { if (error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT') return null; throw error; });

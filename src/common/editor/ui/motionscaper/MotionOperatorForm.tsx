@@ -13,7 +13,7 @@ export default function MotionOperatorForm({ copy, layer, index, disabled, onSub
 	copy: Readonly<Record<string, string>>; layer: Extract<MotionLayer, { kind: 'shapes' | 'text' }>; index: number; disabled: boolean;
 	onSubmit: (value: MotionShapeOperator | MotionTextAnimator) => void; onError: (error: unknown) => void;
 }>) {
-	const operator = layer.kind === 'shapes' ? layer.operators![index]! : layer.document.animators![index]!;
+	const operator = layer.kind === 'shapes' ? layer.operators![index] : layer.document.animators![index];
 	const [enabled, setEnabled] = useState(operator.enabled); const [fields, setFields] = useState<Readonly<Record<string, string>>>({});
 	const [mode, setMode] = useState('mode' in operator ? operator.mode : '');
 	const [unit, setUnit] = useState('selector' in operator ? operator.selector.unit : 'cluster');
@@ -44,10 +44,10 @@ export default function MotionOperatorForm({ copy, layer, index, disabled, onSub
 				next = replaceMotionLayerProperty(next, path, normalizeMotionProperty({ ...property, value: property.kind === 'scalar' ? changed[0] : changed }));
 			}
 			if (next.kind === 'shapes') {
-				const value = next.operators![index]!;
+				const value = next.operators![index];
 				onSubmit({ ...value, enabled, ...('mode' in value ? { mode } : {}) } as MotionShapeOperator);
 			} else if (next.kind === 'text') {
-				const value = next.document.animators![index]!; onSubmit({ ...value, enabled, selector: { ...value.selector, unit, shape } });
+				const value = next.document.animators![index]; onSubmit({ ...value, enabled, selector: { ...value.selector, unit, shape } });
 			}
 		} catch (error) { onError(error); }
 	};

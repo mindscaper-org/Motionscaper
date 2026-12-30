@@ -52,6 +52,6 @@ export function createMotionscaperSceneCommands(options: Readonly<{ project: unk
 	const commands: readonly MotionscaperProjectCommand[] = [{ type: 'composition/replace', composition: { ...composition, layers } }];
 	applyMotionscaperCommands(project, commands); return freezeMotionValue(commands);
 }
-function scalar(prior: MotionScalarProperty, value: number | undefined, label: string, minimum: number, maximum: number): MotionScalarProperty { return value === undefined ? prior : { ...prior, value: motionNumber(value, label, minimum, maximum) }; }
-function vector(prior: MotionVector3Property, value: MotionVector3 | undefined): MotionVector3Property { if (value === undefined) return prior; const normalized = motionVector(value); normalized.value.forEach(value => motionNumber(value, 'scene transform', -1e9, 1e9)); return { ...prior, value: normalized.value }; }
-function boolean(prior: boolean, value: boolean | undefined): boolean { return value === undefined ? prior : motionBoolean(value, 'scene setting'); }
+function scalar(prior: MotionScalarProperty, value: number | undefined, label: string, minimum: number, maximum: number) { return value === undefined ? prior : { ...prior, value: motionNumber(value, label, minimum, maximum) }; }
+function vector(prior: MotionVector3Property, value: MotionVector3 | undefined) { if (value === undefined) return prior; const normalized = motionVector(value); normalized.value.forEach(value => motionNumber(value, 'scene transform', -1e9, 1e9)); return { ...prior, value: normalized.value }; }
+function boolean(prior: boolean, value: boolean | undefined) { return value === undefined ? prior : motionBoolean(value, 'scene setting'); }

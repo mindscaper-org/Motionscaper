@@ -77,7 +77,7 @@ function parseReceipt(input: unknown, target: MotionNativeTarget): MotionNativeB
 	const imports = stringList(inspection.imports); const rpaths = stringList(inspection.rpaths);
 	if (rpaths.length !== 0) throw new Error('Motionscaper native helper has an unexpected runtime search path.');
 	if (!Array.isArray(value.tests) || value.tests.length !== 2) throw new Error('Motionscaper native test evidence is incomplete.');
-	const tests = value.tests.map((item: unknown, index: number): TestEvidence => {
+	const tests = value.tests.map((item: unknown, index): TestEvidence => {
 		const entry = record(item, ['id', 'status', 'outputSha256']);
 		const id = index === 0 ? 'motionscaper-native-ctest' : 'motionscaper-native-self-test';
 		if (entry.id !== id || entry.status !== 'passed') throw new Error('Motionscaper native test evidence did not pass.');
@@ -91,11 +91,11 @@ function parseReceipt(input: unknown, target: MotionNativeTarget): MotionNativeB
 		dependencyInspections: [{ artifactPath: payload.path, architecture: inspection.architecture, imports, rpaths }], tests,
 	};
 }
-function record(value: unknown, keys: readonly string[]): Record<string, unknown> {
+function record(value: unknown, keys: readonly string[]) {
 	if (!value || typeof value !== 'object' || Array.isArray(value) || JSON.stringify(Object.keys(value).sort()) !== JSON.stringify([...keys].sort())) throw new Error('Motionscaper native receipt fields are not closed.');
 	return value as Record<string, unknown>;
 }
-function digest(value: unknown): string {
+function digest(value: unknown) {
 	if (typeof value !== 'string' || !/^[a-f\d]{64}$/u.test(value)) throw new Error('Motionscaper native digest is invalid.'); return value;
 }
 function pin(value: unknown, path: string): MotionNativeFilePin {
@@ -118,4 +118,4 @@ async function boundedFile(path: string, maximum: number): Promise<Buffer> {
 	if (bytes.byteLength !== before.size || after.ino !== before.ino || after.dev !== before.dev
 		|| after.mtimeMs !== before.mtimeMs || after.ctimeMs !== before.ctimeMs || after.size !== before.size) throw new Error('Motionscaper native artifact changed while reading.'); return bytes;
 }
-function sha(value: Uint8Array): string { return createHash('sha256').update(value).digest('hex'); }
+function sha(value: Uint8Array) { return createHash('sha256').update(value).digest('hex'); }

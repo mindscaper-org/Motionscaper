@@ -15,15 +15,15 @@ export function createMotionscaperLinkSender(options: Readonly<{
 }>) {
 	let state: MotionscaperLinkSenderState = Object.freeze({ status: 'idle', projectId: null, compositionId: null, lastDigest: null, error: null });
 	let channel: Channel | null = null, lifetime: AbortController | null = null, generation = 0, pending: string | null = null;
-	let draining: Promise<void> | null = null, closing: Promise<void> = Promise.resolve(); let disposed = false;
+	let draining: Promise<void> | null = null, closing = Promise.resolve(); let disposed = false;
 	const listeners = new Set<() => void>();
 	const emit = (patch: Partial<MotionscaperLinkSenderState>) => { state = Object.freeze({ ...state, ...patch }); for (const listener of listeners) listener(); };
-	function disconnect(): Promise<void> {
+	function disconnect() {
 		generation++; lifetime?.abort(); lifetime = null; pending = null; const prior = channel; channel = null;
 		emit({ status: 'idle', projectId: null, compositionId: null, lastDigest: null });
 		closing = closing.catch(() => undefined).then(async () => { await prior?.dispose(); }); return closing;
 	}
-	async function fail(error: unknown, token: number): Promise<void> {
+	async function fail(error: unknown, token: number) {
 		if (token !== generation) return;
 		try { await disconnect(); } catch (cleanup) { emit({ error: new AggregateError([error, cleanup], 'Saved composition connection and cleanup failed.', { cause: cleanup }).message }); return; }
 		emit({ error: error instanceof Error ? error.message : String(error) });

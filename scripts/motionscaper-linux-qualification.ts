@@ -8,7 +8,7 @@ import { main as desktopMain } from './motionscaper-desktop-qualification.ts';
 export const MOTION_LINUX_QUALIFICATIONS = MOTION_DESKTOP_QUALIFICATIONS;
 export { motionQualificationReceipts } from './lib/motionscaper-desktop-qualification-contract.ts';
 
-export async function main(args = process.argv.slice(2)): Promise<void> {
+export async function main(args = process.argv.slice(2)) {
 	if (process.platform !== 'linux') throw new Error('Linux qualification requires its native Linux target and X11.');
 	await desktopMain(args);
 }

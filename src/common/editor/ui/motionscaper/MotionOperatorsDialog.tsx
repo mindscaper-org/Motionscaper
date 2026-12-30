@@ -18,13 +18,13 @@ export default function MotionOperatorsDialog({ copy, project, busy, canUndo, ca
 }>) {
 	const [compositionId, setCompositionId] = useState(project.primaryCompositionId); const [layerId, setLayerId] = useState(''); const [selected, setSelected] = useState('');
 	const [kind, setKind] = useState<MotionShapeOperator['kind']>('trim-paths'); const [working, setWorking] = useState(false); const [error, setError] = useState<string | null>(null);
-	const composition = project.compositions.find(({ id }) => id === compositionId) ?? project.compositions[0]!;
+	const composition = project.compositions.find(({ id }) => id === compositionId) ?? project.compositions[0];
 	const layers = composition.layers.filter((entry) => entry.kind === 'shapes' || entry.kind === 'text'); const layer = layers.find(({ id }) => id === layerId) ?? layers[0];
 	const values: readonly (MotionShapeOperator | MotionTextAnimator)[] = layer?.kind === 'shapes' ? layer.operators ?? [] : layer?.document.animators ?? [];
 	const closesOpenPaths = layer?.kind === 'shapes' && kind === 'boolean' && (layer.shapes.some(shape => !shape.path.value.closed)
 		|| layer.operators?.some(operator => operator.enabled && operator.kind === 'trim-paths'));
 	const value = values.find(({ id }) => id === selected) ?? values[0]; const index = value ? values.indexOf(value) : -1; const disabled = busy || working;
-	const failed = (failure: unknown) => setError(failure instanceof Error ? failure.message : copy.motionscaperFailed!);
+	const failed = (failure: unknown) => setError(failure instanceof Error ? failure.message : copy.motionscaperFailed);
 	const run = async (operation: () => Promise<void>) => { setError(null); setWorking(true); try { await operation(); } catch (failure) { failed(failure); } finally { setWorking(false); } };
 	const edit = (create: () => Parameters<typeof createMotionscaperOperatorCommands>[0]) => { void run(async () => { await onEdit(createMotionscaperOperatorCommands(create())); }); };
 	const address = { project, compositionId: composition.id, layerId: layer?.id ?? '' };
@@ -34,7 +34,7 @@ export default function MotionOperatorsDialog({ copy, project, busy, canUndo, ca
 			: { ...address, target: 'text', edit: { type: 'add', value: createMotionTextAnimator(id), index: values.length } }); setSelected(id);
 	};
 	const remove = () => { if (layer && value) edit(() => ({ ...address, target: layer.kind === 'shapes' ? 'shape' : 'text', edit: { type: 'remove', id: value.id } })); };
-	const reorder = (delta: number) => { if (!layer) return; const ids = values.map(({ id }) => id); [ids[index], ids[index + delta]] = [ids[index + delta]!, ids[index]!]; edit(() => ({ ...address, target: layer.kind === 'shapes' ? 'shape' : 'text', edit: { type: 'reorder', ids } })); };
+	const reorder = (delta: number) => { if (!layer) return; const ids = values.map(({ id }) => id); [ids[index], ids[index + delta]] = [ids[index + delta], ids[index]]; edit(() => ({ ...address, target: layer.kind === 'shapes' ? 'shape' : 'text', edit: { type: 'reorder', ids } })); };
 	const replace = (next: MotionShapeOperator | MotionTextAnimator) => {
 		edit(() => 'kind' in next ? { ...address, target: 'shape', edit: { type: 'replace', value: next } } : { ...address, target: 'text', edit: { type: 'replace', value: next } });
 	};

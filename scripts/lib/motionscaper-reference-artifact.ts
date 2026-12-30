@@ -12,7 +12,7 @@ const NOTICES = 'THIRD_PARTY_NOTICES.md', RECEIPT = 'reference-receipt.json';
 interface Options { readonly repositoryRoot: string; readonly nativeResult: string; readonly target: MotionNativeTarget }
 
 /** A closed expected record is assembled from independently verified source/helper and actual files. */
-export function validateMotionReferenceReceipt(value: unknown, expected: Readonly<Record<string, unknown>>): void {
+export function validateMotionReferenceReceipt(value: unknown, expected: Readonly<Record<string, unknown>>) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)
 		|| (Reflect.get(value, 'schemaVersion') === 1 && !String(Reflect.get(value, 'target')).startsWith('linux-'))
 		|| JSON.stringify(value) !== JSON.stringify(expected)) throw new Error('Motion reference receipt differs from its exact source, helper or file closure.');

@@ -30,7 +30,7 @@ export class MotionscaperLocaleSettings {
 		});
 		this.#tail = next.then(() => undefined, () => undefined); return next;
 	}
-	async #write(locale: string): Promise<void> {
+	async #write(locale: string) {
 		await mkdir(dirname(this.filePath), { recursive: true });
 		const temporary = `${this.filePath}.${randomBytes(8).toString('hex')}.tmp`;
 		const handle = await open(temporary, 'wx', 0o600);

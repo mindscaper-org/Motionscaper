@@ -104,7 +104,7 @@ function splitLayer(layers: readonly MotionLayer[], layer: MotionLayer, command:
 	});
 }
 
-function requireIdentity<T extends { readonly id: string }>(values: readonly T[], id: string, name: string): T {
+function requireIdentity<T extends { readonly id: string }>(values: readonly T[], id: string, name: string) {
 	const result = values.find((item) => item.id === id);
 	if (!result) throw new ReferenceError(`Motion ${name} ${id} is missing.`);
 	return result;
@@ -133,12 +133,12 @@ export function createMotionscaperHistory(initial: unknown, options: Readonly<{ 
 	let project = normalizeMotionscaperProject(initial);
 	const past: MotionscaperProject[] = [];
 	const future: MotionscaperProject[] = [];
-	const publish = (next: MotionscaperProject, destination: MotionscaperProject[]): void => {
+	const publish = (next: MotionscaperProject, destination: MotionscaperProject[]) => {
 		destination.push(project);
 		if (destination.length > maximumEntries) destination.shift();
 		project = next;
 	};
-	const publishEdit = (candidate: MotionscaperProject): MotionscaperProject => {
+	const publishEdit = (candidate: MotionscaperProject) => {
 		publish(candidate, past); future.length = 0; return project;
 	};
 	const prepare = (source: MotionscaperProject[], destination: MotionscaperProject[]): MotionscaperHistoryTransition | null => {

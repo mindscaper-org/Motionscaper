@@ -9,7 +9,7 @@ interface Options {
 	readonly root: string; readonly tag: string; readonly expectedChannel: MotionReleaseChannel; readonly sourceRevision: string;
 	readonly directory: string; readonly evidence: string;
 }
-function assertCurrent(options: Options, identity: MotionReleaseIdentity): void {
+function assertCurrent(options: Options, identity: MotionReleaseIdentity) {
 	if (JSON.stringify(verifyMotionRelease(options)) !== JSON.stringify(identity)) throw new Error('Motion production build source changed.');
 }
 /** The only capture entry point executes the maintained build; existing output is never admitted as a new build. */

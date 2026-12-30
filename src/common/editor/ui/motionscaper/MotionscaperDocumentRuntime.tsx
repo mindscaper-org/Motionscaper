@@ -199,7 +199,7 @@ export default function MotionscaperDocumentRuntime({ copy, request, onChange, o
 			executeRequest(); return;
 		}
 		void run(async () => {
-			await session.createDraft(motionStartingComposition(copy.motionscaperUntitled!));
+			await session.createDraft(motionStartingComposition(copy.motionscaperUntitled));
 			if (runtimeMounted.current && request.id === lastRequest.current) executeRequest();
 		});
 	}, [copy, executeRequest, onWorkspaceAccess, request, run, session]);
@@ -297,7 +297,7 @@ export default function MotionscaperDocumentRuntime({ copy, request, onChange, o
 		const composition = snapshot.project?.compositions.find((item) => item.id === snapshot.project?.primaryCompositionId);
 		const settings = dialog === 'settings' && composition && snapshot.project
 			? { ...composition, title: snapshot.project.title }
-			: motionStartingComposition(copy.motionscaperUntitled!);
+			: motionStartingComposition(copy.motionscaperUntitled);
 		return <MotionProjectSettingsDialog key={`${dialog}-${request.id}`} copy={copy} settings={settings}
 			create={dialog === 'new'} busy={busy} error={error} onSubmit={submit} onClose={close} />;
 	}

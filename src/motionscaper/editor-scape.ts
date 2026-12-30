@@ -186,7 +186,7 @@ export async function importMotionscaperArchive(
 	}
 }
 
-function assertTransaction(value: MotionArchiveImportTransaction): void {
+function assertTransaction(value: MotionArchiveImportTransaction) {
 	if (!value || ['writeAssetChunk', 'finishAsset', 'commit', 'rollback'].some(
 		(key) => typeof value[key as keyof MotionArchiveImportTransaction] !== 'function',
 	)) throw new TypeError('A complete motion archive staging transaction is required.');

@@ -34,7 +34,7 @@ export default function MotionTimelineAudio({ copy, project, composition, busy, 
 	const trimBasis = `${saved.inFrame}:${saved.outFrame}`;
 	const sourceBasis = `${saved.sourceStart}:${saved.timeScale}`;
 	const bases: Record<AudioField, string> = { gain: saved.gain, delta: String(project.revision), inFrame: trimBasis, outFrame: trimBasis, sourceStart: sourceBasis, timeScale: sourceBasis };
-	const current = (key: AudioField): string => {
+	const current = (key: AudioField) => {
 		const field = draft?.address === address ? draft.fields[key] : undefined;
 		return field?.basis === bases[key] ? field.value : saved[key];
 	};
@@ -55,7 +55,7 @@ export default function MotionTimelineAudio({ copy, project, composition, busy, 
 					return { address, fields };
 				});
 			}
-			catch (failure) { setError(failure instanceof Error ? failure.message : copy.motionscaperFailed!); }
+			catch (failure) { setError(failure instanceof Error ? failure.message : copy.motionscaperFailed); }
 			finally { setWorking(false); }
 		})();
 	};
@@ -66,13 +66,13 @@ export default function MotionTimelineAudio({ copy, project, composition, busy, 
 				{composition.audio.map((entry, index) => <option key={entry.id} value={entry.id}>{index + 1}: {assetNames?.get(entry.assetId)}</option>)}
 			</EditorSelect>
 			<label><EditorInput type="checkbox" checked={placement.enabled} onChange={(event) => { const enabled = event.currentTarget.checked; edit(() => ({ type: 'enabled', placementIds: [placement.id], enabled })); }} />{copy.motionscaperAudioEnabled}</label>
-			{field('gain', copy.motionscaperBaseGain!)}
+			{field('gain', copy.motionscaperBaseGain)}
 			<Button variant="secondary" onClick={() => edit(() => ({ type: 'gain', placementId: placement.id, gain: { ...placement.gain, value: parseMotionNumberInput(current('gain')) / 100 } }))}>{copy.motionscaperApplyGain}</Button>
-			{field('delta', copy.motionscaperMoveFrames!)}
+			{field('delta', copy.motionscaperMoveFrames)}
 			<Button variant="secondary" onClick={() => edit(() => ({ type: 'move', placementIds: [placement.id], deltaFrames: exact(current('delta')) }))}>{copy.motionscaperMove}</Button>
-			{field('inFrame', copy.motionscaperInFrame!)}{field('outFrame', copy.motionscaperOutFrame!)}
+			{field('inFrame', copy.motionscaperInFrame)}{field('outFrame', copy.motionscaperOutFrame)}
 			<Button variant="secondary" onClick={() => edit(() => ({ type: 'trim', placementId: placement.id, inFrame: exact(current('inFrame')), outFrame: exact(current('outFrame')) }))}>{copy.motionscaperTrim}</Button>
-			{field('sourceStart', copy.motionscaperSourceStart!)}{field('timeScale', copy.motionscaperTimeScale!)}
+			{field('sourceStart', copy.motionscaperSourceStart)}{field('timeScale', copy.motionscaperTimeScale)}
 			<Button variant="secondary" onClick={() => edit(() => ({ type: 'source', placementId: placement.id, sourceStart: exact(current('sourceStart')), timeScale: exact(current('timeScale')) }))}>{copy.motionscaperApplyTiming}</Button>
 			<Button variant="secondary" onClick={() => edit(() => ({ type: 'remove', placementIds: [placement.id] }))}>{copy.motionscaperRemoveAudio}</Button>
 		</fieldset>

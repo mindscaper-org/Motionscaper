@@ -9,7 +9,7 @@ export class MotionQualificationApplicationOutput {
 		if (!Number.isSafeInteger(maximumBytes) || maximumBytes < 1 || maximumBytes > 1048576) throw new Error('Invalid application output bound.');
 		this.#maximumBytes = maximumBytes;
 	}
-	append(bytes: Buffer): string {
+	append(bytes: Buffer) {
 		if (this.#failure) throw this.#failure;
 		this.#bytes += bytes.length;
 		if (this.#bytes > this.#maximumBytes) {

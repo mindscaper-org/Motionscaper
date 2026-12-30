@@ -5,8 +5,8 @@ import { parseArgs } from 'node:util';
 import { pathToFileURL } from 'node:url';
 import { buildMotionReleaseWebArtifact, verifyMotionReleaseWebBuild } from './lib/motionscaper-release-web-build.ts';
 
-export async function main(args = process.argv.slice(2)): Promise<void> {
-	const { values } = parseArgs({ args, options: Object.fromEntries(['operation', 'directory', 'evidence', 'tag', 'expected-channel', 'source-revision'].map(key => [key, { type: 'string' as const }])) });
+export async function main(args = process.argv.slice(2)) {
+	const { values } = parseArgs({ args, options: Object.fromEntries(['operation', 'directory', 'evidence', 'tag', 'expected-channel', 'source-revision'].map(key => [key, { type: 'string' }])) });
 	for (const name of ['directory', 'evidence', 'tag', 'source-revision']) if (!values[name]) throw new Error(`Motion web artifact requires --${name}.`);
 	if (values.operation !== 'build' && values.operation !== 'verify') throw new Error('Motion web artifact operation must be build or verify.');
 	const expectedChannel = values['expected-channel'] ?? 'candidate';

@@ -9,7 +9,7 @@ export default function MotionTimelineLifecycle({ copy, selected, assets, disabl
 	copy: Readonly<Record<string, string>>; selected: readonly MotionLayer[]; assets: readonly MotionAsset[]; disabled: boolean;
 	onEdit: (create: () => MotionscaperLayerEdit) => void;
 }>) {
-	const single = selected.length === 1 ? selected[0]! : null, ids = selected.map(layer => layer.id);
+	const single = selected.length === 1 ? selected[0] : null, ids = selected.map(layer => layer.id);
 	const [name, setName] = useState(single?.name ?? '');
 	const footage = single?.kind === 'footage' ? single : null, asset = footage && assets.find(asset => asset.id === footage.assetId);
 	return <fieldset disabled={disabled} className="motionscaper-timeline-actions"><legend>{copy.motionscaperLayerLifecycle}</legend>

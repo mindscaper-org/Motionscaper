@@ -45,7 +45,7 @@ export async function pinMotionReleaseFile(root: string, name: string): Promise<
 	if (size !== before.size || before.ino !== after.ino || before.mtimeMs !== after.mtimeMs || before.ctimeMs !== after.ctimeMs) throw new Error('Motion release input changed.');
 	return { path: name, byteLength: size, sha256: hash.digest('hex') };
 }
-export async function verifyMotionReleaseReceiptFiles(root: string, files: readonly MotionNativeFilePin[]): Promise<void> {
+export async function verifyMotionReleaseReceiptFiles(root: string, files: readonly MotionNativeFilePin[]) {
 	for (const expected of files) {
 		const actual = await pinMotionReleaseFile(root, expected.path);
 		if (actual.sha256 !== expected.sha256 || actual.byteLength !== expected.byteLength) throw new Error(`Motion release input changed: ${join(root, expected.path)}`);

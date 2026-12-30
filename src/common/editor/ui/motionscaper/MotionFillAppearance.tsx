@@ -32,7 +32,7 @@ export default function MotionFillAppearance({ copy, fill, shapeId, disabled, on
 		<label>{copy.motionscaperFillType}<EditorSelect value={kind} onChange={event => setKind(event.currentTarget.value as typeof kind)}>{(['none', 'color', 'linear-gradient', 'radial-gradient'] as const).map(value => <option key={value} value={value}>{copy[`motionscaperFill_${value}`]}</option>)}</EditorSelect></label>
 		{kind === 'color' && <MotionAppearanceColor copy={copy} value={color} onChange={setColor} />}
 		{gradient && <>
-			{rows.map(key => <MotionAppearanceNumber key={key} label={copy[`motionscaperGradient${key[0]!.toUpperCase()}${key.slice(1)}`]} value={fields[key] ?? String(initial[key])} onChange={value => setFields({ ...fields, [key]: value })} />)}
+			{rows.map(key => <MotionAppearanceNumber key={key} label={copy[`motionscaperGradient${key[0].toUpperCase()}${key.slice(1)}`]} value={fields[key] ?? String(initial[key])} onChange={value => setFields({ ...fields, [key]: value })} />)}
 			{stops.map((stop, index) => <fieldset key={stop.id} className="motionscaper-timeline-actions"><legend>{copy.motionscaperGradientStop} {index + 1}</legend>
 				<MotionAppearanceNumber label={copy.motionscaperGradientOffset} value={stop.offset} min={0} max={1} onChange={offset => setStops(stops.map(value => value.id === stop.id ? { ...value, offset } : value))} />
 				<MotionAppearanceColor copy={copy} value={stop.color} onChange={color => setStops(stops.map(value => value.id === stop.id ? { ...value, color } : value))} />

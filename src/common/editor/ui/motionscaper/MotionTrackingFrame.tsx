@@ -7,7 +7,7 @@ import { createMotionMediaProvider } from '../../motion-media-provider.ts';
 import { motionSurfaceToRgba8 } from '../../motion-surface.ts';
 import { loadMotionscaperAssetBytes, type MotionAssetReader } from '../../../../motionscaper/editor-render-resources.ts';
 interface Drag { readonly pointerId: number; readonly index: number; readonly original: readonly MotionVector2[] }
-function stepPixel(position: number, movement: number, extent: number): number {
+function stepPixel(position: number, movement: number, extent: number) {
 	if (movement > 0) return Math.max(position, Math.min(position + movement, extent - 1));
 	if (movement < 0) return Math.min(position, Math.max(position + movement, 0));
 	return position;
@@ -28,7 +28,7 @@ export default function MotionTrackingFrame({ copy, source, store, frame, points
 				const surface = await provider.decodeFootage(source.asset, motionTrackingSourceTime(source.composition, source.layer, frame), abort.signal);
 				abort.signal.throwIfAborted(); const context = canvas.current?.getContext('2d'); if (!context || !canvas.current) return;
 				context.putImageData(new ImageData(motionSurfaceToRgba8(surface, 'srgb'), width, height), 0, 0); setReady(true);
-			} catch (failure) { if (!abort.signal.aborted) setError(failure instanceof Error ? failure.message : copy.motionscaperTrackingFailed!); }
+			} catch (failure) { if (!abort.signal.aborted) setError(failure instanceof Error ? failure.message : copy.motionscaperTrackingFailed); }
 			finally { provider.dispose(); }
 		})();
 		return () => { abort.abort(); provider.dispose(); };

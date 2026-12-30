@@ -8,12 +8,12 @@ export function currentMotionReferenceTarget(platform: NodeJS.Platform = process
 	return target;
 }
 
-export function requireMotionReferenceHost(target: MotionNativeTarget, platform: NodeJS.Platform = process.platform, arch: string = process.arch): void {
+export function requireMotionReferenceHost(target: MotionNativeTarget, platform: NodeJS.Platform = process.platform, arch: string = process.arch) {
 	const actual = `${platform === 'win32' ? 'win' : platform === 'darwin' ? 'mac' : platform}-${arch}`;
 	if (!MOTION_NATIVE_TARGETS.includes(target) || target !== actual) throw new Error('Reference artifact requires its matching native target.');
 }
 
-export function motionReferenceDecoderName(target: MotionNativeTarget): string {
+export function motionReferenceDecoderName(target: MotionNativeTarget) {
 	if (!MOTION_NATIVE_TARGETS.includes(target)) throw new Error('Reference decoder target is unsupported.');
 	return `motion-reference-decoder${target.startsWith('win-') ? '.exe' : ''}`;
 }

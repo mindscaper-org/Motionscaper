@@ -15,7 +15,7 @@ export function moveMotionGraphKey(property: MotionNumericProperty, channel: num
 export function moveMotionGraphHandle(property: MotionNumericProperty, channel: number, segment: number, handle: 1 | 2, position: Rational, ordinate: number, mode: 'value' | 'speed', frameRate: Rational): MotionNumericProperty {
 	const curve = motionPropertyChannel(property, channel).curve; const shape = curve?.segments[segment];
 	if (!curve || shape?.kind !== 'bezier') throw new ReferenceError('Select a Bezier segment before moving its handles.');
-	const first = curve.anchors[segment]!, last = curve.anchors[segment + 1]!;
+	const first = curve.anchors[segment], last = curve.anchors[segment + 1];
 	if (compareRationals(position, first.position) <= 0 || compareRationals(position, last.position) >= 0) throw new RangeError('Keep the handle inside the segment span to avoid a vertical tangent.');
 	const endpoint = handle === 1 ? first : last; const distance = subtractRationals(position, endpoint.position);
 	const value = mode === 'value' ? ordinate : endpoint.value + ordinate * (distance.num / distance.den) / (frameRate.num / frameRate.den);

@@ -38,7 +38,7 @@ export async function createMotionscaperAeExportPackage(prepared: PreparedMotion
 		...prepared.media.map(item => ({ filename: item.path, payloadBytes: item.asset.byteLength }))]);
 	if (maximum > MOTION_AE_EXPORT_PACKAGE_LIMITS.packageBytes) throw new RangeError('AE export exceeds the 256 MiB package memory limit. Save a full .mscape copy or prepare a smaller transfer.');
 	const chunks: ArrayBuffer[] = [];
-	const destination = createScapeExportDestination(new WritableStream<Uint8Array>({ write(chunk) { chunks.push(chunk.slice().buffer); } }), 'application/zip', maximum);
+	const destination = createScapeExportDestination(new WritableStream({ write(chunk) { chunks.push(chunk.slice().buffer); } }), 'application/zip', maximum);
 	const writer = new ZipWriter(destination.target, { level: 0, zip64: true, dataDescriptor: true, dataDescriptorSignature: true, extendedTimestamp: true, useWebWorkers: false, signal });
 	try {
 		await writer.add('original.mscape', new BlobReader(original), { level: 0, zip64: true, signal });

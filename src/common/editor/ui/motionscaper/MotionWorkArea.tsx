@@ -22,7 +22,7 @@ export default function MotionWorkArea({ copy, project, composition, busy, onEdi
 			if (commands.length) await onEdit(commands);
 			else { setStart(format(area.startFrame)); setEnd(format(area.endFrame)); }
 		}
-		catch (failure) { setError(failure instanceof Error ? failure.message : copy.motionscaperEditFailed!); }
+		catch (failure) { setError(failure instanceof Error ? failure.message : copy.motionscaperEditFailed); }
 		finally { setWorking(false); }
 	};
 	return <fieldset disabled={busy || working} className="motionscaper-timeline-actions" data-motion-work-area data-motion-work-start={format(area.startFrame)} data-motion-work-end={format(area.endFrame)}><legend>{copy.motionscaperWorkArea}</legend>

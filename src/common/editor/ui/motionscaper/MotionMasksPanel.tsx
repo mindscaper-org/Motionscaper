@@ -11,7 +11,7 @@ type Props = Readonly<{ copy: Readonly<Record<string, string>>; masks: readonly 
 export default function MotionMasksPanel({ copy, masks, width, height, revision, disabled, onEdit, onError }: Props) {
 	const [selected, setSelected] = useState(''); const [kind, setKind] = useState('rectangle'); const [fields, setFields] = useState(['0', '0', String(width), String(height)]);
 	const value = masks.find(({ id }) => id === selected) ?? masks[0]; const index = value ? masks.indexOf(value) : -1;
-	const reorder = (delta: number) => { const ids = masks.map(({ id }) => id); [ids[index], ids[index + delta]] = [ids[index + delta]!, ids[index]!]; onEdit({ type: 'mask', change: { type: 'reorder', ids } }); };
+	const reorder = (delta: number) => { const ids = masks.map(({ id }) => id); [ids[index], ids[index + delta]] = [ids[index + delta], ids[index]]; onEdit({ type: 'mask', change: { type: 'reorder', ids } }); };
 	const add = () => { try {
 		const [x, y, w, h] = fields.map(parseMotionNumberInput) as [number, number, number, number];
 		const path = kind === 'rectangle' ? motionRectanglePath({ x, y, width: w, height: h }) : motionEllipsePath({ center: [x + w / 2, y + h / 2], radius: [w / 2, h / 2] });

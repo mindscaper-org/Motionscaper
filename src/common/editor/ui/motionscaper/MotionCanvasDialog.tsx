@@ -25,7 +25,7 @@ export default function MotionCanvasDialog({ copy, project, store, busy, canUndo
 	onClose?: () => void; docked?: DockedCanvas;
 }>) {
 	const id = useId();
-	const [compositionId, setCompositionId] = useState(project.primaryCompositionId); const composition = project.compositions.find(item => item.id === compositionId) ?? project.compositions[0]!;
+	const [compositionId, setCompositionId] = useState(project.primaryCompositionId); const composition = project.compositions.find(item => item.id === compositionId) ?? project.compositions[0];
 	const [dialogFrame, setFrame] = useState<Rational>({ num: 0, den: 1 }); const [frameText, setFrameText] = useState('0'); const [frameInvalid, setFrameInvalid] = useState(false);
 	const frame = docked?.frame ?? dialogFrame;
 	const [pixelUnit, setPixelUnit] = useState(1);
@@ -89,7 +89,7 @@ export default function MotionCanvasDialog({ copy, project, store, busy, canUndo
 		if (disabled || frameInvalid || !preview.ready || !geometry?.editable || event.altKey || event.ctrlKey || event.metaKey
 			|| !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
 		event.preventDefault(); const mode = (event.target as Element).closest('[data-motion-canvas-handle]')?.getAttribute('data-motion-canvas-handle') as MotionCanvasMode | null;
-		const from = mode === 'rotate' ? rotationHandle : mode === 'scale' ? geometry.corners[geometry.scaleCorner]! : geometry.anchor;
+		const from = mode === 'rotate' ? rotationHandle : mode === 'scale' ? geometry.corners[geometry.scaleCorner] : geometry.anchor;
 		const step = event.shiftKey ? 10 : 1; const target: MotionVector2 = [from[0] + (event.key === 'ArrowLeft' ? -step : event.key === 'ArrowRight' ? step : 0), from[1] + (event.key === 'ArrowUp' ? -step : event.key === 'ArrowDown' ? step : 0)];
 		try { void commit(createGesture(selected, mode ?? 'move', from), target); }
 		catch (failure) { setError(failure instanceof Error ? failure.message : String(failure)); }

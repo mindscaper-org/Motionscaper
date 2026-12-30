@@ -22,7 +22,7 @@ function resolve(options: Address) {
 	const entry = motionLayerProperties(owner).find(({ path, stablePath }) => path === options.propertyPath || stablePath === options.propertyPath); if (!entry) throw new ReferenceError('The expression property is missing.');
 	return { project, composition, owner, entry };
 }
-function commandsFor(target: ReturnType<typeof resolve>, property: MotionProperty): readonly MotionscaperProjectCommand[] {
+function commandsFor(target: ReturnType<typeof resolve>, property: MotionProperty) {
 	const { project, composition, owner, entry } = target;
 	const commands: readonly MotionscaperProjectCommand[] = 'kind' in owner
 		? [{ type: 'layer/replace', compositionId: composition.id, layer: replaceMotionLayerProperty(owner, entry.path, property) }]
@@ -96,7 +96,7 @@ function prepareBake(options: MotionscaperExpressionBakeOptions) {
 function finishBake(prepared: ReturnType<typeof prepareBake>, samples: readonly Sample[]): MotionscaperExpressionBake {
 	const { property, target, revision, sampleCount, start, end, step } = prepared;
 	const disabled = { ...property.expression!, enabled: false }; const segments = samples.slice(1).map(() => ({ kind: 'linear' as const }));
-	const curve = (channel: number) => ({ anchors: samples.map(({ position, value }) => ({ position, value: typeof value === 'number' ? value : (value as readonly number[])[channel]! })), segments });
+	const curve = (channel: number) => ({ anchors: samples.map(({ position, value }) => ({ position, value: typeof value === 'number' ? value : (value as readonly number[])[channel] })), segments });
 	const baked = normalizeMotionProperty(property.kind === 'path' ? { ...property, keyframes: samples, segments: segments.map(({ kind }) => kind), expression: disabled }
 		: property.kind === 'scalar' ? { ...property, curve: curve(0), expression: disabled } : { ...property, curves: property.value.map((_, channel) => curve(channel)), expression: disabled });
 	return freezeMotionValue({ commands: commandsFor(target, baked), sourceRevisionDigest: revision.digest, sampleCount, startFrame: start, endFrame: end, stepFrames: step });

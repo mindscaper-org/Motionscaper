@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
-import type { MotionComposition, MotionLayer, MotionShape, MotionTextRun, MotionTextDocument } from '../common/editor/motion-composition.ts';
+import type { MotionComposition, MotionShape, MotionTextRun, MotionTextDocument } from '../common/editor/motion-composition.ts';
 import type { MotionAsset } from '../common/editor/motion-asset.ts';
 import { normalizeMotionAsset } from '../common/editor/motion-asset.ts';
-import type { MotionFill, MotionGradientStop } from '../common/editor/motion-fill.ts';
+import type { MotionFill } from '../common/editor/motion-fill.ts';
 import { assertMotionGradientGeometry, motionGradientStopHasAnimation, normalizeMotionFill } from '../common/editor/motion-fill.ts';
 import { motionLayerProperties } from '../common/editor/motion-project-graph.ts';
 import { remapMotionTextRunLinks } from '../common/editor/motion-text-run-links.ts';
@@ -33,7 +33,7 @@ export function createMotionscaperAppearanceCommands(options: Readonly<{
 	const project = normalizeMotionscaperProject(options.project); const id = motionId(options.compositionId), layerId = motionId(options.layerId);
 	const composition = project.compositions.find(value => value.id === id); if (!composition) throw new ReferenceError('Appearance composition is missing.');
 	const layer = composition.layers.find(value => value.id === layerId); if (!layer) throw new ReferenceError('Appearance layer is missing.');
-	const edit = options.edit; let next: MotionLayer = layer; let indices: ReadonlyMap<number, number> | undefined;
+	const edit = options.edit; let next = layer; let indices: ReadonlyMap<number, number> | undefined;
 	if (edit.type === 'text-layout') {
 		if (layer.kind !== 'text') throw new TypeError('Text layout requires a text layer.');
 		next = { ...layer, document: { ...layer.document, align: edit.align ?? layer.document.align,
@@ -42,12 +42,12 @@ export function createMotionscaperAppearanceCommands(options: Readonly<{
 		if (layer.kind !== 'text') throw new TypeError('Text runs require a text layer.');
 		const runs = [...layer.document.runs]; const index = motionInteger(edit.index, 'text run index', 0, runs.length - (edit.type === 'add-text-run' ? 0 : 1));
 		const order = runs.map((_, index) => index);
-		if (edit.type === 'text-run') { const run = runs[index]!; runs[index] = { ...run,
+		if (edit.type === 'text-run') { const run = runs[index]; runs[index] = { ...run,
 			text: edit.text === undefined ? run.text : motionString(edit.text, 'text', 65_536, true), fontAssetId: edit.fontAssetId === undefined ? run.fontAssetId : motionId(edit.fontAssetId),
 			fontSize: scalar(run.fontSize, edit.fontSize, 'font size', 1, 4096), color: color(run.color, edit.color), tracking: scalar(run.tracking, edit.tracking, 'tracking', -4096, 4096) }; }
 		else if (edit.type === 'add-text-run') { runs.splice(index, 0, edit.run); order.splice(index, 0, -1); }
 		else if (edit.type === 'remove-text-run') { if (runs.length === 1) throw new RangeError('A text document must keep at least one run.'); runs.splice(index, 1); order.splice(index, 1); }
-		else { const to = motionInteger(edit.toIndex, 'text run destination', 0, runs.length - 1); runs.splice(to, 0, runs.splice(index, 1)[0]!); order.splice(to, 0, order.splice(index, 1)[0]!); }
+		else { const to = motionInteger(edit.toIndex, 'text run destination', 0, runs.length - 1); runs.splice(to, 0, runs.splice(index, 1)[0]); order.splice(to, 0, order.splice(index, 1)[0]); }
 		if (edit.type !== 'text-run') indices = new Map(order.map((prior, next) => [prior, next]));
 		next = { ...layer, document: { ...layer.document, runs } };
 	} else if (edit.type === 'solid') {
@@ -55,7 +55,7 @@ export function createMotionscaperAppearanceCommands(options: Readonly<{
 	} else {
 		if (layer.kind !== 'shapes') throw new TypeError('Shape appearance requires a shapes layer.');
 		const index = layer.shapes.findIndex(shape => shape.id === motionId(edit.shapeId)); if (index < 0) throw new ReferenceError('Appearance shape is missing.');
-		const shape = layer.shapes[index]!; const prefix = `shapes.${index}.${edit.type}`;
+		const shape = layer.shapes[index]; const prefix = `shapes.${index}.${edit.type}`;
 		if ((edit.type === 'fill' && edit.kind !== (shape.fill?.kind ?? 'none')) || (edit.type === 'stroke' && edit.stroke === null)) {
 			if (motionLayerProperties(layer).some(entry => (entry.path === prefix || entry.path.startsWith(`${prefix}.`)) && animated(entry.property))) throw new Error('Changing this appearance type would remove animation. Clear or bake that animation in Properties and Keyframes first.');
 		}
@@ -70,22 +70,22 @@ export function createMotionscaperAppearanceCommands(options: Readonly<{
 	});
 	commands.push({ type: 'composition/replace', composition: candidate }); applyMotionscaperCommands(project, commands); return freezeMotionValue(commands);
 }
-function scalar(previous: MotionScalarProperty, value: number | undefined, label: string, minimum: number, maximum: number): MotionScalarProperty {
+function scalar(previous: MotionScalarProperty, value: number | undefined, label: string, minimum: number, maximum: number) {
 	return value === undefined ? previous : { ...previous, value: motionNumber(value, label, minimum, maximum) };
 }
-function color(previous: MotionColorProperty, value: MotionColor | undefined): MotionColorProperty { return value === undefined ? previous : { ...previous, value: motionColor(value).value }; }
-function vector(previous: MotionVector2Property, value: MotionVector2 | undefined, positive = false): MotionVector2Property {
+function color(previous: MotionColorProperty, value: MotionColor | undefined) { return value === undefined ? previous : { ...previous, value: motionColor(value).value }; }
+function vector(previous: MotionVector2Property, value: MotionVector2 | undefined, positive = false) {
 	if (value === undefined) return previous; const normalized = motionVector(value); for (const number of normalized.value) motionNumber(number, 'appearance coordinate', positive ? 1 : -1e6, positive ? 65536 : 1e6);
 	return { ...previous, value: normalized.value };
 }
-function animated(property: MotionProperty): boolean { return property.expression !== null || (property.kind === 'scalar' ? property.curve !== null : property.kind === 'path' ? property.keyframes.length > 0 : property.curves.some(value => value !== null)); }
-function fill(previous: MotionFill | null, edit: MotionAppearanceFillEdit): MotionFill | null {
+function animated(property: MotionProperty) { return property.expression !== null || (property.kind === 'scalar' ? property.curve !== null : property.kind === 'path' ? property.keyframes.length > 0 : property.curves.some(value => value !== null)); }
+function fill(previous: MotionFill | null, edit: MotionAppearanceFillEdit) {
 	if (edit.kind === 'none') return null;
 	if (edit.kind === 'color') return color(previous?.kind === 'color' ? previous : motionColor([1, 1, 1, 1]), edit.color);
 	const oldStops = previous && previous.kind !== 'color' ? previous.stops : [];
-	const stops: readonly MotionGradientStop[] = edit.stops === undefined ? (oldStops.length ? oldStops : [{ id: 'start', offset: motionScalar(0), color: previous?.kind === 'color' ? previous : motionColor([1, 1, 1, 1]) }, { id: 'end', offset: motionScalar(1), color: motionColor([0, 0, 0, 1]) }])
+	const stops = edit.stops === undefined ? (oldStops.length ? oldStops : [{ id: 'start', offset: motionScalar(0), color: previous?.kind === 'color' ? previous : motionColor([1, 1, 1, 1]) }, { id: 'end', offset: motionScalar(1), color: motionColor([0, 0, 0, 1]) }])
 		: motionArray(edit.stops, 64, 'gradient stops', 2).map(value => { const stop = motionRecord(value, ['id', 'offset', 'color'], 'gradient stop'); const prior = oldStops.find(value => value.id === stop.id); return { id: motionId(stop.id), offset: scalar(prior?.offset ?? motionScalar(0), motionNumber(stop.offset, 'gradient offset', 0, 1), 'gradient offset', 0, 1), color: color(prior?.color ?? motionColor([1, 1, 1, 1]), stop.color as MotionColor) }; });
-	if (stops.some((stop, index) => index > 0 && stop.offset.value < stops[index - 1]!.offset.value)) throw new RangeError('Gradient stop offsets must be ordered.');
+	if (stops.some((stop, index) => index > 0 && stop.offset.value < stops[index - 1].offset.value)) throw new RangeError('Gradient stop offsets must be ordered.');
 	const retained = new Set(stops.map(stop => stop.id));
 	if (oldStops.some(stop => !retained.has(stop.id) && motionGradientStopHasAnimation(stop))) throw new Error('Removing this gradient stop would remove animation. Delete its keyframes or expression first.');
 	if (edit.kind === 'linear-gradient') {

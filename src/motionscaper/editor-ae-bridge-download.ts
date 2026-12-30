@@ -33,9 +33,9 @@ import license from '../../LICENSE?raw';
 import { createMotionAeBridgeArchive } from '../common/editor/motion-ae-bridge-archive.ts';
 
 export const MOTIONSCAPER_AE_BRIDGE_DOWNLOAD_NAME = 'Motionscaper-AE-Bridge-0.1.0.zip';
-export const MOTIONSCAPER_AE_BRIDGE_PROFILE = Object.freeze({ version: '0.1.0', qualification: 'unqualified' as const,
+export const MOTIONSCAPER_AE_BRIDGE_PROFILE = Object.freeze({ version: '0.1.0', qualification: 'unqualified',
 	exportFromAfterEffects: true, exportFromMotionscaper: true, importIntoAfterEffects: true, importIntoMotionscaper: true, sampledExpressions: true, renderedFallback: true });
-export function createMotionscaperAeBridgeDownload(signal?: AbortSignal): Promise<Blob> {
+export function createMotionscaperAeBridgeDownload(signal?: AbortSignal) {
 	return createMotionAeBridgeArchive({
 		'Motionscaper-Export.jsx': exporter,
 		'Motionscaper-Export-Shapes.jsx': shapeExporter,

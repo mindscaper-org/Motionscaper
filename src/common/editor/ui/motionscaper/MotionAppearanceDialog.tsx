@@ -21,10 +21,10 @@ export default function MotionAppearanceDialog({ copy, project, busy, canUndo, c
 	const [working, setWorking] = useState(false), [error, setError] = useState<string | null>(null);
 	const lifetime = useRef<AbortController | null>(null), currentProject = useRef(project); currentProject.current = project;
 	useEffect(() => { const controller = new AbortController(); lifetime.current = controller; return () => controller.abort(); }, []);
-	const composition = project.compositions.find(value => value.id === compositionId) ?? project.compositions[0]!;
+	const composition = project.compositions.find(value => value.id === compositionId) ?? project.compositions[0];
 	const layers = composition.layers.filter(value => value.kind === 'text' || value.kind === 'shapes' || value.kind === 'solid');
 	const layer = layers.find(value => value.id === layerId) ?? layers[0], disabled = working || busy;
-	const failed = (failure: unknown) => setError(failure instanceof Error ? failure.message : copy.motionscaperFailed!);
+	const failed = (failure: unknown) => setError(failure instanceof Error ? failure.message : copy.motionscaperFailed);
 	const run = async (operation: () => Promise<void>) => { setError(null); setWorking(true); try { await operation(); } catch (failure) { if (!lifetime.current?.signal.aborted) failed(failure); } finally { if (!lifetime.current?.signal.aborted) setWorking(false); } };
 	const edit = (change: MotionscaperAppearanceEdit) => { if (layer) void run(async () => { await onEdit(createMotionscaperAppearanceCommands({ project, compositionId: composition.id, layerId: layer.id, edit: change })); }); };
 	const importFont = (file: File, style: string, change: Extract<MotionscaperAppearanceEdit, { type: 'text-run' }>) => {

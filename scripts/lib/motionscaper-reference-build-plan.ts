@@ -14,7 +14,7 @@ export interface MotionReferenceCompileCommand { readonly phase: 'configure' | '
 /** A declarative argv plan only. The executing owner separately requires the actual native host. */
 export function createMotionReferenceCompilePlan(input: MotionReferenceCompileInput) {
 	const path = input.target.startsWith('win-') ? win32 : posix;
-	const canonical = (value: string): string => {
+	const canonical = (value: string) => {
 		if (!path.isAbsolute(value) || path.resolve(value) !== value || /[\0\r\n;]/u.test(value)) throw new Error('Reference compiler path must be absolute and normalized.');
 		return value;
 	};
@@ -23,7 +23,7 @@ export function createMotionReferenceCompilePlan(input: MotionReferenceCompileIn
 	if (input.target.startsWith('win-') && !input.tools.rc) throw new Error('Reference Windows compiler plan requires its authenticated resource compiler.');
 	if (input.tools.rc) canonical(input.tools.rc);
 	// CMake embeds cache paths in quoted source, where native backslashes are escapes.
-	const cmakePath = (value: string): string => input.target.startsWith('win-') ? value.replaceAll('\\', '/') : value;
+	const cmakePath = (value: string) => input.target.startsWith('win-') ? value.replaceAll('\\', '/') : value;
 	requireMotionReferenceInstallRoots(input.installRoots, input.target);
 	const decoder = path.join(input.directory, motionReferenceDecoderName(input.target));
 	const build = path.join(input.directory, 'reference-build');
@@ -52,11 +52,11 @@ export function createMotionReferenceCompileEnvironment(environment: Readonly<Re
 }
 
 /** Match the exact source-owned FFmpeg dependency recipe, including static SVT-AV1. */
-function requireMotionReferenceInstallRoots(roots: readonly string[], target: MotionNativeTarget): void {
+function requireMotionReferenceInstallRoots(roots: readonly string[], target: MotionNativeTarget) {
 	const path = target.startsWith('win-') ? win32 : posix;
 	const expected = ['ffmpeg-install', ...FRAMESCAPER_FFMPEG_POLICY.externalLibraries.map((name: string) => `${name}-install`)];
 	if (roots.length !== expected.length || new Set(roots).size !== roots.length) throw new Error('Reference compiler install closure is incomplete.');
-	const parent = path.dirname(roots[0]!);
+	const parent = path.dirname(roots[0]);
 	for (const [index, root] of roots.entries()) {
 		if (!path.isAbsolute(root) || path.resolve(root) !== root || /[\0\r\n;]/u.test(root)
 			|| path.dirname(root) !== parent || path.basename(root) !== expected[index]) throw new Error('Reference compiler install closure differs from its exact recipe roots.');

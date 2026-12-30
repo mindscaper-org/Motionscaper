@@ -63,7 +63,7 @@ export async function beginMotionscaperDesktopSave(files: MotionDesktopFiles, op
 	const recovery = selected.recoveredPublication;
 	let offset = recovery?.byteLength ?? 0; let closed = false; let terminal = false; let aborting = false; let cancellation: Promise<void> | null = null;
 	let prepared: MotionSaveFileReceipt | null = null, published: MotionSaveFileReceipt | null = null, acknowledged = false, rolledBack = false;
-	let pending: Promise<void> = Promise.resolve();
+	let pending = Promise.resolve();
 	const abort = async () => {
 		if (terminal || acknowledged || rolledBack) return; aborting = true;
 		cancellation ??= (async () => { await pending.catch(() => undefined); await files.cancel({ token: selected.token }); rolledBack = true; })();
@@ -73,7 +73,7 @@ export async function beginMotionscaperDesktopSave(files: MotionDesktopFiles, op
 		if (terminal || acknowledged) return;
 		await pending.catch(() => undefined); await files.cancel({ token: selected.token, acknowledge: true }); acknowledged = true;
 	};
-	function validate(value: MotionSaveFileReceipt, publication?: MotionSaveFileReceipt['publication']): MotionSaveFileReceipt {
+	function validate(value: MotionSaveFileReceipt, publication?: MotionSaveFileReceipt['publication']) {
 		if ((publication !== undefined && value.publication !== publication) || !['prepared', 'published', 'rolled-back'].includes(value.publication ?? '') ||
 			typeof value.transactionId !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/u.test(value.transactionId) || value.byteLength !== offset || !/^[a-f0-9]{64}$/u.test(value.sha256) ||
 			(prepared && (prepared.transactionId !== value.transactionId || prepared.sha256 !== value.sha256)) ||
@@ -116,7 +116,7 @@ export async function beginMotionscaperDesktopSave(files: MotionDesktopFiles, op
 			if (!closed || terminal || aborting) throw new Error('Motionscaper archive must finish streaming before file commit.');
 			options.signal?.throwIfAborted();
 			if (published) return published;
-			const receipt = await files.commit({ token: selected.token, byteLength: offset, ...(prepared ? { phase: 'publish' as const } : {}) });
+			const receipt = await files.commit({ token: selected.token, byteLength: offset, ...(prepared ? { phase: 'publish' } : {}) });
 			if (prepared) { published = validate(receipt, 'published'); return published; }
 			terminal = true; return receipt;
 		},

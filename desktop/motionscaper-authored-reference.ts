@@ -13,7 +13,7 @@ import { motionColor, motionScalar, motionVector } from '../src/common/editor/mo
 import type { MotionscaperProject } from '../src/motionscaper/editor-project-types.ts';
 import { loadMotionAuthoredRaster, type MotionAuthoredRasterAuthority } from './motionscaper-authored-raster-authority.ts';
 
-export const motionAuthoredSha = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
+export const motionAuthoredSha = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 /** Read only the small, newly authored fixture; archive import verifies its full retained asset closure. */
 export async function readMotionAuthoredReference(root: string, archivePath: string, rasterAuthority: MotionAuthoredRasterAuthority) {
 	const metadata = await stat(archivePath); assert.ok(metadata.isFile() && metadata.size <= 5 * 1024 * 1024);

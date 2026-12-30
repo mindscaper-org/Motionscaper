@@ -8,14 +8,14 @@ export const MOTION_UPDATE_RESPONSE_BYTES = 2 * 1024 * 1024;
 export type MotionUpdateResult = Readonly<{ status: 'current' | 'error' }> | Readonly<{ status: 'available'; version: string; url: string }>;
 interface ReleaseRow { tag_name: string; draft: boolean; prerelease: boolean }
 
-function validVersion(value: string): boolean {
+function validVersion(value: string) {
 	if (value.length > 128) return false;
 	const match = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/u.exec(value);
 	return !!match && match.slice(1, 4).every(part => Number.isSafeInteger(Number(part)))
 		&& (!match[4] || match[4].split('.').every(part => !/^\d+$/u.test(part) || /^(0|[1-9]\d*)$/u.test(part) && Number.isSafeInteger(Number(part))));
 }
 
-async function readReleases(response: Response): Promise<unknown> {
+async function readReleases(response: Response) {
 	const body = response.body; if (!body) throw new Error('Missing update response.');
 	const declared = response.headers.get('content-length');
 	if (!response.ok || declared !== null && (!/^\d+$/u.test(declared) || !Number.isSafeInteger(Number(declared)) || Number(declared) > MOTION_UPDATE_RESPONSE_BYTES)) {
@@ -68,7 +68,7 @@ export function createMotionscaperUpdateChecker(currentVersion: string, fetchImp
 	return () => pending ??= checkMotionUpdates(currentVersion, fetchImpl).finally(() => { pending = null; });
 }
 
-export async function dispatchMotionscaperUpdateCheck(context: Readonly<{ ownWindow: boolean; mainFrame: boolean; url: string }>, request: unknown, check: () => Promise<void>): Promise<void> {
+export async function dispatchMotionscaperUpdateCheck(context: Readonly<{ ownWindow: boolean; mainFrame: boolean; url: string }>, request: unknown, check: () => Promise<void>) {
 	if (!context.ownWindow || !context.mainFrame || !motionscaperDesktopDocumentUrl(context.url)) throw new Error('Untrusted Motionscaper update caller.');
 	if (!request || typeof request !== 'object' || Array.isArray(request) || Reflect.ownKeys(request).length !== 0) throw new TypeError('Invalid Motion update request.');
 	await check();

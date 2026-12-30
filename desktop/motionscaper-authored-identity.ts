@@ -15,7 +15,7 @@ export async function motionAuthoredFileIdentity(path: string) {
 	assert.deepEqual(metadata(after), metadata(before), 'Qualification input identity changed while hashing.');
 	return { ...pin, ...metadata(after) };
 }
-export async function verifyMotionAuthoredFileIdentity(expected: Awaited<ReturnType<typeof motionAuthoredFileIdentity>>): Promise<void> {
+export async function verifyMotionAuthoredFileIdentity(expected: Awaited<ReturnType<typeof motionAuthoredFileIdentity>>) {
 	assert.deepEqual(await motionAuthoredFileIdentity(expected.path), expected, 'Qualification input identity changed.');
 }
 
@@ -30,7 +30,7 @@ export async function motionAuthoredSourceIdentity(root: string): Promise<string
 export async function motionAuthoredPackageIdentity(directory: string) {
 	if (process.platform === 'darwin') return motionAuthoredBundleIdentity(directory);
 	assert.equal(await realpath(directory), directory); const files: string[] = [];
-	const visit = async (relative: string): Promise<void> => {
+	const visit = async (relative: string) => {
 		assert.ok((await lstat(join(directory, relative))).isDirectory());
 		for (const entry of await readdir(join(directory, relative), { withFileTypes: true })) {
 			const name = relative ? `${relative}/${entry.name}` : entry.name;

@@ -9,7 +9,7 @@ import type { MotionDesktopLaunch } from '../src/motionscaper/desktop-launch-con
 import type { MotionDesktopFiles, MotionDesktopFileMethod } from '../src/motionscaper/desktop-file-contract.ts';
 import { MOTIONSCAPER_FILE_CHUNK_BYTES } from '../src/motionscaper/desktop-file-contract.ts';
 import { MOTION_DELIVERY_CHUNK_BYTES, type MotionDesktopDelivery, type MotionDeliveryMethod } from '../src/motionscaper/desktop-delivery-contract.ts';
-const deliver = <T>(method: MotionDeliveryMethod, payload: unknown): Promise<T> => ipcRenderer.invoke(channels.delivery, method, payload) as Promise<T>;
+const deliver = <T>(method: MotionDeliveryMethod, payload: unknown) => ipcRenderer.invoke(channels.delivery, method, payload) as Promise<T>;
 const motionDelivery: MotionDesktopDelivery = {
 	getProfile: () => deliver('getProfile', {}), begin: (request) => deliver('begin', request),
 	commit: (request) => deliver('commit', request), cancel: (request) => deliver('cancel', request),
@@ -18,7 +18,7 @@ const motionDelivery: MotionDesktopDelivery = {
 		return deliver('write', request);
 	},
 };
-const invoke = <T>(method: MotionDesktopFileMethod, payload: unknown): Promise<T> => ipcRenderer.invoke(channels.projectFiles, method, payload) as Promise<T>;
+const invoke = <T>(method: MotionDesktopFileMethod, payload: unknown) => ipcRenderer.invoke(channels.projectFiles, method, payload) as Promise<T>;
 const documentation: MotionDesktopDocumentation = { open: (request) => ipcRenderer.invoke(channels.documentation, request) as Promise<void> };
 const motionLocale: MotionDesktopLocale = { set: async value => validateMotionDesktopLocale(await ipcRenderer.invoke(channels.setLocale, { locale: validateMotionDesktopLocale(value) })) };
 const motionUpdates: MotionDesktopUpdates = { check: () => ipcRenderer.invoke(channels.checkForUpdates, {}) as Promise<void> };
@@ -42,5 +42,5 @@ const motionFiles: MotionDesktopFiles = {
 	},
 };
 contextBridge.exposeInMainWorld('scapeDesktop', Object.freeze({
-	v1: Object.freeze({ motionLocale: Object.freeze(motionLocale), motionLaunch: Object.freeze(motionLaunch), motionUpdates: Object.freeze(motionUpdates), documentation: Object.freeze(documentation), motionDelivery: Object.freeze(motionDelivery), motionFiles: Object.freeze(motionFiles), getEnvironment: (): Promise<unknown> => ipcRenderer.invoke(channels.environment) as Promise<unknown> }),
+	v1: Object.freeze({ motionLocale: Object.freeze(motionLocale), motionLaunch: Object.freeze(motionLaunch), motionUpdates: Object.freeze(motionUpdates), documentation: Object.freeze(documentation), motionDelivery: Object.freeze(motionDelivery), motionFiles: Object.freeze(motionFiles), getEnvironment: () => ipcRenderer.invoke(channels.environment) as Promise<unknown> }),
 }));

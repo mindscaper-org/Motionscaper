@@ -11,7 +11,7 @@ import { parseMotionNumberInput } from './motion-exact-input.ts';
 type Props = Readonly<{ copy: MotionAppearanceCopy; document: MotionTextDocument; fonts: readonly MotionAsset[]; revision: number; disabled: boolean;
 	onEdit: (edit: MotionscaperAppearanceEdit) => void; onError: (error: unknown) => void; onImportFont: (file: File, style: string, edit: Extract<MotionscaperAppearanceEdit, { type: 'text-run' }>) => void }>;
 export default function MotionTextAppearance(props: Props) {
-	const { copy, document, disabled, onEdit } = props; const [selected, setSelected] = useState(0); const index = Math.min(selected, document.runs.length - 1), run = document.runs[index]!;
+	const { copy, document, disabled, onEdit } = props; const [selected, setSelected] = useState(0); const index = Math.min(selected, document.runs.length - 1), run = document.runs[index];
 	return <section>
 		<fieldset disabled={disabled} className="motionscaper-timeline-actions"><legend>{copy.motionscaperTextContent}</legend>
 			<label>{copy.motionscaperTextRun}<EditorSelect value={index} onChange={event => setSelected(Number(event.currentTarget.value))}>{document.runs.map((value, offset) => <option key={offset} value={offset}>{offset + 1}: {value.text.slice(0, 40)}</option>)}</EditorSelect></label>

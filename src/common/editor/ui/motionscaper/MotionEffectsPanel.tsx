@@ -9,12 +9,12 @@ import { parseMotionNumberInput } from './motion-exact-input.ts';
 import { normalizeMotionProperty } from '../../motion-property.ts';
 
 type Props = Readonly<{ copy: Readonly<Record<string, string>>; effects: readonly MotionEffect[]; width: number; height: number; revision: number; disabled: boolean; onEdit: (edit: MotionscaperCompositingEdit) => void; onError: (error: unknown) => void }>;
-export function motionEffectLabel(type: string, copy: Props['copy']): string {
-	return type === 'corner-pin' ? copy.motionscaperCornerPin! : VIDEO_EFFECT_TYPES.includes(type) ? copy[videoEffectDefinition(type).labelKey]! : type;
+export function motionEffectLabel(type: string, copy: Props['copy']) {
+	return type === 'corner-pin' ? copy.motionscaperCornerPin : VIDEO_EFFECT_TYPES.includes(type) ? copy[videoEffectDefinition(type).labelKey] : type;
 }
 export default function MotionEffectsPanel({ copy, effects, width, height, revision, disabled, onEdit, onError }: Props) {
 	const [selected, setSelected] = useState(''); const [type, setType] = useState('color-adjust'); const value = effects.find(({ id }) => id === selected) ?? effects[0]; const index = value ? effects.indexOf(value) : -1;
-	const reorder = (delta: number) => { const ids = effects.map(({ id }) => id); [ids[index], ids[index + delta]] = [ids[index + delta]!, ids[index]!]; onEdit({ type: 'effect', change: { type: 'reorder', ids } }); };
+	const reorder = (delta: number) => { const ids = effects.map(({ id }) => id); [ids[index], ids[index + delta]] = [ids[index + delta], ids[index]]; onEdit({ type: 'effect', change: { type: 'reorder', ids } }); };
 	const add = () => { try { const id = crypto.randomUUID(); onEdit({ type: 'effect', change: { type: 'add', value: createMotionAuthoredEffect({ id, type, width, height }), index: effects.length } }); setSelected(id); } catch (error) { onError(error); } };
 	return <section>
 		<fieldset disabled={disabled} className="motionscaper-timeline-actions"><legend>{copy.videoEffects}</legend>
@@ -32,7 +32,7 @@ function EffectForm({ copy, value, disabled, onSubmit, onError }: Readonly<{ cop
 	const definition = VIDEO_EFFECT_TYPES.includes(value.type) ? videoEffectDefinition(value.type) : null;
 	const rows = value.parameters.flatMap((parameter) => {
 		const property = parameter.value; if (property.kind !== 'scalar' && property.kind !== 'vector2') return [];
-		const descriptor = definition?.params[parameter.id]; const label = descriptor ? copy[descriptor.labelKey]! : copy[`motionscaperCorner_${parameter.id}`] ?? parameter.id;
+		const descriptor = definition?.params[parameter.id]; const label = descriptor ? copy[descriptor.labelKey] : copy[`motionscaperCorner_${parameter.id}`] ?? parameter.id;
 		const values = property.kind === 'scalar' ? [property.value] : property.value;
 		return values.map((number, channel) => ({ key: `${parameter.id}:${channel}`, number, descriptor, label: values.length === 1 ? label : `${label} ${copy[channel === 0 ? 'motionscaperChannel_x' : 'motionscaperChannel_y']}` }));
 	});

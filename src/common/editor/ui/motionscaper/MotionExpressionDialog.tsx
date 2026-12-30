@@ -27,12 +27,12 @@ export default function MotionExpressionDialog(props: Props) {
 	const { copy, project, busy, canUndo, canRedo, onUndo, onRedo, onClose } = props;
 	const [compositionId, setCompositionId] = useState(project.primaryCompositionId); const [ownerId, setOwnerId] = useState(''); const [path, setPath] = useState('transform.opacity');
 	const [working, setWorking] = useState(false); const [error, setError] = useState<string | null>(null); const currentProject = useRef(project); currentProject.current = project;
-	const composition = project.compositions.find(({ id }) => id === compositionId) ?? project.compositions[0]!;
+	const composition = project.compositions.find(({ id }) => id === compositionId) ?? project.compositions[0];
 	const owners: readonly MotionExpressionOwner[] = [...composition.layers.map((owner) => ({ owner, label: owner.name })), ...composition.audio.map((owner, i) => ({ owner, label: `${copy.motionscaperAudioPlacement} ${i + 1}: ${project.assets.find(({ id }) => id === owner.assetId)?.name ?? owner.id}` }))];
 	const entry = owners.find(({ owner }) => owner.id === ownerId) ?? owners[0]; const properties = entry ? motionLayerProperties(entry.owner) : [];
 	const property = properties.find((value) => value.stablePath === path) ?? properties[0]; const disabled = busy || working;
 	const failed = (failure: unknown) => {
-		setError(motionExpressionErrorMessage(failure, project, copy.motionscaperExpressionDiagnostic) ?? (failure instanceof Error ? failure.message : copy.motionscaperFailed!));
+		setError(motionExpressionErrorMessage(failure, project, copy.motionscaperExpressionDiagnostic) ?? (failure instanceof Error ? failure.message : copy.motionscaperFailed));
 	};
 	const run = async (operation: () => Promise<void>) => { setError(null); setWorking(true); try { await operation(); } catch (failure) { failed(failure); } finally { setWorking(false); } };
 	return <AudioEditorDialogShell title={copy.motionscaperExpressions} onClose={disabled ? undefined : onClose} width={960} initialFocus="[data-motion-expression-source]" bodyClassName="kw-audio-editor-dialog__body audio-editor-controlled-dialog__body motionscaper-property-body"
@@ -53,7 +53,7 @@ function ExpressionForm({ copy, project, store, onEdit, currentProject, composit
 }>) {
 	const sourceId = useId();
 	const [source, setSource] = useState(property.expression?.source ?? 'value'); const [enabled, setEnabled] = useState(property.expression?.enabled ?? false);
-	const [references, setReferences] = useState<MotionExpression['references']>(property.expression?.references ?? []);
+	const [references, setReferences] = useState(property.expression?.references ?? []);
 	const composition = project.compositions.find(({ id }) => id === compositionId)!; const area = motionCompositionWorkArea(composition);
 	const [start, setStart] = useState(format(compareRationals(entry.owner.startFrame, area.startFrame) > 0 ? entry.owner.startFrame : area.startFrame)); const [end, setEnd] = useState(format(area.endFrame)); const [step, setStep] = useState('1');
 	const [sampleFrame, setSampleFrame] = useState(format(area.startFrame)); const [sample, setSample] = useState<string | null>(null);

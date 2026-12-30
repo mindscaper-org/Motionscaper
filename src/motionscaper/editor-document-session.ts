@@ -50,7 +50,7 @@ export class MotionscaperDocumentSession {
 	constructor(store: MotionscaperProjectStore, randomId: () => string = () => crypto.randomUUID()) {
 		this.#store = store; this.#randomId = randomId; this.#nativeSave = new MotionNativeSaveSession(store);
 	}
-	getSnapshot = (): MotionscaperDocumentSnapshot => this.#snapshot;
+	getSnapshot = () => this.#snapshot;
 	subscribe = (listener: () => void): (() => void) => {
 		this.#listeners.add(listener);
 		return () => { this.#listeners.delete(listener); };
@@ -109,9 +109,9 @@ export class MotionscaperDocumentSession {
 		if (lease) this.#retiringLeases.add(lease);
 		for (const retiring of this.#retiringLeases) { await this.#store.releaseWriteAccess(retiring); this.#retiringLeases.delete(retiring); }
 	}
-	create(settings: MotionProjectSettings): Promise<void> { return this.#create(settings, true); }
-	createDraft(settings: MotionProjectSettings): Promise<void> { return this.#create(settings, false); }
-	#create(settings: MotionProjectSettings, publish: boolean): Promise<void> {
+	create(settings: MotionProjectSettings) { return this.#create(settings, true); }
+	createDraft(settings: MotionProjectSettings) { return this.#create(settings, false); }
+	#create(settings: MotionProjectSettings, publish: boolean) {
 		return this.#run(async () => {
 			const project = createMotionscaperProject({ ...settings, id: this.#randomId(), compositionId: this.#randomId() });
 			await this.#withLease(project.id, async lease => {
@@ -154,7 +154,7 @@ export class MotionscaperDocumentSession {
 		transition.accept();
 		this.#update({ dirty: true });
 	}
-	edit(commands: readonly MotionscaperProjectCommand[], assets: readonly Readonly<{ asset: MotionAsset; body: Blob }>[] = []): Promise<void> {
+	edit(commands: readonly MotionscaperProjectCommand[], assets: readonly Readonly<{ asset: MotionAsset; body: Blob }>[] = []) {
 		return this.#run(() => this.#edit(commands, assets));
 	}
 	addLayer(draft: MotionLayerDraft, compositionId?: string): Promise<void> {
@@ -231,8 +231,8 @@ export class MotionscaperDocumentSession {
 			transition.accept(); this.#update({ dirty: true });
 		});
 	}
-	undo(): Promise<void> { return this.#navigateHistory('undo'); }
-	redo(): Promise<void> { return this.#navigateHistory('redo'); }
+	undo() { return this.#navigateHistory('undo'); }
+	redo() { return this.#navigateHistory('redo'); }
 
 	exportSnapshot(writeSnapshot: (project: MotionscaperProject) => Promise<void | MotionNativeSaveRecoveryDriver>): Promise<void> {
 		return this.#run(async () => {
@@ -253,7 +253,7 @@ export class MotionscaperDocumentSession {
 			return Object.freeze({ blob, fileName });
 		});
 	}
-	inspectArchive(input: ScapeProjectInput, recoveredPublication?: MotionRecoveredPublication): Promise<MotionArchiveReview> {
+	inspectArchive(input: ScapeProjectInput, recoveredPublication?: MotionRecoveredPublication) {
 		return this.#run(async () => {
 			if (recoveredPublication) await this.#reconcileNativeOpen(recoveredPublication);
 			const { inspectMotionArchive } = await import('./editor-document-import.ts');
@@ -264,8 +264,8 @@ export class MotionscaperDocumentSession {
 			this.#archiveReviews.set(review, { input, project: this.#snapshot.project, savedDigest: this.#snapshot.savedDigest }); return review;
 		}, recoveredPublication !== undefined);
 	}
-	reconcileNativeSave(receipt: MotionRecoveredPublication): Promise<void> { return this.#run(() => this.#reconcileNativeOpen(receipt), true); }
-	async #finishNativeRecovery(recovery: MotionNativeSaveRecoveryDriver): Promise<void> {
+	reconcileNativeSave(receipt: MotionRecoveredPublication) { return this.#run(() => this.#reconcileNativeOpen(receipt), true); }
+	async #finishNativeRecovery(recovery: MotionNativeSaveRecoveryDriver) {
 		await this.#reconcileNativeOpen(recovery.receipt);
 		try { await recovery.acknowledge(); }
 		catch (error) { const failure = new MotionNativeSaveCleanupError(error, () => recovery.acknowledge()); this.#nativeSave.rememberCleanup(failure); throw failure; }
@@ -331,16 +331,16 @@ export class MotionscaperDocumentSession {
 			});
 		});
 	}
-	async #acceptArchive(review: MotionArchiveReview, receipt: MotionArchiveOpenReceipt, prior: MotionProjectWriteLease | null): Promise<void> {
+	async #acceptArchive(review: MotionArchiveReview, receipt: MotionArchiveOpenReceipt, prior: MotionProjectWriteLease | null) {
 		this.#archiveReviews.delete(review); this.#acceptedReviews.set(review, { receipt, prior });
 		if (prior) this.#retiringLeases.add(prior); await this.completeArchiveOpen(review);
 	}
-	acceptedArchive(review: MotionArchiveReview): MotionArchiveOpenReceipt | null { return this.#acceptedReviews.get(review)?.receipt ?? null; }
-	async completeArchiveOpen(review: MotionArchiveReview): Promise<void> {
+	acceptedArchive(review: MotionArchiveReview) { return this.#acceptedReviews.get(review)?.receipt ?? null; }
+	async completeArchiveOpen(review: MotionArchiveReview) {
 		const accepted = this.#acceptedReviews.get(review);
 		if (accepted?.prior) { await this.#store.releaseWriteAccess(accepted.prior); this.#retiringLeases.delete(accepted.prior); accepted.prior = null; }
 	}
-	closeArchiveReview(review: MotionArchiveReview): void { this.#archiveReviews.delete(review); }
+	closeArchiveReview(review: MotionArchiveReview) { this.#archiveReviews.delete(review); }
 
 	importArchive(file: ScapeProjectInput): Promise<void> {
 		return this.#run(async () => {

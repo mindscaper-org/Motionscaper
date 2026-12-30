@@ -18,7 +18,7 @@ export default function MotionCompositionsDialog({ copy, project, busy, canUndo,
 	const composition = project.compositions.find(({ id }) => id === selected) ?? project.compositions.find(({ id }) => id === project.primaryCompositionId)!;
 	const targets = project.compositions.filter(({ id }) => id !== composition.id); const target = targets.find(({ id }) => id === destination) ?? targets[0]; const disabled = busy || working;
 	const settingsKey = JSON.stringify([composition.id, composition.name, composition.width, composition.height, composition.frameRate.num, composition.frameRate.den, composition.durationFrames, settingsSubmissions]);
-	const run = async (operation: () => Promise<void>) => { setWorking(true); setError(null); try { await operation(); } catch (failure) { setError(failure instanceof Error ? failure.message : copy.motionscaperFailed!); } finally { setWorking(false); } };
+	const run = async (operation: () => Promise<void>) => { setWorking(true); setError(null); try { await operation(); } catch (failure) { setError(failure instanceof Error ? failure.message : copy.motionscaperFailed); } finally { setWorking(false); } };
 	const edit = (change: MotionscaperCompositionEdit) => { void run(async () => {
 		await onEdit(createMotionscaperCompositionCommands({ project, edit: change }));
 		if (change.type === 'add') setSelected(change.id);
@@ -46,12 +46,12 @@ function Settings({ copy, composition, disabled, onSubmit, onError }: Readonly<{
 	const [name, setName] = useState(composition.name); const [values, setValues] = useState([composition.width, composition.height, composition.frameRate.num, composition.frameRate.den, composition.durationFrames].map(String));
 	const keys = ['motionscaperWidth', 'motionscaperHeight', 'motionscaperFrameNumerator', 'motionscaperFrameDenominator', 'motionscaperDuration'];
 	const submit = (add: boolean) => {
-		const numbers = values.map(Number); if (!name.trim() || numbers.some((value) => !Number.isSafeInteger(value) || value < 1)) { onError(copy.motionscaperSettingsInvalid!); return; }
+		const numbers = values.map(Number); if (!name.trim() || numbers.some((value) => !Number.isSafeInteger(value) || value < 1)) { onError(copy.motionscaperSettingsInvalid); return; }
 		const [width, height, num, den, durationFrames] = numbers as [number, number, number, number, number]; onSubmit({ name: name.trim().normalize('NFC'), width, height, frameRate: { num, den }, durationFrames }, add);
 	};
 	return <fieldset disabled={disabled} className="motionscaper-timeline-actions"><legend>{copy.motionscaperSettings}</legend>
 		<label>{copy.motionscaperCompositionName}<EditorInput value={name} maxLength={512} onChange={(event) => setName(event.currentTarget.value)} /></label>
-		{values.map((value, index) => <label key={keys[index]}>{copy[keys[index]!]}<EditorInput type="number" min={1} step={1} value={value} onChange={(event) => setValues(values.map((entry, i) => i === index ? event.currentTarget.value : entry))} /></label>)}
+		{values.map((value, index) => <label key={keys[index]}>{copy[keys[index]]}<EditorInput type="number" min={1} step={1} value={value} onChange={(event) => setValues(values.map((entry, i) => i === index ? event.currentTarget.value : entry))} /></label>)}
 		<Button variant="secondary" onClick={() => submit(false)}>{copy.motionscaperApplyCompositionSettings}</Button><Button variant="secondary" onClick={() => submit(true)}>{copy.motionscaperCreateEmptyComposition}</Button>
 		<p>{copy.motionscaperCompositionSettingsHint}</p>
 	</fieldset>;

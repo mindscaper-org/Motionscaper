@@ -37,8 +37,8 @@ export async function captureMotionReferencePrefixClosure(roots: readonly string
 	const result: MotionReferencePrefixRoot[] = []; let count = 0, members = 0, totalBytes = 0;
 	for (const directory of roots) {
 		await canonicalDirectory(directory);
-		const files: PrefixFile[] = [], directories: string[] = ['.'];
-		const visit = async (path: string): Promise<void> => {
+		const files: PrefixFile[] = [], directories = ['.'];
+		const visit = async (path: string) => {
 			const before = await lstat(path, { bigint: true });
 			if (!before.isDirectory() || before.isSymbolicLink()) throw new Error('Reference prefix rejects symlink or nonregular directories.');
 			for (const name of (await readdir(path)).sort()) {
@@ -68,7 +68,7 @@ export async function captureMotionReferencePrefixClosure(roots: readonly string
 	return result;
 }
 
-export function requireMotionReferencePrefixClosure(expected: readonly MotionReferencePrefixRoot[], actual: readonly MotionReferencePrefixRoot[]): void {
+export function requireMotionReferencePrefixClosure(expected: readonly MotionReferencePrefixRoot[], actual: readonly MotionReferencePrefixRoot[]) {
 	if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new Error('Reference prefix body or membership closure changed.');
 }
 
@@ -84,7 +84,7 @@ async function expectedAuthority(options: AuthorityInputs): Promise<MotionRefere
 		nativeBuildReceiptSha256: native.receiptSha256, nativeHelperSha256: native.receipt.payload.sha256,
 		nativeSourceManifestSha256: native.receipt.sourceManifestSha256, dependencySourceSha256: native.receipt.dependencySourceSha256,
 		dependencyRecipeSha256: native.receipt.dependencyRecipeSha256, nativeToolchainIdentity: native.receipt.toolchainIdentity,
-		nativeWorkRoot: options.nativeWorkRoot, prefix: roots[0]!, sourceFiles: source.sourceFiles,
+		nativeWorkRoot: options.nativeWorkRoot, prefix: roots[0], sourceFiles: source.sourceFiles,
 		roots: await captureMotionReferencePrefixClosure(roots) };
 }
 
@@ -117,7 +117,7 @@ export async function verifyMotionReferencePrefixAuthority(options: Omit<Authori
 	return { authority: expected, pin: actualPin };
 }
 
-async function canonicalDirectory(path: string): Promise<void> {
+async function canonicalDirectory(path: string) {
 	if (!isAbsolute(path) || resolve(path) !== path || /[\0\r\n;]/u.test(path)) throw new Error('Reference prefix path must be absolute and normalized.');
 	const stat = await lstat(path);
 	if (!stat.isDirectory() || stat.isSymbolicLink() || await realpath(path) !== path) throw new Error('Reference prefix directory is not canonical.');

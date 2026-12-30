@@ -9,7 +9,7 @@ import type { AepFootage } from '../../aep-project-reader.ts';
 import type { MotionscaperProjectStore } from '../../../../motionscaper/editor-project-store.ts';
 import { prepareMotionFont } from '../../motion-font-import.ts';
 import { loadMotionRasterRuntime } from '../../controller/composition/motion-raster-runtime.ts';
-function download(blob: Blob, name: string): void {
+function download(blob: Blob, name: string) {
 	const url = URL.createObjectURL(blob), link = document.createElement('a'); link.href = url; link.download = name;
 	try { document.body.append(link); link.click(); } finally { link.remove(); globalThis.setTimeout(() => URL.revokeObjectURL(url), 1000); }
 }
@@ -21,7 +21,7 @@ export default function MotionAepImportDialog({ store, copy, busy, onOpen, onClo
 	const [service] = useState(() => createNativeAepImportService({ begin: project => store.beginImport(project), prepareFont: async (body, id, name, signal) => {
 		const runtime = await loadMotionRasterRuntime(signal); return await prepareMotionFont(body, { id, name, style: 'Regular' }, runtime.kit, signal);
 	} }));
-	const [file, setFile] = useState<File | null>(initialFile ?? null), [media, setMedia] = useState<ReadonlyMap<number, File>>(new Map());
+	const [file, setFile] = useState(initialFile ?? null), [media, setMedia] = useState<ReadonlyMap<number, File>>(new Map());
 	const [sources, setSources] = useState<readonly AepFootage[]>([]), [prepared, setPrepared] = useState<PreparedNativeAepImport | null>(null);
 	const [fontNames, setFontNames] = useState<readonly string[]>([]), [fonts, setFonts] = useState<ReadonlyMap<string, File>>(new Map());
 	const [cleanupRequired, setCleanupRequired] = useState(false);

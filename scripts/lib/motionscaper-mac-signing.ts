@@ -122,7 +122,7 @@ export async function verifyMotionNativeReleaseSigning(input: MotionNativeReleas
 	}
 }
 
-async function cleanupTemporary(path: string, failure: unknown, message: string, packager?: object): Promise<void> {
+async function cleanupTemporary(path: string, failure: unknown, message: string, packager?: object) {
 	try { await rm(path, { recursive: true, force: true }); }
 	catch (cleanup) {
 		if (packager) signedStages.delete(packager);
@@ -143,7 +143,7 @@ export async function assertMotionMacSigningAuthority(context: MotionSigningCont
 		throw new Error('Motion Mac signing-stage authority is missing or changed.');
 	}
 }
-function developerIdRequirement(team: string): string {
+function developerIdRequirement(team: string) {
 	return `anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[field.1.2.840.113635.100.6.1.13] exists and certificate leaf[subject.OU] = "${team}"`;
 }
 function credentials(environment: NodeJS.ProcessEnv): { identity: string; keychain: string; team: string } {
@@ -174,15 +174,15 @@ async function canonicalFile(path: string, mode?: number): Promise<Buffer> {
 		|| before.ctimeMs !== after.ctimeMs || before.mtimeMs !== after.mtimeMs) throw new Error('Motion signing input changed while reading.');
 	return bytes;
 }
-async function sameFile(path: string, bytes: Buffer): Promise<void> {
+async function sameFile(path: string, bytes: Buffer) {
 	if (!(await canonicalFile(path)).equals(bytes)) throw new Error('Motion signing stage input changed.');
 }
-async function publishJson(temporary: string, name: string, destination: string, bytes: Buffer): Promise<void> {
+async function publishJson(temporary: string, name: string, destination: string, bytes: Buffer) {
 	const path = join(temporary, name); await writeFile(path, bytes, { flag: 'wx', mode: 0o644 });
 	await canonicalFile(path); await rename(path, destination);
 }
 function parseJson(bytes: Buffer): unknown { return JSON.parse(bytes.toString('utf8')) as unknown; }
-function parseStage(bytes: Buffer): Stage {
+function parseStage(bytes: Buffer) {
 	const value = parseJson(bytes);
 	if (!value || typeof value !== 'object' || !Array.isArray(Reflect.get(value, 'files'))) throw new Error('Motion signing stage inventory is unavailable.');
 	return value as Stage;

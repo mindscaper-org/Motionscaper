@@ -33,7 +33,7 @@ export default function MotionTrackingDialog({ copy, project, store, busy, canUn
 	const active = useRef<AbortController | null>(null), alive = useRef(true), currentProject = useRef(project), selection = useRef('');
 	currentProject.current = project;
 	useEffect(() => { alive.current = true; return () => { alive.current = false; active.current?.abort(); }; }, []);
-	const composition = project.compositions.find(item => item.id === compositionId) ?? project.compositions[0]!;
+	const composition = project.compositions.find(item => item.id === compositionId) ?? project.compositions[0];
 	const result = composition.tracking?.find(item => item.id === analysisId);
 	const sourceLayer = result ? composition.layers.find(item => item.id === result.binding.layerId) : composition.layers.find(item => item.id === sourceId) ?? composition.layers.find(item => item.kind === 'footage');
 	const sourceAdmission = useMemo(() => {
@@ -60,7 +60,7 @@ export default function MotionTrackingDialog({ copy, project, store, busy, canUn
 	}, [result, source, mode, frame, composition.id]);
 	const run = async (operation: () => Promise<void>) => {
 		setWorking(true); setError(null); setStatus(null);
-		try { await operation(); } catch (failure) { if (alive.current) setError(failure instanceof Error ? failure.message : copy.motionscaperTrackingFailed!); }
+		try { await operation(); } catch (failure) { if (alive.current) setError(failure instanceof Error ? failure.message : copy.motionscaperTrackingFailed); }
 		finally { if (alive.current) setWorking(false); }
 	};
 	const edit = (request: MotionscaperTrackingCommand) => run(async () => { await onEdit(createMotionscaperTrackingCommands(currentProject.current, request, { cornerPin })); });
@@ -74,7 +74,7 @@ export default function MotionTrackingDialog({ copy, project, store, busy, canUn
 				provider: createMotionTrackingFrameProvider(provider), signal: abort.signal, onProgress: completed => { if (alive.current) setProgress(completed); } });
 			abort.signal.throwIfAborted(); await onEdit(createMotionscaperTrackingCommands(currentProject.current, { type: 'accept', compositionId: composition.id, result: analysis }));
 			if (alive.current) { setAnalysisId(analysis.id); setFrame(settings.firstFrame); setPoints(settings.points); }
-		} catch (failure) { if (alive.current) { if (abort.signal.aborted) setStatus(copy.motionscaperTrackingCancelled!); else setError(failure instanceof Error ? failure.message : copy.motionscaperTrackingFailed!); } }
+		} catch (failure) { if (alive.current) { if (abort.signal.aborted) setStatus(copy.motionscaperTrackingCancelled); else setError(failure instanceof Error ? failure.message : copy.motionscaperTrackingFailed); } }
 		finally { provider.dispose(); active.current = null; if (alive.current) setWorking(false); }
 	};
 	const selectFrame = (value: number) => {
@@ -89,7 +89,7 @@ export default function MotionTrackingDialog({ copy, project, store, busy, canUn
 			const request: MotionscaperTrackingCommand = result.settings.mode === 'point' ? { ...base, type: 'apply-point' }
 				: result.settings.mode === 'stabilize' ? { ...base, type: 'apply-stabilization', strength: parseMotionNumberInput(strength) }
 					: { ...base, type: 'apply-corner-pin', effectId: existing?.effectId ?? crypto.randomUUID() };
-			await onEdit(createMotionscaperTrackingCommands(currentProject.current, request, { cornerPin })); if (alive.current) setStatus(copy.motionscaperTrackingApplied!);
+			await onEdit(createMotionscaperTrackingCommands(currentProject.current, request, { cornerPin })); if (alive.current) setStatus(copy.motionscaperTrackingApplied);
 		});
 	};
 	return <AudioEditorDialogShell title={copy.motionscaperTracking} onClose={disabled ? undefined : onClose} width={860}

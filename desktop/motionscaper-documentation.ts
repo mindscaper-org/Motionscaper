@@ -12,7 +12,7 @@ export const MOTIONSCAPER_HANDBOOK_LANGUAGES: readonly string[] = Object.freeze(
 export async function dispatchMotionscaperDocumentation(
 	caller: Readonly<{ ownWindow: boolean; mainFrame: boolean; url: string }>, request: unknown,
 	openExternal: (url: string) => Promise<void>,
-): Promise<void> {
+) {
 	if (!caller.ownWindow || !caller.mainFrame || !motionscaperDesktopDocumentUrl(caller.url)) throw new Error('Untrusted Motionscaper documentation caller.');
 	if (!request || typeof request !== 'object' || Array.isArray(request)) throw new TypeError('A Motionscaper documentation request is required.');
 	const fields = Reflect.ownKeys(request); if (fields.some(field => field !== 'destination' && field !== 'locale')) throw new TypeError('Unexpected Motionscaper documentation field.');

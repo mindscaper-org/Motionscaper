@@ -4,10 +4,10 @@ import assert from 'node:assert/strict';
 import { encodeMotionChannel, motionSurfaceToRgba8, validateMotionSurface, type MotionSurface } from '../src/common/editor/motion-surface.ts';
 import { inspectMotionNativeReference, type MotionNativeReference } from './motionscaper-native-reference.ts';
 
-function reference(surface: MotionSurface): void {
+function reference(surface: MotionSurface) {
 	validateMotionSurface(surface); assert.equal(surface.width, 160); assert.equal(surface.height, 96);
 }
-export function verifyMotionAuthoredPreview(surface: MotionSurface, actual: readonly number[]): number {
+export function verifyMotionAuthoredPreview(surface: MotionSurface, actual: readonly number[]) {
 	reference(surface); const expected = motionSurfaceToRgba8(surface, 'srgb'); assert.equal(actual.length, expected.length);
 	assert.ok(actual.every(value => Number.isInteger(value) && value >= 0 && value <= 255), 'Invalid canvas bytes.');
 	let maximum = 0, whitePixels = 0;

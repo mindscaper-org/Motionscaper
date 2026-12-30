@@ -16,9 +16,9 @@ export default function MotionCompositingDialog({ copy, project, busy, canUndo, 
 	onEdit: (commands: readonly MotionscaperProjectCommand[]) => Promise<void>; onUndo: () => Promise<void>; onRedo: () => Promise<void>; onClose: () => void;
 }>) {
 	const [compositionId, setCompositionId] = useState(project.primaryCompositionId); const [layerId, setLayerId] = useState(''); const [working, setWorking] = useState(false); const [error, setError] = useState<string | null>(null);
-	const composition = project.compositions.find(({ id }) => id === compositionId) ?? project.compositions[0]!;
+	const composition = project.compositions.find(({ id }) => id === compositionId) ?? project.compositions[0];
 	const layers = composition.layers.filter((entry) => !['null', 'camera', 'light'].includes(entry.kind)); const layer = layers.find(({ id }) => id === layerId) ?? layers[0]; const disabled = busy || working;
-	const failed = (failure: unknown) => setError(failure instanceof Error ? failure.message : copy.motionscaperFailed!);
+	const failed = (failure: unknown) => setError(failure instanceof Error ? failure.message : copy.motionscaperFailed);
 	const run = async (operation: () => Promise<void>) => { setError(null); setWorking(true); try { await operation(); } catch (failure) { failed(failure); } finally { setWorking(false); } };
 	const edit = (change: MotionscaperCompositingEdit) => { void run(async () => { await onEdit(createMotionscaperCompositingCommands({ project, compositionId: composition.id, layerId: layer?.id, edit: change })); }); };
 	const size = layer?.kind === 'solid' ? layer.size.value : layer?.kind === 'text' ? layer.document.boxSize.value : [composition.width, composition.height];
@@ -28,22 +28,22 @@ export default function MotionCompositingDialog({ copy, project, busy, canUndo, 
 			<label>{copy.motionscaperComposition}<EditorSelect value={composition.id} onChange={(event) => { setCompositionId(event.currentTarget.value); setLayerId(''); }}>{project.compositions.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}</EditorSelect></label>
 			<label>{copy.motionscaperLayerMenu}<EditorSelect data-motion-compositing-layer value={layer?.id ?? ''} onChange={(event) => setLayerId(event.currentTarget.value)}>{layers.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}</EditorSelect></label>
 			<Button variant="secondary" disabled={!canUndo} onClick={() => { void run(onUndo); }}>{copy.motionscaperUndo}</Button><Button variant="secondary" disabled={!canRedo} onClick={() => { void run(onRedo); }}>{copy.motionscaperRedo}</Button>
-			<Button variant="secondary" onClick={() => { const id = crypto.randomUUID(); edit({ type: 'add-adjustment', id, name: copy.motionscaperAdjustment! }); setLayerId(id); }}>{copy.motionscaperAddAdjustment}</Button>
+			<Button variant="secondary" onClick={() => { const id = crypto.randomUUID(); edit({ type: 'add-adjustment', id, name: copy.motionscaperAdjustment }); setLayerId(id); }}>{copy.motionscaperAddAdjustment}</Button>
 		</fieldset>
 		{layer && <>
 			<CompositeForm key={`${layer.id}/${project.revision}`} copy={copy} layer={layer} layers={layers} disabled={disabled} onEdit={edit} />
 			{layer.kind === 'adjustment' && <fieldset disabled={disabled} className="motionscaper-timeline-actions"><legend>{copy.motionscaperAdjustment}</legend>
 				<p>{copy.motionscaperAdjustmentHint}</p><Button variant="secondary" onClick={() => edit({ type: 'adjustment-targets' })}>{copy.motionscaperAdjustmentTargets}</Button>
 			</fieldset>}
-			<MotionMasksPanel key={`mask/${layer.id}`} copy={copy} revision={project.revision} masks={layer.masks} width={size[0]!} height={size[1]!} disabled={disabled} onEdit={edit} onError={failed} />
-			<MotionEffectsPanel key={`effect/${layer.id}`} copy={copy} revision={project.revision} effects={layer.effects} width={size[0]!} height={size[1]!} disabled={disabled} onEdit={edit} onError={failed} />
+			<MotionMasksPanel key={`mask/${layer.id}`} copy={copy} revision={project.revision} masks={layer.masks} width={size[0]} height={size[1]} disabled={disabled} onEdit={edit} onError={failed} />
+			<MotionEffectsPanel key={`effect/${layer.id}`} copy={copy} revision={project.revision} effects={layer.effects} width={size[0]} height={size[1]} disabled={disabled} onEdit={edit} onError={failed} />
 		</>}
 		{!layer && <p>{copy.motionscaperCompositingEmpty}</p>}
 		{error && <p role="alert">{copy.motionscaperEditFailed} {error}</p>}
 	</AudioEditorDialogShell>;
 }
 function CompositeForm({ copy, layer, layers, disabled, onEdit }: Readonly<{ copy: Readonly<Record<string, string>>; layer: MotionLayer; layers: readonly MotionLayer[]; disabled: boolean; onEdit: (edit: MotionscaperCompositingEdit) => void }>) {
-	const [blendMode, setBlend] = useState(layer.blendMode); const [matteId, setMatte] = useState(layer.matte?.layerId ?? ''); const [mode, setMode] = useState<NonNullable<MotionLayer['matte']>['mode']>(layer.matte?.mode ?? 'alpha');
+	const [blendMode, setBlend] = useState(layer.blendMode); const [matteId, setMatte] = useState(layer.matte?.layerId ?? ''); const [mode, setMode] = useState(layer.matte?.mode ?? 'alpha');
 	return <fieldset disabled={disabled} className="motionscaper-timeline-actions"><legend>{copy.motionscaperCompositeSettings}</legend>
 		<label>{copy.motionscaperBlendMode}<EditorSelect value={blendMode} onChange={(event) => setBlend(event.currentTarget.value as typeof blendMode)}>{MOTION_BLEND_MODES.map((entry) => <option key={entry} value={entry}>{copy[`motionscaperBlend_${entry}`]}</option>)}</EditorSelect></label>
 		<label>{copy.motionscaperMatteSource}<EditorSelect value={matteId} onChange={(event) => setMatte(event.currentTarget.value)}><option value="">{copy.motionscaperNone}</option>{layers.filter((entry) => entry.id !== layer.id && entry.kind !== 'adjustment').map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}</EditorSelect></label>

@@ -14,7 +14,7 @@ export default function MotionLayerDialog({ copy, kind, composition, composition
 	busy: boolean; error: string | null; onSubmit: (draft: MotionLayerDraft) => void; onClose: () => void;
 }>) {
 	const id = useId();
-	const title = copy[`motionscaper${kind[0]!.toUpperCase()}${kind.slice(1)}`]!;
+	const title = copy[`motionscaper${kind[0].toUpperCase()}${kind.slice(1)}`];
 	const width = kind === 'solid' ? composition.width : Math.min(composition.width, 640);
 	const height = kind === 'solid' ? composition.height : Math.min(composition.height, 240);
 	const [draft, setDraft] = useState<MotionLayerDraft>({ kind, name: title, x: (composition.width - width) / 2,

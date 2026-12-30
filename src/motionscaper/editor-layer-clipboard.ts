@@ -29,7 +29,7 @@ export function copyMotionscaperLayers(options: Readonly<{ project: unknown; com
 	const layers = new Map(source.layers.map((layer) => [layer.id, layer]));
 	const pending = [...selected];
 	for (let index = 0; index < pending.length; index += 1) {
-		const layer = layers.get(pending[index]!); if (!layer) throw new ReferenceError('A copied motion layer is missing.');
+		const layer = layers.get(pending[index]); if (!layer) throw new ReferenceError('A copied motion layer is missing.');
 		for (const dependency of motionLayerDependencyIds(layer)) if (!selected.has(dependency)) {
 			if (!options.includeDependencies) throw new RangeError(`Include dependent motion layer ${dependency} in the clipboard selection.`);
 			selected.add(dependency); pending.push(dependency);
@@ -73,7 +73,7 @@ export function pasteMotionscaperLayers(options: Readonly<{
 		audio: composition.audio.map((placement) => ({ ...placement, assetId: assets.get(placement.assetId)!, gain: { ...placement.gain, expression: remapMotionExpressionAssets(placement.gain.expression, assets) } })),
 	} });
 	const ratio = divideRationals(destination.frameRate, source.frameRate);
-	const origin = source.layers.reduce((at, layer) => compareRationals(layer.inFrame, at) < 0 ? layer.inFrame : at, source.layers[0]!.inFrame);
+	const origin = source.layers.reduce((at, layer) => compareRationals(layer.inFrame, at) < 0 ? layer.inFrame : at, source.layers[0].inFrame);
 	const offset = options.atFrame === undefined ? { num: 0, den: 1 } : subtractRationals(motionRational(options.atFrame, 'pasted selection frame'), multiplyRationals(origin, ratio));
 	const pasted = source.layers.map((layer) => normalizeMotionLayer({
 		...remapMotionLayerLinks(retimeMotionLayer(remapMedia(layer, assets, compositions), ratio, offset), layerIds), id: layerIds.get(layer.id)!,
@@ -83,7 +83,7 @@ export function pasteMotionscaperLayers(options: Readonly<{
 	return freezeMotionValue({ commands, requiredAssets, layers: pasted });
 }
 
-function requireComposition(project: MotionscaperProject, idValue: string): MotionComposition {
+function requireComposition(project: MotionscaperProject, idValue: string) {
 	const id = motionId(idValue); const composition = project.compositions.find((item) => item.id === id);
 	if (!composition) throw new ReferenceError(`Motion composition ${id} is missing.`); return composition;
 }
@@ -95,7 +95,7 @@ function closeProject(project: MotionscaperProject, root: MotionComposition): Mo
 	const available = new Map(project.compositions.map((composition) => [composition.id, composition]));
 	const compositions = [root]; const seen = new Set([root.id]); const assets = new Set<string>();
 	for (let index = 0; index < compositions.length; index += 1) {
-		const composition = compositions[index]!;
+		const composition = compositions[index];
 		if (composition.tracking?.length || composition.trackingApplications?.length) throw new RangeError('Tracking composition clipboard transfer requires explicit analysis rebinding; copy is unavailable.');
 		for (const layer of composition.layers) {
 			for (const id of layerAssets(layer)) assets.add(id);
@@ -129,4 +129,4 @@ function remapMedia(original: MotionLayer, assets: ReadonlyMap<string, string>, 
 	if (layer.kind === 'precomp') return { ...layer, compositionId: compositions.get(layer.compositionId)! };
 	return layer;
 }
-function assetDescriptor(asset: MotionAsset): string { const { id: _id, name: _name, ...descriptor } = asset; return JSON.stringify(descriptor); }
+function assetDescriptor(asset: MotionAsset) { const { id: _id, name: _name, ...descriptor } = asset; return JSON.stringify(descriptor); }

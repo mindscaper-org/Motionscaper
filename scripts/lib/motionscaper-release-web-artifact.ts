@@ -20,7 +20,7 @@ function expectedIdentity(identity: MotionReleaseIdentity) {
 	return { schemaVersion: 1 as const, productId: 'motionscaper' as const, tag: identity.tag, channel: identity.channel,
 		applicationVersion: identity.version, sourceRevision: identity.sourceRevision, origin: ORIGIN };
 }
-async function assertOwnedDirectory({ directory, evidence }: Options): Promise<void> {
+async function assertOwnedDirectory({ directory, evidence }: Options) {
 	if (resolve(directory) !== await realpath(directory)) throw new Error('Motion web artifact directory must not pass through a symlink.');
 	const evidenceRelative = relative(resolve(directory), resolve(evidence));
 	// Evidence stays beside the deployment and cannot alter the bytes it authenticates.

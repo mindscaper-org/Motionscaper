@@ -14,7 +14,7 @@ export default function MotionTimelineClipboard({ copy, project, compositionId, 
 }>) {
 	const [dependencies, setDependencies] = useState(false); const [originalTime, setOriginalTime] = useState(true); const [at, setAt] = useState('0');
 	const [working, setWorking] = useState(false); const [error, setError] = useState<string | null>(null); const [copied, setCopied] = useState(false);
-	const failed = (failure: unknown) => setError(failure instanceof Error ? failure.message : copy.motionscaperEditFailed!);
+	const failed = (failure: unknown) => setError(failure instanceof Error ? failure.message : copy.motionscaperEditFailed);
 	const copyLayers = () => { setError(null); try { onCopy(copyMotionscaperLayers({ project, compositionId, layerIds: selection, includeDependencies: dependencies })); setCopied(true); } catch (failure) { failed(failure); } };
 	const paste = async () => {
 		if (!clipboard) return; setWorking(true); setError(null);

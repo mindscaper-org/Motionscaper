@@ -11,7 +11,7 @@ export function motionQualificationReceipts(output: string, markers: readonly st
 	return markers.map(marker => {
 		const lines = output.split('\n').filter(line => line.startsWith(`${marker} `));
 		if (lines.length !== 1) throw new Error(`Expected exactly one ${marker} receipt.`);
-		const value: unknown = JSON.parse(lines[0]!.slice(marker.length + 1));
+		const value: unknown = JSON.parse(lines[0].slice(marker.length + 1));
 		if (!value || typeof value !== 'object' || Array.isArray(value) || !('sourceRevision' in value) || value.sourceRevision !== revision) throw new Error('Qualification receipt source revision differs.');
 		return { marker, ...value };
 	});

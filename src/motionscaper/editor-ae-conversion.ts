@@ -34,7 +34,7 @@ export function convertMotionscaperAeExchange(input: unknown, options: Readonly<
 	const gaussianProfile = options.gaussianProfile ? normalizeMotionAeGaussianProfile(options.gaussianProfile) : null;
 	if (gaussianProfile && JSON.stringify(gaussianProfile) !== JSON.stringify(exchange.gaussianProfile)) throw new Error('Selected Gaussian profile must match the exact profile retained in this exchange.');
 	if (!exchange.compositions.length) throw new Error('The AE exchange contains no compositions.');
-	const report: MotionAeReportEntry[] = [...exchange.report];
+	const report = [...exchange.report];
 	const issue = (scopeId: string, code: string, message: string) => { report.push({ scopeId, propertyPath: '', status: 'unsupported', code, message }); };
 	issue(exchange.transferId, 'qualification', 'This development conversion is not qualified against installed AE. Review every unsupported entry and compare the imported result before use.');
 	issue(exchange.transferId, 'color-conversion', 'Motion uses linear Rec.709/sRGB composition rendering. AE working-space, blending, bit-depth and footage-interpretation parity remain unqualified; retain the original or render a reference composition in AE.');
@@ -128,10 +128,10 @@ export function convertMotionscaperAeExchange(input: unknown, options: Readonly<
 			layers: sequence ? layers : convertMotionAeMattes(source.layers, layers, () => { const id = motionId(options.allocateId()); if (used.has(id)) throw new Error('AE destination identity is duplicated.'); used.add(id); return id; }, report), audio: [] };
 	}
 	const renderedPrimary = exchange.report.find(entry => entry.code === 'composition-render-frame' && entry.status === 'rendered')?.scopeId;
-	const primary = options.primaryCompositionId ?? renderedPrimary ?? exchange.compositions[0]!.id;
+	const primary = options.primaryCompositionId ?? renderedPrimary ?? exchange.compositions[0].id;
 	if (!exchange.compositions.some((entry) => entry.id === primary)) throw new Error('Choose a composition present in this AE exchange.');
 	const project = normalizeMotionscaperProject({ schemaFamily: 'motionscaper', schemaVersion: 1, id: projectId, title: name(exchange.source.name, 'AE import'),
 		revision: 0, sampleRate: 48000, primaryCompositionId: ids.get(primary), compositions: exchange.compositions.map(composition), assets });
-	return freezeMotionValue({ project, exchange, report, requiresAcknowledgement: true as const });
+	return freezeMotionValue({ project, exchange, report, requiresAcknowledgement: true });
 }
-function name(value: string, fallback: string): string { return value.normalize('NFC').slice(0, 512) || fallback; }
+function name(value: string, fallback: string) { return value.normalize('NFC').slice(0, 512) || fallback; }

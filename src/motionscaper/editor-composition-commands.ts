@@ -15,7 +15,7 @@ export type MotionscaperCompositionEdit =
 export function createMotionscaperCompositionCommands(options: Readonly<{ project: unknown; edit: MotionscaperCompositionEdit }>): readonly MotionscaperProjectCommand[] {
 	const project = normalizeMotionscaperProject(options.project); const edit = options.edit; let commands: readonly MotionscaperProjectCommand[];
 	if (edit.type === 'add') {
-		const composition = createMotionscaperProject({ ...edit.settings, title: edit.settings.name, compositionId: edit.id, id: project.id, sampleRate: project.sampleRate }).compositions[0]!;
+		const composition = createMotionscaperProject({ ...edit.settings, title: edit.settings.name, compositionId: edit.id, id: project.id, sampleRate: project.sampleRate }).compositions[0];
 		commands = [{ type: 'composition/add', composition }];
 	} else {
 		const compositionId = motionId(edit.compositionId); const composition = project.compositions.find(({ id }) => id === compositionId);

@@ -30,13 +30,13 @@ export function createMotionscaperLaunchAuthority(options: {
 	let acknowledging = false;
 	const available = () => { if (disposed) throw new Error('Motionscaper launch authority is closed.'); };
 	const notify = () => { if (!disposed && pending.length && !active && !opening) options.notify(); };
-	function track<Value>(action: () => Promise<Value>): Promise<Value> {
+	function track<Value>(action: () => Promise<Value>) {
 		let resolve!: (value: Value | PromiseLike<Value>) => void, reject!: (reason: unknown) => void;
 		const promise = new Promise<Value>((complete, fail) => { resolve = complete; reject = fail; }); admitted.add(promise);
 		void promise.then(() => { admitted.delete(promise); }, () => { admitted.delete(promise); });
 		try { void action().then(resolve, reject); } catch (error) { reject(error); } return promise;
 	}
-	function revoke(token: string): Promise<void> {
+	function revoke(token: string) {
 		const current = revoking.get(token); if (current) return current;
 		const operation = Promise.resolve().then(() => options.revoke(token)).then(() => { tokens.delete(token); });
 		revoking.set(token, operation);
@@ -94,7 +94,7 @@ export function createMotionscaperLaunchAuthority(options: {
 		reset: () => track(() => authority.reset()),
 	});
 }
-function launchPath(path: string): string {
+function launchPath(path: string) {
 	if (typeof path !== 'string' || path.length > 8192 || path.includes('\0') || !isAbsolute(path)) throw new TypeError('Motionscaper native launch requires a bounded absolute path.');
 	if (!isAcceptedProjectFileExtension(extname(path))) throw new TypeError('Motionscaper native launch requires a shared project archive suffix.');
 	return normalize(path);

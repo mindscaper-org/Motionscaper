@@ -17,7 +17,7 @@ export interface MotionNativeLaunch {
 }
 const execute = promisify(execFile);
 const missing = (error: unknown) => !!error && typeof error === 'object' && ['ENOENT', 'ESRCH'].includes(String(Reflect.get(error, 'code')));
-function object(value: unknown): Record<string, unknown> {
+function object(value: unknown) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid native controller record.');
 	return value as Record<string, unknown>;
 }

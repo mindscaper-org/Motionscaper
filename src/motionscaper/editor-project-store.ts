@@ -68,7 +68,7 @@ export class MotionscaperProjectStore {
 			now: options.now, canAcquire: () => !this.#closed && this.#closing === null });
 	}
 
-	async #database(): Promise<IDBDatabase> {
+	async #database() {
 		if (this.#closed) throw new Error('Motion project store is closed.');
 		return this.#databasePromise;
 	}
@@ -77,7 +77,7 @@ export class MotionscaperProjectStore {
 		if (this.#databaseClosed) return;
 		this.#closing ??= (async () => {
 			const database = await this.#databasePromise;
-			if (await transact(database, [MOTION_NATIVE_SAVE_STORE], 'readonly', stores => request(stores[MOTION_NATIVE_SAVE_STORE]!.count()))) {
+			if (await transact(database, [MOTION_NATIVE_SAVE_STORE], 'readonly', stores => request(stores[MOTION_NATIVE_SAVE_STORE].count()))) {
 				throw new Error('Resolve the interrupted native Save before closing its project store.');
 			}
 			this.#closed = true; this.#listeners.clear();
@@ -130,7 +130,7 @@ export class MotionscaperProjectStore {
 				}
 			}
 			if (native?.type === 'publish') {
-				const held = readPreparedNativeSave(await request(stores[MOTION_NATIVE_SAVE_STORE]!.get(native.record.id)));
+				const held = readPreparedNativeSave(await request(stores[MOTION_NATIVE_SAVE_STORE].get(native.record.id)));
 				if (JSON.stringify(held) !== JSON.stringify(native.record) || !native.recovering && held.leaseToken !== lease.token || pointer?.nativeSaveId !== held.id) throw new MotionProjectConflictError();
 			}
 			for (const stage of staging) await stage.publish(stores);
@@ -138,10 +138,10 @@ export class MotionscaperProjectStore {
 			await this.#leases.assert(stores, lease);
 			if (native?.type === 'prepare') {
 				if (native.record.leaseToken !== lease.token) throw new MotionProjectConflictError();
-				const priorNative: unknown = await request(stores[MOTION_NATIVE_SAVE_STORE]!.get(native.record.id));
+				const priorNative: unknown = await request(stores[MOTION_NATIVE_SAVE_STORE].get(native.record.id));
 				if (priorNative !== undefined && JSON.stringify(readPreparedNativeSave(priorNative)) !== JSON.stringify(native.record)) throw new MotionProjectConflictError();
 				await request(stores.projects.put({ ...(pointer ?? { id: snapshot.projectId, savedDigest: null, savedTitle: null, savedRevision: null, recovery: snapshot.project }), nativeSaveId: native.record.id } satisfies ProjectPointer));
-				await request(stores[MOTION_NATIVE_SAVE_STORE]!.put(native.record)); return false;
+				await request(stores[MOTION_NATIVE_SAVE_STORE].put(native.record)); return false;
 			}
 			if (imported && imported !== true) {
 				if (!pointer || snapshot.revision <= Math.max(pointer.savedRevision ?? -1, pointer.recovery?.revision ?? -1)) throw new MotionProjectConflictError('The replacement draft must advance the local revision.');
@@ -156,7 +156,7 @@ export class MotionscaperProjectStore {
 				projectId: snapshot.projectId, snapshot } satisfies StoredRevision));
 			await request(stores.projects.put({ id: snapshot.projectId, savedDigest: snapshot.digest,
 				savedTitle: snapshot.project.title, savedRevision: snapshot.revision, recovery: null } satisfies ProjectPointer));
-			if (native) await request(stores[MOTION_NATIVE_SAVE_STORE]!.delete(native.record.id));
+			if (native) await request(stores[MOTION_NATIVE_SAVE_STORE].delete(native.record.id));
 			return true;
 		});
 	}
@@ -168,7 +168,7 @@ export class MotionscaperProjectStore {
 			const value: unknown = await request(stores.projects.get(projectId));
 			const pointer = value === undefined ? null : readPointer(value, projectId);
 			if (!pointer?.nativeSaveId) return null;
-			const record = readPreparedNativeSave(await request(stores[MOTION_NATIVE_SAVE_STORE]!.get(pointer.nativeSaveId)));
+			const record = readPreparedNativeSave(await request(stores[MOTION_NATIVE_SAVE_STORE].get(pointer.nativeSaveId)));
 			if (record.projectId !== projectId || record.expectedDigest !== pointer.savedDigest) throw new MotionProjectConflictError('Prepared native Save lost its reserved saved head.');
 			return record;
 		});
@@ -176,7 +176,7 @@ export class MotionscaperProjectStore {
 	async loadNativeSaveTransaction(id: string): Promise<MotionPreparedNativeSave | null> {
 		motionId(id); const database = await this.#database();
 		return transact(database, ['projects', MOTION_NATIVE_SAVE_STORE], 'readonly', async stores => {
-			const value: unknown = await request(stores[MOTION_NATIVE_SAVE_STORE]!.get(id));
+			const value: unknown = await request(stores[MOTION_NATIVE_SAVE_STORE].get(id));
 			if (value === undefined) return null;
 			const record = readPreparedNativeSave(value);
 			const raw: unknown = await request(stores.projects.get(record.projectId));
@@ -208,14 +208,14 @@ export class MotionscaperProjectStore {
 			const value: unknown = await request(stores.projects.get(record.projectId));
 			const pointer = value === undefined ? null : readPointer(value, record.projectId);
 			if (!pointer?.nativeSaveId) return;
-			const held = readPreparedNativeSave(await request(stores[MOTION_NATIVE_SAVE_STORE]!.get(pointer.nativeSaveId)));
+			const held = readPreparedNativeSave(await request(stores[MOTION_NATIVE_SAVE_STORE].get(pointer.nativeSaveId)));
 			if (pointer.nativeSaveId !== record.id || pointer.savedDigest !== record.expectedDigest || JSON.stringify(held) !== JSON.stringify(record)) throw new MotionProjectConflictError();
 			const { nativeSaveId: _prepared, ...prior } = pointer;
-			await request(stores.projects.put(prior)); await request(stores[MOTION_NATIVE_SAVE_STORE]!.delete(record.id));
+			await request(stores.projects.put(prior)); await request(stores[MOTION_NATIVE_SAVE_STORE].delete(record.id));
 		});
 	}
 
-	#notify(snapshot: MotionscaperRevision): void {
+	#notify(snapshot: MotionscaperRevision) {
 		for (const listener of this.#listeners) {
 			// A listener cannot turn an already durable save into a failed publication.
 			try { listener(snapshot); } catch { /* Subscriber diagnostics belong to its owning workflow. */ }
@@ -316,7 +316,7 @@ export class MotionscaperProjectStore {
 		const project = normalizeMotionscaperProject(projectInput);
 		const stages = new Map<string, MotionAssetStaging>();
 		let settled = false;
-		const find = async (asset: MotionAsset): Promise<MotionAssetStaging> => {
+		const find = async (asset: MotionAsset) => {
 			if (settled) throw new Error('Motion import transaction is closed.');
 			const owned = project.assets.find((entry) => entry.id === asset.id);
 			if (!owned || JSON.stringify(asset) !== JSON.stringify(owned)) throw new Error('Motion import asset is outside its project closure.');
@@ -344,8 +344,8 @@ export class MotionscaperProjectStore {
 	}
 }
 
-function revisionKey(id: string, digest: string): string { return `${id}:${digest}`; }
-function readRevision(value: unknown, id: string, digest: string): MotionscaperRevision {
+function revisionKey(id: string, digest: string) { return `${id}:${digest}`; }
+function readRevision(value: unknown, id: string, digest: string) {
 	const record = motionRecord(value, ['key', 'projectId', 'snapshot'], 'stored motion revision');
 	const snapshot = verifyMotionscaperRevision(record.snapshot);
 	if (record.key !== revisionKey(id, digest) || record.projectId !== id || snapshot.projectId !== id || snapshot.digest !== digest) {
@@ -366,7 +366,7 @@ function readPointer(value: unknown, id: string): ProjectPointer {
 		savedTitle: record.savedTitle === null ? null : motionString(record.savedTitle, 'saved title'),
 		savedRevision: record.savedRevision === null ? null : motionInteger(record.savedRevision, 'saved revision'), recovery, ...(record.nativeSaveId === undefined ? {} : { nativeSaveId: motionId(record.nativeSaveId) }) };
 }
-function assertSavedPointer(pointer: ProjectPointer, snapshot: MotionscaperRevision): void {
+function assertSavedPointer(pointer: ProjectPointer, snapshot: MotionscaperRevision) {
 	if (pointer.savedTitle !== snapshot.project.title || pointer.savedRevision !== snapshot.revision) {
 		throw new Error('Stored motion project pointer disagrees with its saved revision.');
 	}

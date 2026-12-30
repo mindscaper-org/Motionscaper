@@ -23,7 +23,7 @@ export async function writeMotionscaperDesktopProject(project: MotionscaperProje
 		...(saveCopy ? { saveAs: true, saveCopy: true } : {}) });
 	if (!output) return false;
 	if (output.recoveredPublication) {
-		return Object.freeze({ kind: 'motion-native-save-recovery' as const, receipt: output.recoveredPublication,
+		return Object.freeze({ kind: 'motion-native-save-recovery', receipt: output.recoveredPublication,
 			abort: () => output.abort(), acknowledge: () => output.acknowledge() });
 	}
 	try {
@@ -31,7 +31,7 @@ export async function writeMotionscaperDesktopProject(project: MotionscaperProje
 		await assertCurrent?.();
 		if (saveCopy) { await output.commit(); return true; }
 		const receipt = await output.prepare(); assertNativeSaveReceipt(receipt, 'prepared');
-		return Object.freeze({ kind: 'motion-native-save' as const, receipt,
+		return Object.freeze({ kind: 'motion-native-save', receipt,
 			async publish() { await assertCurrent?.(); return output.commit(); }, status: () => output.status(),
 			abort: () => output.abort(), acknowledge: () => output.acknowledge() });
 	} catch (error) {

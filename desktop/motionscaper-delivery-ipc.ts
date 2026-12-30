@@ -31,6 +31,6 @@ export async function dispatchMotionscaperDeliveryCall(authority: MotionDesktopD
 function record(value: unknown, keys: readonly string[], optional: readonly string[] = []): Record<string, unknown> {
 	if (!value || typeof value !== 'object' || Array.isArray(value) || !keys.every(key => Object.hasOwn(value, key)) || Object.keys(value).some(key => !keys.includes(key) && !optional.includes(key))) throw new Error('Motionscaper delivery payload fields are not closed.'); return value as Record<string, unknown>;
 }
-function digest(value: unknown): string { if (typeof value !== 'string' || !/^[a-f\d]{64}$/u.test(value)) throw new Error('Invalid Motionscaper delivery digest.'); return value; }
-function token(value: unknown): string { if (typeof value !== 'string' || value.length < 1 || value.length > 128) throw new Error('Invalid Motionscaper delivery token.'); return value; }
-function integer(value: unknown): number { if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) throw new Error('Invalid Motionscaper delivery offset or length.'); return value; }
+function digest(value: unknown) { if (typeof value !== 'string' || !/^[a-f\d]{64}$/u.test(value)) throw new Error('Invalid Motionscaper delivery digest.'); return value; }
+function token(value: unknown) { if (typeof value !== 'string' || value.length < 1 || value.length > 128) throw new Error('Invalid Motionscaper delivery token.'); return value; }
+function integer(value: unknown) { if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) throw new Error('Invalid Motionscaper delivery offset or length.'); return value; }

@@ -27,16 +27,16 @@ export default function MotionTimelineDialog({ copy, project, busy, canUndo, can
 	const id = useId(); const [compositionId, setCompositionId] = useState(project.primaryCompositionId);
 	const composition = project.compositions.find((entry) => entry.id === compositionId) ?? project.compositions.find((entry) => entry.id === project.primaryCompositionId)!;
 	const [selection, setSelection] = useState<readonly string[]>([]); const selected = composition.layers.filter((layer) => selection.includes(layer.id));
-	const single = selected.length === 1 ? selected[0]! : null;
+	const single = selected.length === 1 ? selected[0] : null;
 	const [inFrame, setInFrame] = useState('0'); const [outFrame, setOutFrame] = useState(String(composition.durationFrames));
-	const [delta, setDelta] = useState('1'); const [split, setSplit] = useState('1'); const [name, setName] = useState(copy.motionscaperGroupName!);
+	const [delta, setDelta] = useState('1'); const [split, setSplit] = useState('1'); const [name, setName] = useState(copy.motionscaperGroupName);
 	const [parent, setParent] = useState(''); const [error, setError] = useState<string | null>(null); const [working, setWorking] = useState(false);
 	const parents = composition.layers.filter(layer => !selection.includes(layer.id));
 	const parentId = parents.some(layer => layer.id === parent) ? parent : '';
 	const disabled = busy || working;
 	const run = async (operation: () => Promise<void>) => {
 		setError(null); setWorking(true);
-		try { await operation(); } catch (failure) { setError(failure instanceof Error ? failure.message : copy.motionscaperFailed!); }
+		try { await operation(); } catch (failure) { setError(failure instanceof Error ? failure.message : copy.motionscaperFailed); }
 		finally { setWorking(false); }
 	};
 	const edit = (create: () => MotionscaperLayerEdit) => { void run(async () => {
@@ -46,7 +46,7 @@ export default function MotionTimelineDialog({ copy, project, busy, canUndo, can
 	const setSelectedLayers = (layers: readonly MotionLayer[]) => {
 		setSelection(layers.map(({ id }) => id)); setError(null);
 		if (layers.length === 1) {
-			const layer = layers[0]!;
+			const layer = layers[0];
 			setInFrame(format(layer.inFrame)); setOutFrame(format(layer.outFrame)); setParent(layer.parentId ?? '');
 		}
 	};
@@ -55,7 +55,7 @@ export default function MotionTimelineDialog({ copy, project, busy, canUndo, can
 	};
 	const reorder = (direction: -1 | 1) => {
 		if (!single) return; const ids = composition.layers.map((layer) => layer.id); const index = ids.indexOf(single.id); const next = index + direction;
-		if (next < 0 || next >= ids.length) return; [ids[index], ids[next]] = [ids[next]!, ids[index]!]; edit(() => ({ type: 'reorder', layerIds: ids }));
+		if (next < 0 || next >= ids.length) return; [ids[index], ids[next]] = [ids[next], ids[index]]; edit(() => ({ type: 'reorder', layerIds: ids }));
 	};
 	const selectionIds = selected.map((layer) => layer.id);
 	return <AudioEditorDialogShell title={copy.motionscaperTimeline} onClose={disabled ? undefined : onClose} width={960} initialFocus="[data-motion-composition]" bodyClassName="kw-audio-editor-dialog__body audio-editor-controlled-dialog__body motionscaper-property-body"

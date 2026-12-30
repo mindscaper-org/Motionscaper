@@ -38,7 +38,7 @@ export default function MotionRenderDialog({ copy, project, queue, onClose }: Re
 		let cancelled = false;
 		void (async () => {
 			try { const profile = await motionscaperDesktopDelivery()?.getProfile(); if (!cancelled) setNativeProfile(profile ?? null); }
-			catch (failure) { if (!cancelled) setError(failure instanceof Error ? failure.message : copy.motionscaperFailed!); }
+			catch (failure) { if (!cancelled) setError(failure instanceof Error ? failure.message : copy.motionscaperFailed); }
 		})();
 		return () => { cancelled = true; };
 	}, [copy]);
@@ -61,7 +61,7 @@ export default function MotionRenderDialog({ copy, project, queue, onClose }: Re
 			if (mounted.current) setComplete(true);
 		} catch (failure) {
 			if (writable) { try { await writable.abort(failure); } catch (cleanup) { if (mounted.current) setError(cleanup instanceof Error ? cleanup.message : copy.motionscaperFailed); } }
-			if (mounted.current && !(failure instanceof DOMException && failure.name === 'AbortError')) setError(motionExpressionErrorMessage(failure, project, copy.motionscaperExpressionDiagnostic) ?? (failure instanceof Error ? failure.message : copy.motionscaperFailed!));
+			if (mounted.current && !(failure instanceof DOMException && failure.name === 'AbortError')) setError(motionExpressionErrorMessage(failure, project, copy.motionscaperExpressionDiagnostic) ?? (failure instanceof Error ? failure.message : copy.motionscaperFailed));
 		} finally { cancellation.current = null; if (mounted.current) setBusy(false); }
 	};
 	const empty = firstFrame === endFrame;

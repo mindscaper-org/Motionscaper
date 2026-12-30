@@ -6,7 +6,7 @@ import { parseArgs } from 'node:util';
 import { pathToFileURL } from 'node:url';
 import { verifyMotionRelease } from './lib/motionscaper-release-policy.ts';
 
-export async function main(args = process.argv.slice(2)): Promise<void> {
+export async function main(args = process.argv.slice(2)) {
 	const { values } = parseArgs({ args, options: { tag: { type: 'string' }, 'expected-channel': { type: 'string', default: 'candidate' }, 'source-revision': { type: 'string' }, 'github-output': { type: 'string' } } });
 	if (!values.tag) throw new Error('Motion release verification requires --tag.');
 	const release = verifyMotionRelease({ root: resolve(import.meta.dirname, '..'), tag: values.tag, expectedChannel: values['expected-channel'], sourceRevision: values['source-revision'] });

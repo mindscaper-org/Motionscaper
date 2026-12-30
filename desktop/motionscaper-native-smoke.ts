@@ -19,13 +19,13 @@ export async function smokeMotionscaperNativeDelivery(encoder: MotionNativeEncod
 		const audio = { sampleRate: 48000, channels: 2 as const }; const pcmPlan = motionNativePcmPlan(plan, audio);
 		const selection = await authority.begin({ plan, suggestedName: 'output.mov', audio }); if (!selection) throw new Error('Motionscaper native smoke was unexpectedly cancelled.');
 		let offset = 0;
-		const writer = await createMotionNativeFrameWriter(plan, new WritableStream<Uint8Array>({ async write(bytes) {
+		const writer = await createMotionNativeFrameWriter(plan, new WritableStream({ async write(bytes) {
 			await authority.write({ token: selection.token, offset, bytes }); offset += bytes.byteLength;
 		} }));
 		for (let index = 0; index < 2; index++) await writer.write(index, createMotionSurface(32, 16, [0.123456, 0.654321, 0.345678, 0.456789]));
 		const frames = await writer.finish();
 		let audioOffset = 0;
-		const pcmWriter = await createMotionNativePcmWriter(pcmPlan, new WritableStream<Uint8Array>({ async write(bytes) {
+		const pcmWriter = await createMotionNativePcmWriter(pcmPlan, new WritableStream({ async write(bytes) {
 			await authority.write({ token: selection.token, offset: audioOffset, bytes, stream: 'audio' }); audioOffset += bytes.length;
 		} }));
 		await pcmWriter.write({ ...plan.identity, revision: 1, ...audio, sampleCount: pcmPlan.sampleCount,

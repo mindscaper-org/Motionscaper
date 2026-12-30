@@ -15,7 +15,7 @@ export function motionLayerLifecycleCommands(project: MotionscaperProject, compo
 		for (const layer of composition.layers) if (!ids.has(layer.id) && motionLayerDependencyIds(layer).some(id => ids.has(id))) throw new RangeError(`Include dependent layer ${layer.name} before removing this selection, or explicitly detach its parent, matte, adjustment or expression links.`);
 		return selected.map(layer => ({ type: 'layer/remove', compositionId: composition.id, layerId: layer.id }));
 	}
-	if (edit.type === 'rename') return [{ type: 'layer/replace', compositionId: composition.id, layer: { ...selected[0]!, name: motionString(edit.name.trim().normalize('NFC'), 'layer name') } }];
+	if (edit.type === 'rename') return [{ type: 'layer/replace', compositionId: composition.id, layer: { ...selected[0], name: motionString(edit.name.trim().normalize('NFC'), 'layer name') } }];
 	const enabled = motionBoolean(edit.enabled, 'layer enabled');
 	return selected.map(layer => {
 		if (edit.type === 'set-enabled') return { type: 'layer/replace', compositionId: composition.id, layer: { ...layer, enabled } };

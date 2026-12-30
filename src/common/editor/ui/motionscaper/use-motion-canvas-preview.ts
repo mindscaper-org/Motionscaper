@@ -8,7 +8,7 @@ import { compareRationals, divideRationals, type Rational } from '../../timeline
 import type { MotionscaperProject } from '../../../../motionscaper/editor-project-types.ts';
 import { loadMotionscaperAssetBytes, type MotionAssetReader } from '../../../../motionscaper/editor-render-resources.ts';
 interface CanvasRequest { readonly project: MotionscaperProject; readonly compositionId: string; readonly frame: Rational }
-function matchesBase(request: CanvasRequest, base: CanvasRequest): boolean {
+function matchesBase(request: CanvasRequest, base: CanvasRequest) {
 	return request.project === base.project && request.compositionId === base.compositionId && compareRationals(request.frame, base.frame) === 0;
 }
 /** Only matching painted base pixels authorize a new edit; an ongoing draft gesture can continue. */

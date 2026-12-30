@@ -8,7 +8,7 @@ import type { motionSustainedCommand } from '../performance/motionscaper-sustain
 import { MOTION_NATIVE_TARGETS, type MotionNativeTarget } from './motionscaper-native-source.ts';
 
 /** Complete aggregate qualification must not silently omit the authored workflow. */
-export function requireMotionAuthoredAggregateTarget(target: string): void {
+export function requireMotionAuthoredAggregateTarget(target: string) {
 	if (!(MOTION_NATIVE_TARGETS as readonly string[]).includes(target)) throw new Error(`Unsupported complete Motion qualification target ${target}.`);
 }
 

@@ -27,7 +27,7 @@ export default function MotionscaperWorkspace({ copy, document, access }: {
 	const titleId = useId();
 	const project = document.project;
 	const composition = project?.compositions.find(item => item.id === project.primaryCompositionId);
-	const settings = composition ?? motionStartingComposition(copy.motionscaperUntitled!);
+	const settings = composition ?? motionStartingComposition(copy.motionscaperUntitled);
 	const layers = composition?.layers ?? [];
 	const [selectedId, setSelectedId] = useState('');
 	const [position, setPosition] = useState(0);
@@ -55,7 +55,7 @@ export default function MotionscaperWorkspace({ copy, document, access }: {
 				</div>
 			</div>
 			<section className="motionscaper-workspace__panel" aria-label={copy.motionscaperCanvas}>
-				<DialogHeader os="windows" title={copy.motionscaperCanvas!} />
+				<DialogHeader os="windows" title={copy.motionscaperCanvas} />
 				<div className="motionscaper-workspace__stage">
 					{project && access && layers.length > 0
 						? <Suspense fallback={emptyStage}>
@@ -68,7 +68,7 @@ export default function MotionscaperWorkspace({ copy, document, access }: {
 			</section>
 		</div>
 		<section className="motionscaper-workspace__panel motionscaper-workspace__timeline" aria-label={copy.motionscaperTimeline}>
-			<DialogHeader os="windows" title={copy.motionscaperTimeline!} />
+			<DialogHeader os="windows" title={copy.motionscaperTimeline} />
 			<div className="motionscaper-workspace__ruler">
 				<span>{copy.motionscaperFrame} <span className="motionscaper-workspace__frame">{frameNumber}</span></span>
 				<EditorInput type="range" aria-label={copy.motionscaperFrame} value={frameNumber} min={0} max={settings.durationFrames - 1} step={1}

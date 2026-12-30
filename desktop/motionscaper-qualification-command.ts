@@ -10,7 +10,7 @@ export interface MotionQualificationCommandOptions {
 	readonly env?: NodeJS.ProcessEnv; readonly timeoutMs?: number; readonly maximumOutputBytes?: number;
 }
 type MotionQualificationTerminal = Awaited<MotionNativeLaunch['closed']>;
-export function motionQualificationOutputLimit(value = 65536): number {
+export function motionQualificationOutputLimit(value = 65536) {
 	if (!Number.isSafeInteger(value) || value < 1 || value > 2 * 1024 * 1024) throw new Error('Invalid qualification command output bound.');
 	return value;
 }

@@ -48,7 +48,7 @@ const nativeCopy = () => resolveMotionscaperLocaleCopy(currentDesktopLocale);
 let window: BrowserWindow | null = null;
 let desktopReady = false;
 let nativeSmoke: unknown = null;
-let abortNativeDelivery: () => Promise<void> = () => Promise.resolve();
+let abortNativeDelivery = () => Promise.resolve();
 let nativeFiles: MotionFileAuthority | null = null;
 const launches = createMotionscaperLaunchAuthority({
 	open: path => {
@@ -92,12 +92,12 @@ async function start(): Promise<void> {
 		nativeSmoke = await smokeMotionscaperNativeDelivery(nativeEncoder);
 	}
 	await desktopSession.protocol.handle(identity.scheme, createMotionscaperProtocolHandler(rendererRoot));
-	ipcMain.handle(channels.environment, (event: Electron.IpcMainInvokeEvent) => {
+	ipcMain.handle(channels.environment, (event) => {
 		if (!window || event.sender !== window.webContents || event.senderFrame !== window.webContents.mainFrame
 			|| !motionscaperDesktopDocumentUrl(event.senderFrame.url)) throw new Error('Untrusted Motionscaper caller.');
 		return motionscaperDesktopEnvironment(metadata.applicationVersion, process.platform, nativeEncoder !== null, localeSettings.locale);
 	});
-	ipcMain.handle(channels.setLocale, (event: Electron.IpcMainInvokeEvent, request: unknown) => dispatchMotionscaperLocale({
+	ipcMain.handle(channels.setLocale, (event, request: unknown) => dispatchMotionscaperLocale({
 		ownWindow: window !== null && event.sender === window.webContents,
 		mainFrame: window !== null && event.senderFrame === window.webContents.mainFrame, url: event.senderFrame?.url ?? '',
 	}, request, async value => {
@@ -105,13 +105,13 @@ async function start(): Promise<void> {
 		installNativeMenu();
 		return currentDesktopLocale;
 	}));
-	ipcMain.handle(channels.documentation, (event: Electron.IpcMainInvokeEvent, request: unknown) => dispatchMotionscaperDocumentation({
+	ipcMain.handle(channels.documentation, (event, request: unknown) => dispatchMotionscaperDocumentation({
 		ownWindow: window !== null && event.sender === window.webContents,
 		mainFrame: window !== null && event.senderFrame === window.webContents.mainFrame,
 		url: event.senderFrame?.url ?? '',
 	}, request, url => shell.openExternal(url)));
 	const checkUpdates = createMotionscaperUpdateChecker(metadata.applicationVersion); let updateDialog: Promise<void> | null = null;
-	ipcMain.handle(channels.checkForUpdates, (event: Electron.IpcMainInvokeEvent, request: unknown) => dispatchMotionscaperUpdateCheck({
+	ipcMain.handle(channels.checkForUpdates, (event, request: unknown) => dispatchMotionscaperUpdateCheck({
 		ownWindow: window !== null && event.sender === window.webContents,
 		mainFrame: window !== null && event.senderFrame === window.webContents.mainFrame, url: event.senderFrame?.url ?? '',
 	}, request, () => updateDialog ??= (async () => {
@@ -140,11 +140,11 @@ async function start(): Promise<void> {
 		},
 	}, { replaceFile });
 	nativeFiles = files;
-	ipcMain.handle(channels.projectLaunch, (event: Electron.IpcMainInvokeEvent, method: unknown, request: unknown) => dispatchMotionscaperLaunchCall(launches, {
+	ipcMain.handle(channels.projectLaunch, (event, method: unknown, request: unknown) => dispatchMotionscaperLaunchCall(launches, {
 		ownWindow: window !== null && event.sender === window.webContents,
 		mainFrame: window !== null && event.senderFrame === window.webContents.mainFrame, url: event.senderFrame?.url ?? '',
 	}, method, request));
-	ipcMain.handle(channels.projectFiles, (event: Electron.IpcMainInvokeEvent, method: unknown, request: unknown) => {
+	ipcMain.handle(channels.projectFiles, (event, method: unknown, request: unknown) => {
 		if (!window || event.sender !== window.webContents || event.senderFrame !== window.webContents.mainFrame
 			|| !motionscaperDesktopDocumentUrl(event.senderFrame.url)) throw new Error('Untrusted Motionscaper file caller.');
 		return dispatchMotionscaperFileCall(files, method, request);
@@ -155,7 +155,7 @@ async function start(): Promise<void> {
 		return selection.canceled ? null : selection.filePath ?? null;
 	} });
 	abortNativeDelivery = () => delivery.abortActive();
-	ipcMain.handle(channels.delivery, (event: Electron.IpcMainInvokeEvent, method: unknown, request: unknown) => {
+	ipcMain.handle(channels.delivery, (event, method: unknown, request: unknown) => {
 		if (!window || event.sender !== window.webContents || event.senderFrame !== window.webContents.mainFrame
 			|| !motionscaperDesktopDocumentUrl(event.senderFrame.url)) throw new Error('Untrusted Motionscaper delivery caller.');
 		return dispatchMotionscaperDeliveryCall(delivery, method, request);
@@ -189,19 +189,19 @@ async function createWindow(): Promise<void> {
 	if (process.argv.includes('--motionscaper-shell-smoke')) await smokeShell(window);
 }
 
-function installNativeMenu(): void {
+function installNativeMenu() {
 	const template = createMotionscaperNativeMenu(currentDesktopLocale, process.platform);
 	Menu.setApplicationMenu(template ? Menu.buildFromTemplate(template) : null);
 }
 
-function queueLaunchArguments(argv: readonly string[], workingDirectory: string): void {
+function queueLaunchArguments(argv: readonly string[], workingDirectory: string) {
 	try { launches.enqueue(motionLaunchPaths(argv, workingDirectory)); } catch (error) { reportLaunchError(error); }
 }
-function showLaunchWindow(): void {
+function showLaunchWindow() {
 	if (window) { if (window.isMinimized()) window.restore(); window.show(); window.focus(); }
 	else if (desktopReady) void createWindow().catch(failStartup);
 }
-function reportLaunchError(error: unknown): void {
+function reportLaunchError(error: unknown) {
 	const copy = nativeCopy();
 	dialog.showErrorBox(copy.motionscaperNativeLaunchErrorTitle, `${copy.motionscaperNativeLaunchError}${error instanceof Error ? `\n${error.message}` : ''}`);
 }
@@ -213,13 +213,13 @@ function isMetadata(value: unknown): value is ProductMetadata {
 		&& 'updateTagPrefix' in value && value.updateTagPrefix === identity.updateTagPrefix;
 }
 
-function failStartup(error: unknown): void {
+function failStartup(error: unknown) {
 	if (process.argv.includes('--motionscaper-shell-smoke')) console.error(error);
 	else { const copy = nativeCopy(); dialog.showErrorBox(copy.motionscaperNativeStartupErrorTitle, `${copy.motionscaperNativeStartupError}${error instanceof Error ? `\n${error.message}` : ''}`); }
 	app.exit(1);
 }
 
-async function smokeShell(target: BrowserWindow): Promise<void> {
+async function smokeShell(target: BrowserWindow) {
 	const evidence: unknown = await target.webContents.executeJavaScript(`(async () => {
 		const deadline = Date.now() + 30000;
 		while (!document.querySelector('[data-motion-editor-bound="true"][data-product="motionscaper"]')) {

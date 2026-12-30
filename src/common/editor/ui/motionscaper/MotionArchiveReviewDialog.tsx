@@ -9,7 +9,7 @@ export default function MotionArchiveReviewDialog({ pending, copy, initialError,
 	pending: MotionscaperDocumentOpen; initialError?: string | null; copy: Readonly<Record<string, string>>;
 	onOpened: () => void; onClose: () => Promise<void>;
 }>) {
-	const [busy, setBusy] = useState(false), [error, setError] = useState<string | null>(initialError ?? null);
+	const [busy, setBusy] = useState(false), [error, setError] = useState(initialError ?? null);
 	const { review } = pending, accepted = pending.accepted();
 	const run = async (action: () => Promise<void>) => { setBusy(true); setError(null); try { await action(); } catch (failure) { setError(failure instanceof Error ? failure.message : copy.motionscaperFailed); } finally { setBusy(false); } };
 	const open = (action: MotionArchiveOpenAction) => { void run(async () => { await pending.open(action); onOpened(); }); };

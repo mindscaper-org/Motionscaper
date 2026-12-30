@@ -52,5 +52,5 @@ function record(value: unknown, fields: readonly string[], optional: readonly st
 	}
 	return output;
 }
-function text(value: unknown): string { if (typeof value !== 'string' || value.length > 512) throw new TypeError('Invalid Motionscaper file request text.'); return value; }
-function number(value: unknown): number { if (!Number.isSafeInteger(value) || Number(value) < 0) throw new TypeError('Invalid Motionscaper file request count.'); return value as number; }
+function text(value: unknown) { if (typeof value !== 'string' || value.length > 512) throw new TypeError('Invalid Motionscaper file request text.'); return value; }
+function number(value: unknown) { if (!Number.isSafeInteger(value) || Number(value) < 0) throw new TypeError('Invalid Motionscaper file request count.'); return value as number; }

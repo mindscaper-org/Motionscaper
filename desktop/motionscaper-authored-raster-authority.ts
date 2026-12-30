@@ -11,8 +11,8 @@ import type CanvasKitInit from 'canvaskit-wasm';
 import type manifestType from '../config/motionscaper-raster-runtime.json';
 import { motionAuthoredFileIdentity, verifyMotionAuthoredFileIdentity } from './motionscaper-authored-identity.ts';
 
-const sha = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
-function record(value: unknown): Record<string, unknown> { assert.ok(value && typeof value === 'object' && !Array.isArray(value)); return value as Record<string, unknown>; }
+const sha = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
+function record(value: unknown) { assert.ok(value && typeof value === 'object' && !Array.isArray(value)); return value as Record<string, unknown>; }
 async function committed(root: string, path: string) {
 	const file = await motionAuthoredFileIdentity(join(root, path)), bytes = await readFile(file.path);
 	assert.equal(sha(bytes), file.sha256, 'CPU reference source identity changed.');
@@ -49,7 +49,7 @@ export async function motionAuthoredRasterIdentity(root: string) {
 	return { root, packageVersion: manifest.version, sourceRevision: manifest.sourceRevision, metadata: [manifestInput.file, packageInput.file, lockInput.file, packageFile], assets };
 }
 export type MotionAuthoredRasterAuthority = Awaited<ReturnType<typeof motionAuthoredRasterIdentity>>;
-export async function verifyMotionAuthoredRasterIdentity(authority: MotionAuthoredRasterAuthority): Promise<void> {
+export async function verifyMotionAuthoredRasterIdentity(authority: MotionAuthoredRasterAuthority) {
 	for (const file of [...authority.metadata, ...authority.assets.map(asset => asset.file)]) await verifyMotionAuthoredFileIdentity(file);
 }
 /** No loader evaluation or WASM instantiation precedes the closed source/byte checks. */

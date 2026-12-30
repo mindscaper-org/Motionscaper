@@ -15,9 +15,9 @@ import { MOTION_DESKTOP_QUALIFICATIONS, motionQualificationReceipts } from './li
 
 export async function main(args = process.argv.slice(2)): Promise<void> {
 	const names = ['target', 'native-result', 'decoder-artifact', 'motion-stage', 'motion-package', 'successor-stage', 'successor-package', 'output'] as const;
-	const { values } = parseArgs({ args, options: Object.fromEntries(names.map(name => [name, { type: 'string' as const }])) });
+	const { values } = parseArgs({ args, options: Object.fromEntries(names.map(name => [name, { type: 'string' }])) });
 	for (const name of names) if (typeof values[name] !== 'string' || !values[name]) throw new Error(`Qualification requires --${name}.`);
-	const string = (key: typeof names[number]): string => { const value = values[key]; if (typeof value !== 'string') throw new TypeError('Expected qualification argument.'); return value; };
+	const string = (key: typeof names[number]) => { const value = values[key]; if (typeof value !== 'string') throw new TypeError('Expected qualification argument.'); return value; };
 	const target = MOTION_NATIVE_TARGETS.find(value => value === string('target'));
 	if (!target) throw new Error('Qualification requires an owned Motionscaper native target.');
 	requireMotionQualificationHost(target);
@@ -66,5 +66,5 @@ export async function main(args = process.argv.slice(2)): Promise<void> {
 	}
 	await writeFile(join(output, 'qualification.json'), `${JSON.stringify({ schemaVersion: 1, productId: 'motionscaper', target, sourceRevision: revision, receipts, logs, pins }, null, '\t')}\n`, { flag: 'wx' });
 }
-function sha(value: string | Buffer): string { return createHash('sha256').update(value).digest('hex'); }
+function sha(value: string | Buffer) { return createHash('sha256').update(value).digest('hex'); }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) await main();

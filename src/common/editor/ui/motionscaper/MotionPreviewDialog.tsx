@@ -29,7 +29,7 @@ export default function MotionPreviewDialog({ copy, project, store, onClose }: R
 	const [buffering, setBuffering] = useState(false);
 	const [preview, setPreview] = useState<Readonly<{ project: MotionscaperProject; state: MotionPreviewState }> | null>(null);
 	const state = preview?.project === project ? preview.state : null;
-	const [frame, setFrame] = useState<Rational>(area.startFrame); const [frameText, setFrameText] = useState(format(area.startFrame)); const [error, setError] = useState<string | null>(null); const [attempt, setAttempt] = useState(0);
+	const [frame, setFrame] = useState(area.startFrame); const [frameText, setFrameText] = useState(format(area.startFrame)); const [error, setError] = useState<string | null>(null); const [attempt, setAttempt] = useState(0);
 	useEffect(() => {
 		const playbackGeneration = playback;
 		const targetCanvas = canvas.current;
@@ -67,7 +67,7 @@ export default function MotionPreviewDialog({ copy, project, store, onClose }: R
 				client.current = active;
 				await active.setProject(project, loadAsset, provider.decodeFootage);
 				if (!disposed) await active.seek({ compositionId: composition.id, time: divideRationals(area.startFrame, composition.frameRate) });
-			} catch (failure) { if (!disposed) setError(failure instanceof Error ? failure.message : copy.motionscaperPreviewFailed!); }
+			} catch (failure) { if (!disposed) setError(failure instanceof Error ? failure.message : copy.motionscaperPreviewFailed); }
 		})();
 		return () => { disposed = true; playbackGeneration.current++; active?.dispose(); upload.dispose(); sound?.dispose(); mixer?.dispose(); provider.dispose(); client.current = null; audio.current = null; };
 	}, [project, composition, area, copy, store, attempt]);
@@ -82,7 +82,7 @@ export default function MotionPreviewDialog({ copy, project, store, onClose }: R
 		if (!client.current || value.num < 0 || compareRationals(value, composition.durationFrames) >= 0) return;
 		playback.current++; audio.current?.pause(); resumeTime.current = null; setBuffering(false); setFrame(value); setError(null);
 		void client.current.seek({ compositionId: composition.id, time: divideRationals(value, composition.frameRate) })
-			.catch((failure: unknown) => { setError(failure instanceof Error ? failure.message : copy.motionscaperPreviewFailed!); });
+			.catch((failure: unknown) => { setError(failure instanceof Error ? failure.message : copy.motionscaperPreviewFailed); });
 	};
 	const play = async () => {
 		const generation = ++playback.current;
@@ -104,7 +104,7 @@ export default function MotionPreviewDialog({ copy, project, store, onClose }: R
 				if (audio.current) await audio.current.play(range, start); else start();
 				if (generation === playback.current) setBuffering(false);
 			}
-		} catch (failure) { if (generation === playback.current) { setBuffering(false); setError(failure instanceof Error ? failure.message : copy.motionscaperPreviewFailed!); } }
+		} catch (failure) { if (generation === playback.current) { setBuffering(false); setError(failure instanceof Error ? failure.message : copy.motionscaperPreviewFailed); } }
 	};
 	return <AudioEditorDialogShell title={copy.motionscaperPreview} onClose={onClose} width={840} initialFocus="[data-motion-preview-frame]"
 		footer={<DialogFooter className="audio-editor-dialog-footer" rightContent={<Button variant="secondary" onClick={onClose}>{copy.motionscaperClose}</Button>} />}>

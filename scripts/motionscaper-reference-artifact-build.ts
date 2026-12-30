@@ -11,7 +11,7 @@ import { MOTION_NATIVE_TARGETS } from './lib/motionscaper-native-source.ts';
 import { buildAuditedMotionReferenceDecoder } from './lib/motionscaper-reference-build.ts';
 import { requireMotionReferenceHost } from './lib/motionscaper-reference-target.ts';
 
-export async function main(args = process.argv.slice(2)): Promise<void> {
+export async function main(args = process.argv.slice(2)) {
 	const { values } = parseArgs({ args, options: { target: { type: 'string' }, 'native-result': { type: 'string' }, 'ffmpeg-prefix': { type: 'string' }, output: { type: 'string' },
 		'prefix-authority': { type: 'string' }, 'prefix-authority-sha256': { type: 'string' } } });
 	const target = MOTION_NATIVE_TARGETS.find(target => target === values.target);

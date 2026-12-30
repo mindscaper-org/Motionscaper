@@ -17,9 +17,9 @@ export default function MotionSceneDialog({ copy, project, busy, canUndo, canRed
 }>) {
 	const [compositionId, setCompositionId] = useState(project.primaryCompositionId), [layerId, setLayerId] = useState(''), [lightType, setLightType] = useState<'ambient' | 'point' | 'spot'>('point');
 	const [working, setWorking] = useState(false), [error, setError] = useState<string | null>(null);
-	const composition = project.compositions.find(value => value.id === compositionId) ?? project.compositions[0]!;
+	const composition = project.compositions.find(value => value.id === compositionId) ?? project.compositions[0];
 	const layer = composition.layers.find(value => value.id === layerId) ?? composition.layers[0], disabled = busy || working;
-	const failed = (failure: unknown) => setError(failure instanceof Error ? failure.message : copy.motionscaperFailed!);
+	const failed = (failure: unknown) => setError(failure instanceof Error ? failure.message : copy.motionscaperFailed);
 	const run = async (operation: () => Promise<void>) => { setError(null); setWorking(true); try { await operation(); } catch (failure) { failed(failure); } finally { setWorking(false); } };
 	const edit = (change: MotionscaperSceneEdit) => { void run(async () => { await onEdit(createMotionscaperSceneCommands({ project, compositionId: composition.id, layerId: layer?.id, edit: change })); }); };
 	const quality = (change: MotionSceneQualityEdit) => { void run(async () => { await onEdit(createMotionscaperRenderQualityCommands({ project, compositionId: composition.id, ...change })); }); };
@@ -29,7 +29,7 @@ export default function MotionSceneDialog({ copy, project, busy, canUndo, canRed
 			<label>{copy.motionscaperComposition}<EditorSelect value={composition.id} onChange={event => { setCompositionId(event.currentTarget.value); setLayerId(''); }}>{project.compositions.map(value => <option key={value.id} value={value.id}>{value.name}</option>)}</EditorSelect></label>
 			<label>{copy.motionscaperLayerMenu}<EditorSelect data-motion-scene-layer value={layer?.id ?? ''} onChange={event => setLayerId(event.currentTarget.value)}>{composition.layers.map(value => <option key={value.id} value={value.id}>{value.name}</option>)}</EditorSelect></label>
 			<Button variant="secondary" disabled={!canUndo} onClick={() => { void run(onUndo); }}>{copy.motionscaperUndo}</Button><Button variant="secondary" disabled={!canRedo} onClick={() => { void run(onRedo); }}>{copy.motionscaperRedo}</Button>
-			<Button variant="secondary" onClick={() => { const id = crypto.randomUUID(); edit({ type: 'add-camera', id, name: copy.motionscaperSceneCamera! }); setLayerId(id); }}>{copy.motionscaperSceneAddCamera}</Button>
+			<Button variant="secondary" onClick={() => { const id = crypto.randomUUID(); edit({ type: 'add-camera', id, name: copy.motionscaperSceneCamera }); setLayerId(id); }}>{copy.motionscaperSceneAddCamera}</Button>
 			<MotionSceneLightType copy={copy} value={lightType} onChange={setLightType} /><Button variant="secondary" onClick={() => { const id = crypto.randomUUID(); edit({ type: 'add-light', id, name: copy.motionscaperSceneLight!, lightType }); setLayerId(id); }}>{copy.motionscaperSceneAddLight}</Button>
 		</fieldset>
 		<p>{copy.motionscaperSceneHint}</p>

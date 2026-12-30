@@ -29,7 +29,7 @@ export function motionscaperDesktopEnvironment(version: string, platform: string
 }
 
 /** Only top-level, generated application documents may invoke the shell bridge. */
-export function motionscaperDesktopDocumentUrl(value: string): boolean {
+export function motionscaperDesktopDocumentUrl(value: string) {
 	try {
 		const url = new URL(value);
 		return url.protocol === `${MOTIONSCAPER_DESKTOP.scheme}:` && url.host === 'bundle'

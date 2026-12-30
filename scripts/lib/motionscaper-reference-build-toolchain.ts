@@ -39,11 +39,11 @@ export function readMotionReferenceToolchainAudit(encoded: unknown, target: Moti
 	if (typeof environment.PATH !== 'string' || !environment.PATH) throw new Error('Reference compiler environment omits PATH.');
 	for (const [key, value] of Object.entries(environment)) if (!ENVIRONMENT.includes(key) || typeof value !== 'string' || !value || value.includes('\0')) throw new Error('Reference compiler environment contains an unadmitted value.');
 	const accepted = receipt as unknown as MotionReferenceNativeToolchain;
-	const used = (role: string) => accepted.executables[role]!.path;
+	const used = (role: string) => accepted.executables[role].path;
 	return { receipt: accepted, bytes, tools: { cmake: used('cmake'), ninja: used('ninja'), c: used('c'), cxx: used('cxx'), pkgConfig: used('pkgConfig'), ...(target.startsWith('win-') ? { rc: used('rc') } : {}) } };
 }
 
-function record(input: unknown, keys: readonly string[]): Record<string, unknown> {
+function record(input: unknown, keys: readonly string[]) {
 	if (!input || typeof input !== 'object' || Array.isArray(input) || JSON.stringify(Object.keys(input).sort()) !== JSON.stringify([...keys].sort())) throw new Error('Reference compiler toolchain fields are not closed.');
 	return input as Record<string, unknown>;
 }

@@ -52,14 +52,14 @@ function select(composition: MotionComposition, ids: readonly string[], allowEmp
 	const selected = new Set(ids.map((id) => motionId(id))); if (selected.size !== ids.length) throw new RangeError('Motion layer selection contains duplicate identities.');
 	const layers = composition.layers.filter(({ id }) => selected.has(id)); if (layers.length !== selected.size) throw new ReferenceError('A selected motion layer is missing.'); return layers;
 }
-function shift(layer: MotionLayer, amount: Rational): MotionLayer {
+function shift(layer: MotionLayer, amount: Rational) {
 	return normalizeMotionLayer({ ...layer, startFrame: addRationals(layer.startFrame, amount), inFrame: addRationals(layer.inFrame, amount), outFrame: addRationals(layer.outFrame, amount) });
 }
 function duplicate(composition: MotionComposition, edit: Extract<MotionscaperLayerEdit, { type: 'duplicate' }>): readonly MotionscaperProjectCommand[] {
 	const selected = select(composition, edit.copies.map(({ layerId }) => layerId));
 	const identities = new Map(edit.copies.map(({ layerId, newLayerId }) => [layerId, motionId(newLayerId)]));
 	const names = new Map(edit.copies.map(({ layerId, name }) => [layerId, name]));
-	const index = composition.layers.indexOf(selected[0]!);
+	const index = composition.layers.indexOf(selected[0]);
 	const amount = motionRational(edit.deltaFrames ?? { num: 0, den: 1 }, 'layer movement');
 	return selected.map((layer, offset) => ({ type: 'layer/add', compositionId: composition.id, index: index + offset,
 		layer: normalizeMotionLayer({ ...remapMotionLayerLinks(shift(layer, amount), identities), id: identities.get(layer.id)!, name: names.get(layer.id) ?? `${layer.name} copy` }) }));
@@ -69,11 +69,11 @@ function addNull(composition: MotionComposition, edit: Extract<MotionscaperLayer
 	if (parents.size > 1) throw new RangeError('Group layers with a shared parent so the identity null preserves every animated transform.');
 	const id = motionId(edit.newLayerId); const parentId = selected[0]?.parentId ?? null;
 	const layer = { ...createMotionLayer({ id, name: edit.name, durationFrames: composition.durationFrames, content: { kind: 'null' } }), parentId };
-	return [{ type: 'layer/add', compositionId: composition.id, layer, index: selected.length ? composition.layers.indexOf(selected[0]!) : 0 },
+	return [{ type: 'layer/add', compositionId: composition.id, layer, index: selected.length ? composition.layers.indexOf(selected[0]) : 0 },
 		...selected.map((item): MotionscaperProjectCommand => ({ type: 'layer/replace', compositionId: composition.id, layer: { ...item, parentId: id } }))];
 }
 function precompose(composition: MotionComposition, edit: Extract<MotionscaperLayerEdit, { type: 'precompose' }>): readonly MotionscaperProjectCommand[] {
-	const selected = select(composition, edit.layerIds); const ids = new Set(selected.map(({ id }) => id)); const index = composition.layers.indexOf(selected[0]!);
+	const selected = select(composition, edit.layerIds); const ids = new Set(selected.map(({ id }) => id)); const index = composition.layers.indexOf(selected[0]);
 	if (composition.layers.slice(index, index + selected.length).some(({ id }) => !ids.has(id))) throw new RangeError('Select contiguous layers before precomposing to preserve layer order.');
 	for (const layer of composition.layers) for (const dependency of motionLayerDependencyIds(layer)) if (ids.has(layer.id) !== ids.has(dependency)) {
 		throw new RangeError(`Include the dependent layers ${layer.name} and ${dependency} in the same precomposition selection.`);

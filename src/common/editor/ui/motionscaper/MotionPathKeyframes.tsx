@@ -17,11 +17,11 @@ export default function MotionPathKeyframes({ copy, property, frameRate, positio
 	const [selected, setSelected] = useState<readonly Rational[]>([]), [delta, setDelta] = useState('1');
 	const [shape, setShape] = useState<InterpolationShape['kind']>('linear'), [handles, setHandles] = useState<Readonly<Partial<Record<number, string>>>>({});
 	const chosen = selected.filter((position) => property.keyframes.some((key) => compareRationals(key.position, position) === 0));
-	const index = chosen.length === 1 ? property.keyframes.findIndex((key) => compareRationals(key.position, chosen[0]!) === 0) : -1;
+	const index = chosen.length === 1 ? property.keyframes.findIndex((key) => compareRationals(key.position, chosen[0]) === 0) : -1;
 	const first = property.keyframes[index], last = property.keyframes[index + 1], segment = property.segments[index];
 	const rows = property.keyframes.map((key, offset) => ({ key, kind: typeof property.segments[offset] === 'object' ? 'bezier' : property.segments[offset] ?? 'none' }));
 	const edit = (create: () => MotionKeyframeEdit) => onEdit(() => motionPropertyOfKind(editMotionKeyframes(property, create()), 'path'));
-	const handleDefault = (index: number): string => {
+	const handleDefault = (index: number) => {
 		if (!first || !last) return '0';
 		const control = typeof segment === 'object' ? index < 2 ? segment.control1 : segment.control2 : null;
 		if (index % 2 === 0) return format(control?.position ?? addRationals(first.position, multiplyRationals(subtractRationals(last.position, first.position), { num: index < 2 ? 1 : 2, den: 3 })));

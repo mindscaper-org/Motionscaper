@@ -16,7 +16,7 @@ export class MotionMaximumIndexPcmOracle {
 		if (!Number.isSafeInteger(expectedSamples) || expectedSamples < 1 || expectedSamples > 52_428_800) throw new RangeError('Invalid maximum-index PCM sample admission.');
 		this.#expected = expectedSamples;
 	}
-	write(bytes: Uint8Array): void {
+	write(bytes: Uint8Array) {
 		if (bytes.byteLength > 65536) throw new RangeError('Maximum-index PCM read exceeds its bounded reference window.');
 		for (let offset = 0; offset < bytes.byteLength;) {
 			const count = Math.min(8 - this.#carried, bytes.byteLength - offset);
@@ -34,11 +34,11 @@ export class MotionMaximumIndexPcmOracle {
 	}
 }
 
-function record(value: unknown): Record<string, unknown> {
+function record(value: unknown) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Missing maximum-index native metadata.');
 	return value as Record<string, unknown>;
 }
-function time(value: unknown, frame: number): boolean {
+function time(value: unknown, frame: number) {
 	const item = record(value);
 	return Number.isSafeInteger(item.num) && Number.isSafeInteger(item.den) && Number(item.den) > 0
 		&& BigInt(Number(item.num)) * 30n === BigInt(frame) * BigInt(Number(item.den));

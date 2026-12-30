@@ -10,7 +10,7 @@ export function motionMaximumNativeProfile(kind: MotionMaximumNativeKind) {
 	if (kind === 'lights') return { width: 32, height: 32, frames: 1, firstFrame: 0, selectedFrames: [0], audioSamples: 0, timeoutMs: 600000 } as const;
 	throw new RangeError('Unknown native maximum-workload profile.');
 }
-const record = (value: unknown): Record<string, unknown> => {
+const record = (value: unknown) => {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Missing maximum-scene metadata.');
 	return value as Record<string, unknown>;
 };
