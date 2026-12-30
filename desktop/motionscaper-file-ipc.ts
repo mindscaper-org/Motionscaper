@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import type { MotionDesktopFiles } from '../src/motionscaper/desktop-file-contract.ts';
+import { ownEnumerableDataDescriptor } from '../src/common/foundation/data-property-descriptor.ts';
 
 /** One closed method surface keeps file capabilities separate from other products' native services. */
 export async function dispatchMotionscaperFileCall(files: MotionDesktopFiles, method: unknown, payload: unknown): Promise<unknown> {
@@ -46,8 +47,8 @@ function record(value: unknown, fields: readonly string[], optional: readonly st
 	if (fields.some((key) => !keys.includes(key)) || keys.some((key) => typeof key !== 'string' || ![...fields, ...optional].includes(key))) throw new TypeError('Motionscaper file request has unsupported fields.');
 	const output: Record<string, unknown> = {};
 	for (const key of [...fields, ...optional.filter((field) => keys.includes(field))]) {
-		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) throw new TypeError('Motionscaper file request requires own data properties.');
+		const descriptor = ownEnumerableDataDescriptor(value, key);
+		if (!descriptor) throw new TypeError('Motionscaper file request requires own data properties.');
 		output[key] = descriptor.value;
 	}
 	return output;
