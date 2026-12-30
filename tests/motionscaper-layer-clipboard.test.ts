@@ -24,7 +24,7 @@ test('M06 portable layer clipboard closes selected dependencies and nested asset
 	assert.throws(() => copyMotionscaperLayers({ project, compositionId: 'main', layerIds: ['child', 'precomp'] }), /depend/iu);
 	const clipboard = copyMotionscaperLayers({ project, compositionId: 'main', layerIds: ['child', 'precomp'], includeDependencies: true });
 	assert.deepEqual(clipboard.project.compositions[0].layers.map(({ id }) => id), ['child', 'parent', 'precomp']);
-	assert.equal(clipboard.project.compositions.length, 2); assert.deepEqual(clipboard.project.assets, [asset]); assert.equal(Object.isFrozen(clipboard.project), true);
+	assert.equal(clipboard.project.compositions.length, 2); assert.deepEqual(clipboard.project.assets, [asset]); assert.ok(Object.isFrozen(clipboard.project));
 	const destination = createMotionscaperProject({ id: 'destination', title: 'Destination', compositionId: 'dest' });
 	const plan = pasteMotionscaperLayers({ project: destination, compositionId: 'dest', clipboard, index: 0, createId });
 	assert.deepEqual(plan.requiredAssets, [{ ...asset, id: createId('asset', asset.id) }]);

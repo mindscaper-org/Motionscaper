@@ -18,12 +18,12 @@ const temporal = { shutterOpenFrames: r(-1, 4), shutterCloseFrames: r(1, 4), sam
 test('M09 exact shutter midpoint planning and independent lens quality preserve omitted legacy authority', () => {
 	const composition = project.compositions[0]; const time = r(1001, 3000);
 	assert.deepEqual(planMotionTemporalSamples(composition, time).samples, [{ index: 0, time, weight: r(1) }]);
-	assert.equal(Object.hasOwn(normalizeMotionscaperProject(project).compositions[0], 'temporal'), false);
-	assert.equal(Object.hasOwn(compileMotionscaperProject(project).evaluate({ compositionId: 'main', time }), 'depthOfFieldSamples'), false);
+	assert.ok(!Object.hasOwn(normalizeMotionscaperProject(project).compositions[0], 'temporal'));
+	assert.ok(!Object.hasOwn(compileMotionscaperProject(project).evaluate({ compositionId: 'main', time }), 'depthOfFieldSamples'));
 	const h = createMotionscaperHistory(project); const changed = h.commit(createMotionscaperRenderQualityCommands({ project, compositionId: 'main', temporal, depthOfFieldSamples: 8 }));
 	const authored = changed.compositions[0]; const plan = planMotionTemporalSamples(authored, time);
 	assert.deepEqual(plan.samples.map(sample => multiplyRationals(sample.time, composition.frameRate)), [r(157, 16), r(159, 16), r(161, 16), r(163, 16)]);
-	assert.ok(plan.samples.every(sample => sample.weight.num === 1 && sample.weight.den === 4)); assert.equal(plan.depthOfFieldSamples, 8); assert.equal(Object.hasOwn(plan, 'depthOfFieldSampleLimit'), false);
+	assert.ok(plan.samples.every(sample => sample.weight.num === 1 && sample.weight.den === 4)); assert.equal(plan.depthOfFieldSamples, 8); assert.ok(!Object.hasOwn(plan, 'depthOfFieldSampleLimit'));
 	assert.deepEqual(planMotionTemporalSamples(authored, time, { temporalSamples: 1 }).samples[0].time, time);
 	for (const property of ['depthOfFieldSamples', 'depthOfFieldSampleLimit'] as const) {
 		assert.equal(planMotionTemporalSamples(authored, time, { depthOfFieldSamples: 2 })[property], 2);
@@ -83,7 +83,7 @@ test('M09 fractional samples outside composition bounds stay transparent and len
 	assert.ok(full.pixelSamples > reduced.pixelSamples); assert.equal(full.temporalSamples, 4);
 	assert.throws(() => admitMotionTemporalWork(high, 'main', {}, { maximumPixelSamples: reduced.pixelSamples }), /work|budget/iu);
 	const history = createMotionscaperHistory(high); const reset = history.commit(createMotionscaperRenderQualityCommands({ project: high, compositionId: 'main', temporal: null, depthOfFieldSamples: null }));
-	assert.equal(Object.hasOwn(reset.compositions[0], 'temporal'), false); assert.equal(Object.hasOwn(reset.compositions[0], 'depthOfFieldSamples'), false);
+	assert.ok(!Object.hasOwn(reset.compositions[0], 'temporal')); assert.ok(!Object.hasOwn(reset.compositions[0], 'depthOfFieldSamples'));
 });
 
 test('M09 source-independent work admission includes per-lens lighting and each shadow caster', () => {

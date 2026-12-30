@@ -179,7 +179,7 @@ test('Motion AE exporter captures named layer blends and exact AV switches witho
 	assert.equal(exchange.compositions[0].layers[0].blendMode, 'multiply'); assert.deepEqual(exchange.compositions[0].layers[0].compositing, { preserveTransparency: true, collapseTransformation: false });
 	assert.equal(fixture.layer.blendingMode, 'native-multiply'); assert.equal(Reflect.get(fixture.layer, 'preserveTransparency'), true);
 	const legacy = host(); vm.runInNewContext(await script(), legacy.sandbox, { timeout: 2000 });
-	assert.equal(Object.hasOwn(parseMotionAeExchange([...legacy.files].find(([path]) => path.endsWith('/motionae.json'))![1]).compositions[0].layers[0], 'compositing'), false);
+	assert.ok(!Object.hasOwn(parseMotionAeExchange([...legacy.files].find(([path]) => path.endsWith('/motionae.json'))![1]).compositions[0].layers[0], 'compositing'));
 });
 
 test('Motion AE generated reviewed Gaussian exporter retains exact profile, effect values and switches without source writes', async () => {

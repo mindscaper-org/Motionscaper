@@ -32,7 +32,7 @@ test('successor ordinary edits preserve typed links, stable source identities, a
 	assert.equal(undone.present.title, 'Edited timeline'); assert.equal(undone.present.compositionLinks[0]?.acceptedDigest, link.acceptedDigest);
 	assert.ok(Number(undone.present.revision) > Number(revision)); assert.equal(history.present.compositionLinks[0]?.acceptedDigest, newer.acceptedDigest);
 	assert.equal(redoFramescaperSuccessorHistory(undone, { now: NOW }).present.compositionLinks[0]?.acceptedDigest, newer.acceptedDigest);
-	const projection = framescaperSuccessorBaselineProject(history.present); assert.equal(projection.schemaVersion, 1); assert.equal(Object.hasOwn(projection, 'compositionLinks'), false);
+	const projection = framescaperSuccessorBaselineProject(history.present); assert.equal(projection.schemaVersion, 1); assert.ok(!Object.hasOwn(projection, 'compositionLinks'));
 	assert.equal(validateFramescaperProject(FRAMESCAPER_PROJECT_RUNTIME_PROFILE, projection), true); assert.throws(() => validateFramescaperProject(FRAMESCAPER_PROJECT_RUNTIME_PROFILE, history.present), /future|newer|current|schema/iu);
 });
 test('successor link command refuses stale identity and malformed history without mutating accepted project', () => {
@@ -41,7 +41,7 @@ test('successor link command refuses stale identity and malformed history withou
 	assert.throws(() => executeFramescaperSuccessorHistory(history, { type: 'composition-link/replace', sourceId: 'different', expectedDigest: null, link, commands: [] }), /identity|source/iu);
 	assert.throws(() => normalizeFramescaperSuccessorHistory({ ...history, sessionToken: 'secret' }), /unsupported|unexpected|field|shape/iu);
 	let invoked = false; assert.throws(() => normalizeFramescaperSuccessorHistory({ ...history, get present() { invoked = true; return project; } }), /property|accessor|data/iu); assert.equal(invoked, false);
-	const restored = normalizeFramescaperSuccessorHistory(JSON.parse(JSON.stringify(history)) as unknown); assert.deepEqual(restored, history); assert.equal(Object.isFrozen(restored.present.compositionLinks), true);
+	const restored = normalizeFramescaperSuccessorHistory(JSON.parse(JSON.stringify(history)) as unknown); assert.deepEqual(restored, history); assert.ok(Object.isFrozen(restored.present.compositionLinks));
 	assert.equal(history.present.compositionLinks[0]?.acceptedDigest, link.acceptedDigest);
 });
 test('successor link replacement can atomically combine source placement commands and rejects missing associations', () => {

@@ -14,14 +14,14 @@ test('M06 a fractional work area persists through normalization and one reversib
 	const changed = h.commit(createMotionscaperWorkAreaCommands({ project, compositionId: 'main', workArea: range }));
 	assert.deepEqual(motionCompositionWorkArea(changed.compositions[0]), range);
 	assert.deepEqual(normalizeMotionscaperProject(JSON.parse(JSON.stringify(changed))).compositions[0].workArea, range);
-	assert.equal(changed.revision, 1); assert.equal(h.undo(), true); assert.equal(Object.hasOwn(h.snapshot().project.compositions[0], 'workArea'), false);
+	assert.equal(changed.revision, 1); assert.equal(h.undo(), true); assert.ok(!Object.hasOwn(h.snapshot().project.compositions[0], 'workArea'));
 });
 
 test('M06 resetting a work area restores full duration without writing default authority into old documents', () => {
 	assert.deepEqual(motionCompositionWorkArea(project.compositions[0]), { startFrame: r(0), endFrame: r(300) });
 	const h = createMotionscaperHistory(project); h.commit(createMotionscaperWorkAreaCommands({ project, compositionId: 'main', workArea: { startFrame: r(10), endFrame: r(20) } }));
 	const reset = h.commit(createMotionscaperWorkAreaCommands({ project: h.snapshot().project, compositionId: 'main', workArea: null }));
-	assert.equal(Object.hasOwn(reset.compositions[0], 'workArea'), false); assert.deepEqual(reset.compositions, project.compositions);
+	assert.ok(!Object.hasOwn(reset.compositions[0], 'workArea')); assert.deepEqual(reset.compositions, project.compositions);
 });
 
 test('M06 work-area edits reject empty, reversed, out-of-duration and capability-bearing ranges before publication', () => {

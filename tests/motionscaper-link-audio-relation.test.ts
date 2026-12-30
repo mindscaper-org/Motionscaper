@@ -24,7 +24,7 @@ test('one composition relation can retain a distinct companion PCM leaf while ol
 	const { project, snapshot, sources } = fixture(); const link = createFramescaperCompositionLink('video', 'main', snapshot, { audioSourceId: 'audio' });
 	assert.equal(normalizeFramescaperCompositionLink(link).audioSourceId, 'audio');
 	assert.equal(normalizeFramescaperSuccessorProject({ ...project, compositionLinks: [link] }).compositionLinks[0].audioSourceId, 'audio');
-	assert.equal(Object.hasOwn(createFramescaperCompositionLink('video', 'main', snapshot), 'audioSourceId'), false);
+	assert.ok(!Object.hasOwn(createFramescaperCompositionLink('video', 'main', snapshot), 'audioSourceId'));
 	assert.throws(() => createFramescaperCompositionLink('video', 'main', snapshot, { audioSourceId: 'video' }), /distinct|same/u);
 	assert.throws(() => normalizeFramescaperSuccessorProject({ ...project, sources: [sources[0]], compositionLinks: [link] }), /audio|companion/u);
 	assert.throws(() => normalizeFramescaperSuccessorProject({ ...project, compositionLinks: [{ ...link, audioSourceId: 'video' }] }), /distinct|same/u);

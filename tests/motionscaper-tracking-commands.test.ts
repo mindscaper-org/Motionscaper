@@ -21,7 +21,7 @@ function analyzed(mode: 'point' | 'planar' | 'stabilize' = 'point', project = tr
 	return applyMotionscaperCommands(project, createMotionscaperTrackingCommands(project, { type: 'accept', compositionId: 'comp', result }));
 }
 test('Motion tracking persists through normalization/history and manual corrections make applications stale until reapplied', () => {
-	const initial = trackingProject(); assert.equal(Object.hasOwn(initial.compositions[0], 'tracking'), false);
+	const initial = trackingProject(); assert.ok(!Object.hasOwn(initial.compositions[0], 'tracking'));
 	const tracked = analyzed(); const commands = createMotionscaperTrackingCommands(tracked, { type: 'apply-point', compositionId: 'comp', analysisId: 'track', targetLayerId: 'overlay', replaceAnimation: false });
 	const applied = applyMotionscaperCommands(tracked, commands); assert.equal(motionTrackingReadiness(applied).length, 0);
 	const position = applied.compositions[0].layers.find(layer => layer.id === 'overlay')!.transform.position;

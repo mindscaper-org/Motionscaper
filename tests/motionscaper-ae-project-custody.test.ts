@@ -48,7 +48,7 @@ test('AE original names, unsupported intent and unused original media survive sa
 });
 test('custody is absent from prior projects and binds original byte descriptors against later asset edits/removal', async () => {
 	const baseline = createMotionscaperProject({ id: 'prior', compositionId: 'comp', title: 'Prior' });
-	assert.equal(Object.hasOwn(baseline, 'interchangeCustody'), false);
+	assert.ok(!Object.hasOwn(baseline, 'interchangeCustody'));
 	assert.equal(createMotionscaperRevision(baseline).digest, createMotionscaperRevision(normalizeMotionscaperProject(baseline)).digest);
 	const prepared = await preparation(), project = prepared.project;
 	assert.throws(() => normalizeMotionscaperProject({ ...project, assets: [] }), /custody.*media/iu);

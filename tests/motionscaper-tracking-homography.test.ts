@@ -9,7 +9,7 @@ test('Motion corner-pin homography maps all four corners and its inverse exactly
 	const matrix = motionTrackingHomography(quad, target); const inverse = motionTrackingHomography(target, quad);
 	quad.forEach((point, index) => near(mapMotionTrackingPoint(matrix, point), target[index]));
 	for (const point of [[0, 0], [23.5, 61.1], [50, 40], [100, 80]] as const) near(mapMotionTrackingPoint(inverse, mapMotionTrackingPoint(matrix, point)), point);
-	assert.equal(matrix[8], 1); assert.equal(Object.isFrozen(matrix), true);
+	assert.equal(matrix[8], 1); assert.ok(Object.isFrozen(matrix));
 });
 test('Motion homography normalizes large translated coordinates and refuses degenerate or crossed planes', () => {
 	const shifted = quad.map(([x, y]) => [x + 100000, y - 200000] as const) as unknown as MotionTrackingQuad;

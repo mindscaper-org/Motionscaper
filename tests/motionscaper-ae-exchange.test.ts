@@ -67,7 +67,7 @@ test('AE color keys retain the single temporal ease documented for non-vector va
 
 test('Motion AE Gaussian profile custody preserves optional absence and exact inert reviewed control closure', () => {
 	const source = fixture(), gaussianProfile = motionAeGaussianProfileFixture();
-	assert.equal(Object.hasOwn(normalizeMotionAeExchange(source), 'gaussianProfile'), false);
+	assert.ok(!Object.hasOwn(normalizeMotionAeExchange(source), 'gaussianProfile'));
 	const value = normalizeMotionAeExchange({ ...source, gaussianProfile });
 	assert.deepEqual(parseMotionAeExchange(serializeMotionAeExchange(value)).gaussianProfile, gaussianProfile);
 	assert.ok(Object.isFrozen(value.gaussianProfile?.controls));

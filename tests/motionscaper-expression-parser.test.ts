@@ -6,7 +6,7 @@ import { parseMotionExpression, diagnoseMotionExpression, assertParsedMotionExpr
 test('M08 closed expression parser retains typed vectors, precedence, conditionals and stable literal bindings', () => {
 	const program = parseMotionExpression('time < 1 ? [Math.sin(time), value[1], 0] : reference("position") + valueAtTime("offset", time - 1)');
 	assert.equal(program.ast.kind, 'conditional'); assert.deepEqual(program.referenceIds, ['offset', 'position']); assert.deepEqual(program.audioAssetIds, []);
-	assert.equal(Object.isFrozen(program.ast), true); assert.doesNotThrow(() => assertParsedMotionExpression(program));
+	assert.ok(Object.isFrozen(program.ast)); assert.doesNotThrow(() => assertParsedMotionExpression(program));
 	assert.throws(() => assertParsedMotionExpression(JSON.parse(JSON.stringify(program))), /parsed|program/iu);
 	const arithmetic = parseMotionExpression('1 + 2 * 3 ** 2'); assert.equal(arithmetic.ast.kind, 'binary');
 	if (arithmetic.ast.kind !== 'binary') throw new Error('Expected arithmetic'); assert.equal(arithmetic.ast.operator, '+'); assert.equal(arithmetic.ast.right.kind, 'binary');

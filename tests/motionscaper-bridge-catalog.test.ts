@@ -21,7 +21,7 @@ function entries(): Record<string, unknown> {
 test('M10 all nine French bridge catalog entries reach the normal loader and owned copy resolver', async () => {
 	let calls = 0;
 	const copy = await loadMotionLinkBridgeCopy('fr', { loaders: { fr: () => { calls++; return Promise.resolve({ default: catalog(entries()) }); } } });
-	assert.equal(calls, 1); assert.deepEqual(copy, french); assert.equal(Object.isFrozen(copy), true);
+	assert.equal(calls, 1); assert.deepEqual(copy, french); assert.ok(Object.isFrozen(copy));
 	assert.equal(Object.keys(MOTION_LINK_BRIDGE_CANONICAL_ENGLISH_COPY).length, 9);
 	assert.ok(Object.keys(MOTION_LINK_BRIDGE_CANONICAL_ENGLISH_COPY).every(key => key.startsWith('ui.motion-link-bridge.')));
 });

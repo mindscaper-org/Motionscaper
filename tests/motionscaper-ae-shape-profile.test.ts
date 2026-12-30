@@ -41,5 +41,5 @@ test('Motion AE source property capture preserves vector switches without writin
 	const result = readMotionAeHostProperty(source, reader, 'layer', '', [], { properties: 0, keys: 0 }); assert.equal(result.kind, 'group');
 	if (result.kind !== 'group') throw new Error('Expected group.'); assert.equal(result.enabled, false); assert.deepEqual(result.vectorStyle, { blendMode: 'normal' });
 	const unavailable = readMotionAeHostProperty({ ...source, canSetEnabled: false }, { ...reader, vector: undefined }, 'layer', '', [], { properties: 0, keys: 0 });
-	assert.equal(Object.hasOwn(unavailable, 'enabled'), false); assert.equal(Object.hasOwn(unavailable, 'vectorStyle'), false);
+	assert.ok(!Object.hasOwn(unavailable, 'enabled')); assert.ok(!Object.hasOwn(unavailable, 'vectorStyle'));
 });

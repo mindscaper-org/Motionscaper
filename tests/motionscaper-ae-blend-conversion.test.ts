@@ -43,7 +43,7 @@ test('Motion AE blending refuses missing or non-neutral compositing switches wit
 		assert.equal(prepareMotionAeHostImport(JSON.stringify(changed)).compositions[0].layers[0].blendMode, 'normal');
 	}
 	const legacy = { ...original, compositions: [{ ...original.compositions[0], layers: [{ ...layer, compositing: undefined }] }] };
-	assert.equal(Object.hasOwn(normalizeMotionAeExchange(legacy).compositions[0].layers[0], 'compositing'), false);
+	assert.ok(!Object.hasOwn(normalizeMotionAeExchange(legacy).compositions[0].layers[0], 'compositing'));
 	for (const compositing of [{ preserveTransparency: 0, collapseTransformation: false }, { preserveTransparency: false, collapseTransformation: false, native: true }]) {
 		assert.throws(() => normalizeMotionAeExchange({ ...original, compositions: [{ ...original.compositions[0], layers: [{ ...layer, compositing }] }] }), /compositing|boolean|unsupported/iu);
 	}

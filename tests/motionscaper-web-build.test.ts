@@ -53,5 +53,5 @@ test('Motionscaper shell install metadata advertises its identity without unimpl
 	assert.ok(manifest.file_handlers[0].icons.every(({ src }: { src: string }) => src.includes('motionscaper')));
 	assert.equal(manifest.shortcuts.length, 2);
 	assert.ok(manifest.shortcuts.every(({ url }: { url: string }) => url.startsWith(manifest.start_url)));
-	assert.equal(Object.hasOwn(manifest, 'share_target'), false);
+	assert.ok(!Object.hasOwn(manifest, 'share_target'));
 });

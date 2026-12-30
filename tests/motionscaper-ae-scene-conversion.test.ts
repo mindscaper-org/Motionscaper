@@ -28,7 +28,7 @@ function replace(layer: MotionAeLayer, matchName: string, property: MotionAeProp
 }
 test('Motion AE scene custody preserves absent legacy metadata and closes camera/light SDK names', () => {
 	const layer = camera(), { scene: _scene, ...legacy } = layer;
-	assert.equal(Object.hasOwn(normalizeMotionAeExchange(exchange(legacy)).compositions[0].layers[0], 'scene'), false);
+	assert.ok(!Object.hasOwn(normalizeMotionAeExchange(exchange(legacy)).compositions[0].layers[0], 'scene'));
 	assert.deepEqual(normalizeMotionAeExchange(exchange(layer)).compositions[0].layers[0].scene, { autoOrient: 'none' });
 	for (const scene of [{ autoOrient: 'guess' }, { autoOrient: 'none', lightType: 'ambient' }, { autoOrient: 'none', arbitrary: true }]) {
 		assert.throws(() => normalizeMotionAeExchange(exchange({ ...layer, scene } as MotionAeLayer)));

@@ -16,7 +16,7 @@ function shapes() { return { ...base, compositions: [{ ...base.compositions[0], 
 
 test('M06 optional operator fields preserve canonical revisions of existing documents', () => {
 	const project = shapes(); const normalized = normalizeMotionscaperProject(project);
-	assert.equal(Object.hasOwn(normalized.compositions[0].layers[0], 'operators'), false);
+	assert.ok(!Object.hasOwn(normalized.compositions[0].layers[0], 'operators'));
 	assert.deepEqual(createMotionscaperRevision(normalized), createMotionscaperRevision(project));
 });
 
