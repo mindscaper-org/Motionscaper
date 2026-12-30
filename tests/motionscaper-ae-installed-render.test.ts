@@ -31,7 +31,7 @@ function host(options: { count?: number; queueLength?: number; renderFailure?: b
 		for (let index = 0; index < (options.count ?? 2); index++) files.set(output.file.fsName.replace('[#####]', String(100 + index)), png());
 		if (options.renderFailure) throw new Error('Native render stopped');
 	} };
-	const globals = globalThis as unknown as Record<string, unknown>, previous = new Map<string, PropertyDescriptor | undefined>();
+	const globals = globalThis as Record<string, unknown>, previous = new Map<string, PropertyDescriptor | undefined>();
 	for (const [name, value] of Object.entries({ File, Folder, app: { project: { renderQueue: queue } }, PostRenderAction: { NONE: 'none' }, prompt: () => options.template === undefined ? 'User PNG Alpha' : options.template })) {
 		previous.set(name, Object.getOwnPropertyDescriptor(globals, name)); Object.defineProperty(globals, name, { value, configurable: true, writable: true });
 	}

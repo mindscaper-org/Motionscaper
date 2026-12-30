@@ -31,7 +31,7 @@ test('Motion AE scene custody preserves absent legacy metadata and closes camera
 	assert.equal(Object.hasOwn(normalizeMotionAeExchange(exchange(legacy)).compositions[0].layers[0], 'scene'), false);
 	assert.deepEqual(normalizeMotionAeExchange(exchange(layer)).compositions[0].layers[0].scene, { autoOrient: 'none' });
 	for (const scene of [{ autoOrient: 'guess' }, { autoOrient: 'none', lightType: 'ambient' }, { autoOrient: 'none', arbitrary: true }]) {
-		assert.throws(() => normalizeMotionAeExchange(exchange({ ...layer, scene } as unknown as MotionAeLayer)));
+		assert.throws(() => normalizeMotionAeExchange(exchange({ ...layer, scene } as MotionAeLayer)));
 	}
 });
 test('Motion AE one-node camera preserves pixel zoom and spatial placement with explicit inactive DOF and clip-plane report', () => {

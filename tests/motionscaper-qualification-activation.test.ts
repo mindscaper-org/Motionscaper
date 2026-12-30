@@ -42,7 +42,7 @@ function browser() {
 					return Promise.resolve(inBrowser(() => action(state)));
 				},
 				dispose: () => { disposed++; return Promise.resolve(); },
-			} as unknown as JSHandle);
+			} as JSHandle);
 		},
 		waitForFunction(action: (value: unknown) => unknown, _handle: JSHandle, options: { timeout: number }) {
 			waited++; assert.ok(options.timeout > 0 && options.timeout <= 10000);

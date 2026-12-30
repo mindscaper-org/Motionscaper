@@ -76,8 +76,7 @@ for (const code of ['ENOENT', 'ESRCH']) {
 		test(`Motion owned memory omits only the task that vanishes with ${code} at ${boundary}`, async context => {
 			let childStatReads = 0;
 			procFixture(context, path => {
-				if (path === `/proc/${child.pid}/stat` && ++childStatReads === 2 && boundary === 'identity-recheck') throw procError(code);
-				if (path === `/proc/${child.pid}/smaps_rollup` && boundary === 'smaps_rollup') throw procError(code);
+				if (path === `/proc/${child.pid}/stat` && ++childStatReads === 2 && boundary === 'identity-recheck' || path === `/proc/${child.pid}/smaps_rollup` && boundary === 'smaps_rollup') throw procError(code);
 				assert.notEqual(path, `/proc/${foreign.pid}/smaps_rollup`, 'foreign memory must never be read');
 				return normal(path);
 			});

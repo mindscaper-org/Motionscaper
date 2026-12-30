@@ -38,7 +38,7 @@ test('M10 French locale survives the real saved-editor sender and authenticated 
 test('M10 French bridge locale reaches the actual Frame receiver URL without changing its identity fences', async () => {
 	let openedUrl = '';
 	const target = new EventTarget();
-	const scope = Object.assign(target, { open(url: string) { openedUrl = url; return { closed: false }; } }) as unknown as Window;
+	const scope = Object.assign(target, { open(url: string) { openedUrl = url; return { closed: false }; } }) as Window;
 	const cancellation = new AbortController(); cancellation.abort();
 	await assert.rejects(openMotionLinkSendBridge(scope, origins, {
 		cap, session: sessionId, receiver: new URL(receiver), locale: 'fr',
@@ -80,7 +80,7 @@ test('M10 bridge preserves every committed full locale tag and editor selection 
 
 test('M10 French bridge retains the exact window, origin and session handshake fences', async () => {
 	const peer = { closed: false } as Window;
-	const scope = Object.assign(new EventTarget(), { open: () => peer }) as unknown as Window;
+	const scope = Object.assign(new EventTarget(), { open: () => peer }) as Window;
 	const opened = openMotionLinkSendBridge(scope, origins, { cap, session: sessionId, receiver: new URL(receiver), locale: 'fr' });
 	let settled = false; const observed = opened.finally(() => { settled = true; }); void observed.catch(() => undefined);
 	function message(origin: string, source: Window, session: string) {

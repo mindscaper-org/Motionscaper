@@ -117,7 +117,7 @@ test('Migrating a legacy seal cannot authorize the different v2 wire representat
 test('The writer refuses legacy or malformed caller objects instead of producing an unreadable journal', () => {
 	for (const value of [legacy, { ...modern, extra: true }, { ...modern, backup: null },
 		{ ...modern, candidate: { ...modern.candidate, ino: Number.MAX_SAFE_INTEGER + 1 } }]) {
-		assert.throws(() => encodeMotionSaveJournal(value as unknown as MotionSaveJournal));
+		assert.throws(() => encodeMotionSaveJournal(value as MotionSaveJournal));
 	}
 });
 

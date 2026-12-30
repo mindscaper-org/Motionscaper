@@ -22,7 +22,7 @@ const frame = (operators: readonly MotionShapeOperator[], shapes: readonly Motio
 	const layer = masked ? { ...base, masks: [{ id: 'mask', path: motionRectanglePath({ x: -40, y: 0, width: 40, height: 32 }), opacity: motionScalar(1), feather: motionVector([0, 0]), expansion: motionScalar(0), inverted: false, operation: 'add' as const }], transform: { ...base.transform, position: motionVector([32, 0, 0]) } } : base;
 	return compileMotionscaperProject({ ...project, compositions: [{ ...project.compositions[0], layers: [layer] }] }).evaluate({ compositionId: 'main', time: 0 });
 };
-const alpha = (surface: Awaited<ReturnType<typeof renderMotionCompositionFrame>>, x: number, y: number = 8) => surface.pixels[(y * 64 + x) * 4 + 3];
+const alpha = (surface: Awaited<ReturnType<typeof renderMotionCompositionFrame>>, x: number, y = 8) => surface.pixels[(y * 64 + x) * 4 + 3];
 const repeat = createMotionShapeOperator({ id: 'repeat', kind: 'repeater' });
 
 test('repeater copies preserve authored transforms, fractional opacity and negative local origins through masks', async () => {

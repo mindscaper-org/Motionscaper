@@ -33,7 +33,7 @@ function commandStep(source: string, command: string) {
 	assert.ok(start >= 0);
 	const indentation = lines[start].match(/^\s*/u)![0].length;
 	let end = start + 1;
-	while (end < lines.length && !(lines[end].startsWith(`${' '.repeat(indentation)}- `))) end++;
+	while (end < lines.length && !lines[end].startsWith(`${' '.repeat(indentation)}- `)) end++;
 	return lines.slice(start, end).join('\n');
 }
 

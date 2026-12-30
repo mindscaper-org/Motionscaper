@@ -17,7 +17,7 @@ export async function motionSaveReplacementForTest(): Promise<MotionSaveFileRepl
 	return replace;
 }
 
-export async function replaceWatchedMotionFileForTest(source: string, destination: string): Promise<void> {
+export async function replaceWatchedMotionFileForTest(source: string, destination: string) {
 	await replaceMotionSaveFile({ source, destination, parent: await captureMotionSaveDirectory(destination),
 		candidate: motionSaveFingerprint(await lstat(source, { bigint: true })),
 		expected: motionSaveFingerprint(await lstat(destination, { bigint: true })) }, await motionSaveReplacementForTest());

@@ -118,7 +118,7 @@ function observationFixture() {
 		addEventListener: (...args: Parameters<EventTarget['addEventListener']>) => { listeners += 1; events.addEventListener(...args); },
 		removeEventListener: (...args: Parameters<EventTarget['removeEventListener']>) => { listeners -= 1; events.removeEventListener(...args); },
 	} as unknown as Performance;
-	const observe = () => observeApplicationResources(performance, Observer as unknown as typeof PerformanceObserver);
+	const observe = () => observeApplicationResources(performance, Observer as typeof PerformanceObserver);
 	const item = (name: string, startTime = 1) => entry(name, startTime) as unknown as PerformanceEntry;
 	return { observe, item, entries, events, counts: () => ({ listeners, disconnected }), queue: (value: PerformanceEntry) => pending.push(value),
 		deliver: (values: PerformanceEntry[], droppedEntriesCount?: number) => callback({ getEntries: () => values } as PerformanceObserverEntryList,

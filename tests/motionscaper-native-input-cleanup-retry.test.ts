@@ -18,7 +18,7 @@ for (const resource of ['engine-context', 'owned-staffpad-worker'] as const) tes
 	const controller = createFramescaperSuccessorController(environment, { locale: 'en', copy: COPY });
 	const fault = new Error(`Transient ${resource} close failure`); let attempts = 0, released = 0, publication = 0;
 	const context = { state: 'suspended', async close() { attempts++; if (attempts <= 2) throw fault; this.state = 'closed'; } };
-	const engine = createAudioEditorEngine({ audioContextFactory: (() => context) as unknown as EngineRealtimeContextFactory });
+	const engine = createAudioEditorEngine({ audioContextFactory: (() => context) as EngineRealtimeContextFactory });
 	const worker = { addEventListener() {}, postMessage() {}, terminate() { attempts++; if (attempts <= 2) throw fault; } };
 	const cache = new ClipTimePitchRenderCacheCoordinator({ store: environment.store, staffPadClientOptions: { workerFactory: () => worker } });
 	try {

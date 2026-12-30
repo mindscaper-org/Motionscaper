@@ -11,7 +11,7 @@ function deferred<T>() { let resolve!: (value: T) => void; const promise = new P
 
 test('M10 late French bridge copy updates the connected UI without reconnecting or cancelling its owned session', async () => {
 	const dom = installReactTestDom(); const root = createRoot(dom.container as unknown as Element);
-	const scope = new EventTarget() as unknown as Window;
+	const scope = new EventTarget() as Window;
 	const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
 	const global = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousAct = global.IS_REACT_ACT_ENVIRONMENT; global.IS_REACT_ACT_ENVIRONMENT = true;

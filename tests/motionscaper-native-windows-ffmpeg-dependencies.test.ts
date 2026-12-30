@@ -121,7 +121,7 @@ test('Motion dependency helper preserves include paths and existing output when 
 
 test('Motion Windows executes both planned make transports with all four dependency filters', context => {
 	if (process.platform !== 'win32' || process.arch !== 'x64') return context.skip('Windows x64 authenticated native-tool fixture');
-	const tools = createFramescaperMediaHostToolchainReceipt({ targetId: 'win-x64' }) as unknown as Toolchain;
+	const tools = createFramescaperMediaHostToolchainReceipt({ targetId: 'win-x64' }) as Toolchain;
 	const root = mkdtempSync(join(tmpdir(), 'motion dependency transport with spaces '));
 	context.after(() => rmSync(root, { recursive: true, force: true }));
 	const plan = commands('win-x64', root, tools);

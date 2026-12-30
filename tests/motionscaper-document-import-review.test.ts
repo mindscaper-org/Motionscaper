@@ -44,7 +44,7 @@ test('M02 Import copy gets independent identity and retains every original body 
 		assert.equal(accepted.bindOriginal, false); assert.notEqual(accepted.projectId, original.project!.id);
 		assert.equal((await f.store.load(original.project!.id))?.digest, original.savedDigest);
 		assert.equal(f.session.getSnapshot().project?.compositions[0]?.id, 'incoming-composition');
-		assert.deepEqual(f.session.getSnapshot().project?.assets, [asset]); assert.deepEqual(new Uint8Array((await f.store.loadAsset(asset)) ? await (await f.store.loadAsset(asset))!.arrayBuffer() : []), bytes);
+		assert.deepEqual(f.session.getSnapshot().project?.assets, [asset]); assert.deepEqual(new Uint8Array(await f.store.loadAsset(asset) ? await (await f.store.loadAsset(asset))!.arrayBuffer() : []), bytes);
 		const copy = await f.session.saveCopy(); assert.ok(copy.blob.size > 0);
 	} finally { await f.session.dispose(); await f.store.close(); }
 });

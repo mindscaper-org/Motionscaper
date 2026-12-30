@@ -177,8 +177,8 @@ class FakeSession extends EventEmitter {
 		if (method === 'Runtime.evaluate') return { result: { value: true } };
 		return {};
 	}
-	async detach(): Promise<void> { this.detached = true; if (this.detachFailure) throw this.detachFailure; }
-	close(): void { if (this.closeFailure) throw this.closeFailure; this.emit('close'); }
+	async detach() { this.detached = true; if (this.detachFailure) throw this.detachFailure; }
+	close() { if (this.closeFailure) throw this.closeFailure; this.emit('close'); }
 }
 
 class FakePage {

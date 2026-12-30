@@ -16,7 +16,7 @@ class WorkerContainer extends EventTarget {
 	override removeEventListener(...args: Parameters<EventTarget['removeEventListener']>): void {
 		this.listeners -= 1; super.removeEventListener(...args);
 	}
-	claim(scriptURL = `${origin}/service-worker.js`): void {
+	claim(scriptURL = `${origin}/service-worker.js`) {
 		this.controller = { scriptURL }; this.dispatchEvent(new Event('controllerchange'));
 	}
 }

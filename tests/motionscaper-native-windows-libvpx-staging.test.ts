@@ -22,7 +22,7 @@ interface HostManifest {
 interface ExternalManifest { readonly libraries: { readonly id: string; readonly version: string; readonly revision: string; readonly sha256: string; extractedTree: TreePin }[] }
 interface StagingDriver { stageFramescaperMediaHostFfmpegSourceRoot: (expected: TreePin, source: string, destination: string) => void; stageFramescaperMediaHostExternalSourceRoot: (manifest: ExternalManifest, id: string, source: string, destination: string) => void }
 const stage = (...args: Parameters<StagingDriver['stageFramescaperMediaHostExternalSourceRoot']>) => {
-	const production = driver as unknown as StagingDriver;
+	const production = driver as StagingDriver;
 	assert.equal(typeof production.stageFramescaperMediaHostExternalSourceRoot, 'function');
 	production.stageFramescaperMediaHostExternalSourceRoot(...args);
 };
@@ -159,7 +159,7 @@ test('Motion Windows refuses libvpx source drift before staging or any runner co
 });
 
 const stageFfmpeg = (...args: Parameters<StagingDriver['stageFramescaperMediaHostFfmpegSourceRoot']>) => {
-	const production = driver as unknown as StagingDriver;
+	const production = driver as StagingDriver;
 	assert.equal(typeof production.stageFramescaperMediaHostFfmpegSourceRoot, 'function');
 	production.stageFramescaperMediaHostFfmpegSourceRoot(...args);
 };

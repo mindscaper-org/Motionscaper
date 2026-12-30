@@ -19,7 +19,7 @@ import { motionscaperMixedPreviewFixture as fixture } from './helpers/motionscap
 
 const kit = await CanvasKitInit();
 function previewDom(t: TestContext) {
-	const root = globalThis as unknown as Record<string, unknown>;
+	const root = globalThis as Record<string, unknown>;
 	const previous = { document: root.document, ImageData: root.ImageData };
 	const canvases: { width: number; height: number }[] = [];
 	root.document = { createElement() {
