@@ -4,6 +4,7 @@ import test from 'node:test';
 import React, { act, useState } from 'react';
 import AudioEditorSearch from '../src/common/editor/ui/AudioEditorSearch.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const Search = AudioEditorSearch as unknown as React.ComponentType<Record<string, unknown>>;
 
@@ -12,10 +13,9 @@ for (const strict of [false, true]) for (const action of [
 ] as const) {
 	test(`Motion shared search owns deferred focus when it must ${action} (strict=${String(strict)})`, async () => {
 		const dom = installReactTestDom();
-		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
+		const actEnvironment = captureReactActEnvironment();
 		const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
-		globals.IS_REACT_ACT_ENVIRONMENT = true;
+		actEnvironment.enable();
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		const frames = new Map<number, FrameRequestCallback>();
 		let nextFrame = 0;
@@ -86,7 +86,7 @@ for (const strict of [false, true]) for (const action of [
 			assert.equal(activations, action === 'activate' ? 1 : 0);
 		} finally {
 			if (mounted) await act(async () => root.unmount());
-			globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+			actEnvironment.restore();
 			if (priorReact) Object.defineProperty(globalThis, 'React', priorReact);
 			else Reflect.deleteProperty(globalThis, 'React');
 			dom.restore();

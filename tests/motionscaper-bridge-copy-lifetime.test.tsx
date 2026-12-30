@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client';
 import CompositionBridge, { type MotionLinkBridgeCopy } from '../src/common/editor/ui/composition-link/CompositionBridge.tsx';
 import { MOTION_LINK_BRIDGE_COPY_BY_LOCALE } from '../src/common/i18n/editor-motion-link-bridge-copy.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 function deferred<T>() { let resolve!: (value: T) => void; const promise = new Promise<T>(done => { resolve = done; }); return { promise, resolve }; }
 
@@ -13,8 +14,7 @@ test('M10 late French bridge copy updates the connected UI without reconnecting 
 	const dom = installReactTestDom(); const root = createRoot(dom.container as unknown as Element);
 	const scope = new EventTarget() as Window;
 	const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
-	const global = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = global.IS_REACT_ACT_ENVIRONMENT; global.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	Object.defineProperty(globalThis, 'React', { value: React, configurable: true });
 	const ended = deferred<void>(), loaded = deferred<MotionLinkBridgeCopy>();
 	const signals: AbortSignal[] = []; let starts = 0, disposed = 0;
@@ -36,7 +36,7 @@ test('M10 late French bridge copy updates the connected UI without reconnecting 
 		assert.equal(dom.one('h1').textContent, translated.title);
 		assert.equal(dom.one('[role="status"]').textContent, translated.connected);
 	} finally {
-		await act(async () => { root.unmount(); }); dom.restore(); global.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		await act(async () => { root.unmount(); }); dom.restore(); restoreActEnvironment();
 		if (previousReact) Object.defineProperty(globalThis, 'React', previousReact); else Reflect.deleteProperty(globalThis, 'React');
 	}
 	assert.equal(disposed, 1); assert.equal(signals[0].aborted, true);
