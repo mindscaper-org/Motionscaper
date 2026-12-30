@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { motionReferenceSourcePaths, readMotionReferenceSources } from '../scripts/lib/motionscaper-reference-sources.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('all audited reference sources preserve exact bytes in Windows checkouts', () => {
 	const root = join(import.meta.dirname, '..');
@@ -15,8 +15,8 @@ test('all audited reference sources preserve exact bytes in Windows checkouts', 
 });
 
 test('audited decoder source authority binds its compiler, CMake project and exact native toolchain', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'motion-reference-source-'));
-	context.after(async () => { await rm(root, { recursive: true, force: true }); });
+	const root = await allocateTestTempDirectory('motion-reference-source-');
+	context.after(async () => rm(root, { recursive: true, force: true }));
 	const paths = motionReferenceSourcePaths('win-arm64', true);
 	assert.ok(paths.includes('scripts/lib/motionscaper-reference-native/CMakeLists.txt'));
 	assert.ok(paths.includes('native/framescaper-media-host/build/toolchains/win-arm64.cmake'));

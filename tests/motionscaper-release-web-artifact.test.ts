@@ -1,15 +1,15 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, readFile, rm, symlink, truncate, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, rm, symlink, truncate, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { captureMotionReleaseWebArtifact, verifyMotionReleaseWebArtifact } from '../scripts/lib/motionscaper-release-web-artifact.ts';
 import type { MotionReleaseIdentity } from '../scripts/lib/motionscaper-release-policy.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const identity: MotionReleaseIdentity = { productId: 'motionscaper', tag: 'motionscaper-v1.0.0', channel: 'stable', version: '1.0.0', sourceRevision: 'a'.repeat(40) };
 async function fixture() {
-	const root = await mkdtemp(join(tmpdir(), 'motionscaper-release-web-')); const directory = join(root, 'dist'); const evidence = join(root, 'web-artifact.json');
+	const root = await allocateTestTempDirectory('motionscaper-release-web-'); const directory = join(root, 'dist'); const evidence = join(root, 'web-artifact.json');
 	await mkdir(join(directory, 'en'), { recursive: true }); await mkdir(join(directory, 'docs'));
 	await writeFile(join(directory, 'en/index.html'), '<html data-product="motionscaper"><link rel="canonical" href="https://motionscaper.org/en/"></html>');
 	await writeFile(join(directory, 'docs/index.html'), '<html><link rel="canonical" href="https://motionscaper.org/docs/"></html>');

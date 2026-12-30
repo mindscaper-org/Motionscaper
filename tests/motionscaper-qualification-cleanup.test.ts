@@ -1,13 +1,13 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { access, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { access, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { withMotionQualificationCleanup } from '../desktop/motionscaper-qualification-cleanup.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 async function runtime(context: TestContext) {
-	const directory = await mkdtemp(join(tmpdir(), 'motion-qualification-cleanup-'));
+	const directory = await allocateTestTempDirectory('motion-qualification-cleanup-');
 	context.after(() => rm(directory, { recursive: true, force: true }));
 	await writeFile(join(directory, 'application.log'), 'Retained cleanup evidence.');
 	return directory;

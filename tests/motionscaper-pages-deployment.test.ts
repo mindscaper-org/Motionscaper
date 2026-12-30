@@ -1,13 +1,13 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { resolvePagesDeploymentPlan, deployProductPages, runPagesCommand } from '../scripts/lib/pages-deployment-plan.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('Pages selects each product identity and preserves the Soundscaper default', () => {
 	assert.equal(resolvePagesDeploymentPlan({ environment: {} }).projectName, 'soundscaper');
@@ -38,7 +38,7 @@ test('Pages selects each product identity and preserves the Soundscaper default'
 });
 
 test('Motion Pages command invokes the installed npm JavaScript through Node without a shell or npm.cmd', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'motionscaper npm entry '));
+	const root = await allocateTestTempDirectory('motionscaper npm entry ');
 	try {
 		const directory = join(root, 'node_modules/npm'); const entry = join(directory, 'bin/npm-cli.js');
 		await mkdir(join(directory, 'bin'), { recursive: true });
@@ -57,7 +57,7 @@ test('Motion deploy refuses a conflicting selection before invoking any external
 });
 
 test('Motion deploy verifies the emitted product before upload and binds post-deploy checking to the exact local shell', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'motionscaper-deploy-'));
+	const root = await allocateTestTempDirectory('motionscaper-deploy-');
 	const calls: { args: readonly string[]; environment: NodeJS.ProcessEnv }[] = [];
 	try {
 		const run = async (request: { args: readonly string[]; environment: NodeJS.ProcessEnv }) => {
@@ -89,7 +89,7 @@ test('Motion deploy verifies the emitted product before upload and binds post-de
 });
 
 test('the new Pages sites upload from a product-owned config and can verify on their own Pages host', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'product-pages-'));
+	const root = await allocateTestTempDirectory('product-pages-');
 	context.after(() => rm(root, { recursive: true, force: true }));
 	await mkdir(join(root, 'dist/en'), { recursive: true });
 	for (const productId of ['lightscaper', 'motionscaper']) {
@@ -115,7 +115,7 @@ test('the new Pages sites upload from a product-owned config and can verify on t
 });
 
 test('the new Pages sites need no legacy codec archives and refuse an unhandled codec payload', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'product-pages-codecs-'));
+	const root = await allocateTestTempDirectory('product-pages-codecs-');
 	context.after(() => rm(root, { recursive: true, force: true }));
 	await mkdir(join(root, 'assets'));
 	const run = promisify(execFile);

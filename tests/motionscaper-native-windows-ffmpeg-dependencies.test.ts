@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
@@ -12,6 +12,7 @@ import {
 	framescaperMediaHostBuildPaths,
 } from '../native/framescaper-media-host/build/media-build-commands.mjs';
 import { createFramescaperMediaHostToolchainReceipt } from '../scripts/lib/framescaper-media-host-toolchain.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 interface NativeCommand {
 	readonly phase: string;
@@ -97,7 +98,7 @@ for (const target of ['linux-x64', 'linux-arm64', 'mac-arm64'] as const) {
 test('Motion dependency helper preserves include paths and existing output when a compiler fails', context => {
 	assert.ok(existsSync(helper), 'The maintained source closure must contain the dependency helper');
 	if (process.platform === 'win32') return context.skip('Covered by the authenticated Windows make transport fixture');
-	const root = mkdtempSync(join(tmpdir(), 'motion dependency fixture with spaces '));
+	const root = allocateTestTempDirectorySync('motion dependency fixture with spaces ');
 	context.after(() => rmSync(root, { recursive: true, force: true }));
 	const includeLines = join(root, 'include lines.txt');
 	const destination = join(root, 'probe.d');
@@ -122,7 +123,7 @@ test('Motion dependency helper preserves include paths and existing output when 
 test('Motion Windows executes both planned make transports with all four dependency filters', context => {
 	if (process.platform !== 'win32' || process.arch !== 'x64') return context.skip('Windows x64 authenticated native-tool fixture');
 	const tools = createFramescaperMediaHostToolchainReceipt({ targetId: 'win-x64' }) as Toolchain;
-	const root = mkdtempSync(join(tmpdir(), 'motion dependency transport with spaces '));
+	const root = allocateTestTempDirectorySync('motion dependency transport with spaces ');
 	context.after(() => rmSync(root, { recursive: true, force: true }));
 	const plan = commands('win-x64', root, tools);
 	const paths = framescaperMediaHostBuildPaths(join(root, 'work with spaces'));

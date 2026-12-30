@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdtemp, mkdir, writeFile, rm, symlink } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, writeFile, rm, symlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { MOTIONSCAPER_DESKTOP, motionscaperDesktopDocumentUrl, motionscaperDesktopEnvironment } from '../desktop/motionscaper-desktop-contract.ts';
 import { createMotionscaperProtocolHandler } from '../desktop/motionscaper-protocol.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('Motionscaper desktop identity and advertised native capabilities are isolated', () => {
 	assert.equal(MOTIONSCAPER_DESKTOP.appId, 'org.motionscaper.desktop');
@@ -23,7 +23,7 @@ test('Motionscaper desktop identity and advertised native capabilities are isola
 });
 
 test('Motionscaper protocol serves its own confined shell with capture denied and isolation headers', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'motionscaper-protocol-'));
+	const root = await allocateTestTempDirectory('motionscaper-protocol-');
 	try {
 		const renderer = join(root, 'renderer');
 		await mkdir(renderer);

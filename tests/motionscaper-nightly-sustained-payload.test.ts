@@ -1,13 +1,13 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { copyFile, mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, rm } from 'node:fs/promises';
 import { builtinModules } from 'node:module';
-import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, matchesGlob, relative, resolve, sep } from 'node:path';
 import test from 'node:test';
 import { build } from 'esbuild';
 import config from '../config/electron/electron-builder.nightly-tests.config.cjs';
 import { NIGHTLY_TEST_PAYLOAD_INPUTS, NIGHTLY_TEST_RUNTIME_PACKAGE_ROOTS } from '../scripts/lib/desktop-nightly-tests-staging.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const root = resolve(import.meta.dirname, '..');
 const prefix = 'scripts/performance/motionscaper-sustained-';
@@ -60,7 +60,7 @@ test('Motion nightly ships the actual browser reference and dynamic decoder clos
 });
 
 async function withPayload(run: (directory: string) => Promise<void>) {
-	const directory = await mkdtemp(join(tmpdir(), 'motion-nightly-oracle-'));
+	const directory = await allocateTestTempDirectory('motion-nightly-oracle-');
 	try {
 		for (const input of packagedInputs()) {
 			await mkdir(dirname(join(directory, input)), { recursive: true });

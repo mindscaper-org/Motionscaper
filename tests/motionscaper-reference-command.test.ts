@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { decodeMotionNativeReference } from '../desktop/motionscaper-native-reference.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('reference execution retains owned command closure before reading its bounded decoder outputs', async context => {
-	const directory = await mkdtemp(join(tmpdir(), 'motion-reference-command-'));
-	context.after(async () => { await rm(directory, { recursive: true, force: true }); });
+	const directory = await allocateTestTempDirectory('motion-reference-command-');
+	context.after(async () => rm(directory, { recursive: true, force: true }));
 	// This protocol fixture tests the command wrapper, not libav decoding or the independent picture/audio oracle.
 	const movie = join(directory, 'decoder-protocol.cjs');
 	const metadata = { width: 1, height: 1, profile: 4, colorDepth: 10, alphaDepth: 10,

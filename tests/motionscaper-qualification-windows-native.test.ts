@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { copyFile, mkdir, mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { copyFile, mkdir, readFile, readdir, rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { runMotionQualificationCommand } from '../desktop/motionscaper-qualification-command.ts';
 import { createMotionQualificationNative, type MotionNativeLaunch } from '../desktop/motionscaper-qualification-native.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 interface NativeClosure {
 	readonly physicalClosed: boolean;
@@ -39,7 +39,7 @@ function assertPhysicalClosure(closure: NativeClosure) {
 	assert.deepEqual(closure.details.survivorsAfterCleanup, []);
 }
 async function fixtureDirectory(context: TestContext, ids: readonly string[]) {
-	const directory = await mkdtemp(join(tmpdir(), 'motionscaper-win-native-'));
+	const directory = await allocateTestTempDirectory('motionscaper-win-native-');
 	context.after(async () => {
 		const closures = await Promise.all(ids.map(id => readClosure(directory, id))).catch(() => null);
 		if (closures?.length && closures.every(value => value.physicalClosed && value.details.ownershipResolved

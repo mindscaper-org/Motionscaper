@@ -5,8 +5,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { build } from 'esbuild';
 import { createRequire } from 'node:module';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { motionscaperCopy } from '../src/common/editor/ui/motionscaper/motionscaper-copy.ts';
@@ -18,9 +17,10 @@ import type { MotionscaperDocumentRuntimeProps } from '../src/common/editor/ui/m
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 for (const source of ['menu', 'native'] as const) test(`actual runtime holds warm launches throughout ${source} native AEP import lazy fallback until close`, async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'motion-native-ae-runtime-'));
+	const directory = await allocateTestTempDirectory('motion-native-ae-runtime-');
 	const require = createRequire(import.meta.url), repository = fileURLToPath(new URL('../', import.meta.url));
 	let allowBridge = () => undefined as void;
 	const gate = new Promise<void>(resolve => { allowBridge = resolve; });

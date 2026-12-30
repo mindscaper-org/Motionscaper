@@ -1,9 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createMotionscaperDeliveryAuthority } from '../desktop/motionscaper-delivery-authority.ts';
 import { createMotionscaperDesktopProresSink } from '../src/motionscaper/desktop-delivery-adapter.ts';
@@ -12,10 +11,11 @@ import { createScapeArchiveByteSource } from '../src/common/scape/archive-byte-s
 import { createMotionSurface } from '../src/common/editor/motion-surface.ts';
 import { MOTION_PRORES_DELIVERY_PROFILE, type MotionDesktopDelivery } from '../src/motionscaper/desktop-delivery-contract.ts';
 import { dispatchMotionscaperDeliveryCall } from '../desktop/motionscaper-delivery-ipc.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 const plan = { identity: { projectId: 'p', revisionDigest: 'a'.repeat(64), compositionId: 'c' }, width: 1, height: 1,
 	frameRate: { num: 24, den: 1 }, firstFrame: 0, frameCount: 1 };
 test('desktop PCM export authenticates an independent sidecar before publishing the A/V file', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'motionscaper-pcm-delivery-')); const path = join(root, 'output.mov');
+	const root = await allocateTestTempDirectory('motionscaper-pcm-delivery-'); const path = join(root, 'output.mov');
 	await writeFile(path, 'original'); let runs = 0;
 	const audio = { sampleRate: 48000, channels: 2 as const }; const pcm = motionNativePcmPlan(plan, audio);
 	const authority = createMotionscaperDeliveryAuthority({ chooseOutput: async () => path, encoder: { async encode(request) {
@@ -39,7 +39,7 @@ test('desktop PCM export authenticates an independent sidecar before publishing 
 	} finally { await authority.dispose(); await rm(root, { recursive: true, force: true }); }
 });
 test('native delivery refuses an altered or missing audio grant and preserves the old destination', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'motionscaper-pcm-refusal-')); const path = join(root, 'output.mov'); await writeFile(path, 'original');
+	const root = await allocateTestTempDirectory('motionscaper-pcm-refusal-'); const path = join(root, 'output.mov'); await writeFile(path, 'original');
 	let runs = 0; const authority = createMotionscaperDeliveryAuthority({ chooseOutput: async () => path, encoder: { async encode() { runs++; throw new Error('must not encode'); } } });
 	try {
 		for (const mode of ['missing', 'corrupt']) {

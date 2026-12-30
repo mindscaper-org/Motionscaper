@@ -2,11 +2,12 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 import test from 'node:test';
 import { createFramescaperMediaHostBuildCommands, framescaperMediaHostBuildPaths } from '../native/framescaper-media-host/build/media-build-commands.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 interface Command {
 	readonly phase: string;
@@ -44,7 +45,7 @@ for (const target of targets) test(`Motion ${target} scopes the attested NASM se
 });
 
 test('Motion libvpx by-name assembler lookup executes the attested tool before a poisoned ambient NASM', { skip: process.platform === 'win32' }, context => {
-	const root = mkdtempSync(join(tmpdir(), 'motion nasm lookup '));
+	const root = allocateTestTempDirectorySync('motion nasm lookup ');
 	context.after(() => { rmSync(root, { recursive: true, force: true }); });
 	const attested = join(root, 'attested assembler'), ambient = join(root, 'ambient');
 	mkdirSync(attested); mkdirSync(ambient);

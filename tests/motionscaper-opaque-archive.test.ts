@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { inspectMotionscaperOpaqueArchive, saveMotionscaperOpaqueCopy } from '../src/motionscaper/editor-opaque-archive.ts';
 import { openMotionscaperDesktopProject } from '../src/motionscaper/editor-document-desktop.ts';
@@ -12,6 +11,7 @@ import { MotionscaperDocumentSession } from '../src/motionscaper/editor-document
 import { createMotionscaperProjectStore } from '../src/motionscaper/editor-project-store.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { createMotionscaperOpaqueArchive as archive } from './helpers/motionscaper-opaque-archive.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 for (const [family, version] of [['motionscaper', 2], ['framescaper', 2], ['soundscaper', 1]] as const) {
 	test(`M02 Motion retains ${family}/${String(version)} as exact read-only custody without interpreting its asset body`, async () => {
@@ -47,7 +47,7 @@ test('M02 native opaque reads stay bounded, cancellation never publishes, and fa
 });
 
 test('M02 native future File Open keeps the authored document and database unchanged, with an independent exact Save Copy', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'motionscaper-opaque-')); const originalPath = join(root, 'future.mscape'); const copyPath = join(root, 'copy.mscape');
+	const root = await allocateTestTempDirectory('motionscaper-opaque-'); const originalPath = join(root, 'future.mscape'); const copyPath = join(root, 'copy.mscape');
 	const original = await archive('motionscaper', 2); await writeFile(originalPath, new Uint8Array(await original.arrayBuffer()));
 	let destination = originalPath; let binds = 0;
 	const authority = createMotionscaperFileAuthority({ chooseOpen: async () => originalPath, chooseSave: async () => destination });

@@ -2,14 +2,14 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
-import { mkdtemp, mkdir, writeFile, rm, cp } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, writeFile, rm, cp } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createPackage } from '@electron/asar';
 import { createFramescaperSuccessorStageInventory, verifyFramescaperSuccessorDesktopStage, verifyFramescaperSuccessorPackagedResources } from '../scripts/lib/framescaper-successor-desktop-package.ts';
 import { DESKTOP_CODEC_POLICY } from '../scripts/lib/desktop-codec-policy.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 for (const native of [false, true]) test(`Motion consumer successor stage authenticates its isolated package (native=${String(native)}) and rejects foreign inventory`, async () => {
-	const root = await mkdtemp(join(tmpdir(), 'motionscaper-successor-stage-')); try {
+	const root = await allocateTestTempDirectory('motionscaper-successor-stage-'); try {
 		for (const directory of ['app/desktop', 'renderer', 'runtime']) await mkdir(join(root, directory), { recursive: true });
 		for (const file of ['app/desktop/main.mjs', 'app/desktop/preload.cjs', 'app/desktop/native-notices.md', 'renderer/index.html']) await writeFile(join(root, file), file);
 		const metadata = { schemaVersion: 1, id: 'framescaper', line: 'successor', desktopProfile: 'framescaper-successor-v2', applicationVersion: '1.1.0-dev.1', projectSchemaVersion: 2, releaseEligible: false };

@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createMotionscaperFileAuthority } from '../desktop/motionscaper-file-authority.ts';
 import { createMotionSavedFileAuthority } from '../desktop/motion-saved-file-authority.ts';
@@ -11,10 +10,11 @@ import { createMotionscaperProjectStore } from '../src/motionscaper/editor-proje
 import { MotionscaperDocumentSession } from '../src/motionscaper/editor-document-session.ts';
 import { writeMotionscaperDesktopProject } from '../src/motionscaper/editor-document-desktop.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const settings = { title: 'Previously saved', width: 16, height: 16, frameRate: { num: 30, den: 1 }, durationFrames: 2 };
 test('a rejected local native Save cannot publish its prepared archive to an independent selected-file watcher', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'motion-native-publication-')), path = join(directory, 'selected.mscape');
+	const directory = await allocateTestTempDirectory('motion-native-publication-'), path = join(directory, 'selected.mscape');
 	const database = createInstrumentedIndexedDB();
 	const store = createMotionscaperProjectStore({ indexedDB: database as unknown as IDBFactory });
 	const session = new MotionscaperDocumentSession(store);
@@ -60,7 +60,7 @@ test('a rejected local native Save cannot publish its prepared archive to an ind
 });
 
 test('a committed native Save retains explicit local reconciliation and retries without another file publication or history loss', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'motion-native-reconcile-')), path = join(directory, 'selected.mscape');
+	const directory = await allocateTestTempDirectory('motion-native-reconcile-'), path = join(directory, 'selected.mscape');
 	const database = createInstrumentedIndexedDB(), store = createMotionscaperProjectStore({ indexedDB: database as unknown as IDBFactory });
 	const session = new MotionscaperDocumentSession(store);
 	const authority = createMotionscaperFileAuthority({ chooseOpen: async () => path, chooseSave: async () => path });

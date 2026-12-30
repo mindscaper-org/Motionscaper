@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { access, copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { access, copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { motionReleasePackageNames, pinMotionReleaseFile, validateMotionReleaseReceipt, verifyMotionReleaseReceiptFiles } from '../scripts/lib/motionscaper-release-inventory.ts';
@@ -11,6 +10,7 @@ import { createMotionscaperNativeSourceManifest } from '../scripts/lib/motionsca
 import { expectedProductReleaseTag } from '../scripts/lib/product-release-lines.mjs';
 import { assembleMotionRelease } from '../scripts/motionscaper-release-assets.ts';
 import { qualifyMotionReleaseTarget } from '../scripts/motionscaper-release-target.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('Motion release inventory requires nine own packages, target evidence and exact source identity', async () => {
 	const version = '0.1.0-alpha.1'; const targets = ['linux-x64', 'linux-arm64', 'mac-arm64', 'win-x64', 'win-arm64'] as const;
@@ -23,7 +23,7 @@ test('Motion release inventory requires nine own packages, target evidence and e
 	for (const changed of [{ ...receipt, productId: 'framescaper' }, { ...receipt, sourceRevision: 'main' }, { ...receipt, files: files.slice(1) }, { ...receipt, files: [...files, files[0]] }, { ...receipt, applicationVersion: '../bad' }]) {
 		assert.throws(() => validateMotionReleaseReceipt(changed));
 	}
-	const root = await mkdtemp(join(tmpdir(), 'motionscaper-release-inventory-'));
+	const root = await allocateTestTempDirectory('motionscaper-release-inventory-');
 	try {
 		await writeFile(join(root, 'smoke.txt'), 'abc'); const pin = await pinMotionReleaseFile(root, 'smoke.txt');
 		assert.deepEqual(pin, { path: 'smoke.txt', byteLength: 3, sha256: createHash('sha256').update('abc').digest('hex') });
@@ -58,7 +58,7 @@ test('Motion corresponding-source plan includes every pinned linked library and 
 });
 
 test('Motion corresponding-source plan refuses omitted, duplicate, reordered, unknown and unsafe codec sources', async () => {
-	const actual = join(import.meta.dirname, '..'), root = await mkdtemp(join(tmpdir(), 'motionscaper-release-source-plan-'));
+	const actual = join(import.meta.dirname, '..'), root = await allocateTestTempDirectory('motionscaper-release-source-plan-');
 	try {
 		const motionPath = 'native/motionscaper-media-host/source-manifest.json';
 		const motion = JSON.parse(await readFile(join(actual, motionPath), 'utf8')) as { readonly sourceFiles: readonly { readonly path: string }[] };
@@ -94,7 +94,7 @@ test('Motion corresponding-source plan refuses omitted, duplicate, reordered, un
 });
 
 test('Motion source assembly authenticates bytes and removes an incomplete or corrupted download', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'motionscaper-release-source-')); const path = join(root, 'source.tar.gz');
+	const root = await allocateTestTempDirectory('motionscaper-release-source-'); const path = join(root, 'source.tar.gz');
 	const source = { id: 'fixture', path: 'source.tar.gz', url: 'https://example.test/source.tar.gz', byteLength: 3, sha256: createHash('sha256').update('abc').digest('hex') };
 	const response = (body: string): typeof fetch => async () => { const result = new Response(body); Object.defineProperty(result, 'url', { value: source.url }); return result; };
 	try {

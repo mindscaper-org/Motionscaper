@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import test from 'node:test';
@@ -10,6 +9,7 @@ import { shutdownMotionSustainedApplication } from '../scripts/performance/motio
 import { readMotionProcessIdentity } from '../scripts/performance/motionscaper-sustained-observation.ts';
 import { motionSustainedIdentityAlive } from '../scripts/performance/motionscaper-sustained-launch.ts';
 import { parseMotionProcessStat, type MotionProcessIdentity } from '../scripts/performance/motionscaper-sustained-process.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const alive = (identity: MotionProcessIdentity) => motionSustainedIdentityAlive(identity);
 async function gone(identities: readonly MotionProcessIdentity[]) {
@@ -20,7 +20,7 @@ async function gone(identities: readonly MotionProcessIdentity[]) {
 }
 
 test('Motion sustained shutdown lets the real owner retire its dependent before signalling residual descendants', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'motion-shutdown-')), readyPath = join(directory, 'ready');
+	const directory = await allocateTestTempDirectory('motion-shutdown-'), readyPath = join(directory, 'ready');
 	const source = `const fs=require('node:fs'),{spawn}=require('node:child_process');let retiring=false;const child=spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{stdio:'ignore'});child.once('spawn',()=>fs.writeFileSync(process.argv[1],String(child.pid)));child.once('exit',()=>process.exit(retiring?0:17));process.on('SIGTERM',()=>setTimeout(()=>{retiring=true;child.kill('SIGTERM')},50));setTimeout(()=>{child.kill('SIGKILL');process.exit(19)},10000);`;
 	const parent = spawn(process.execPath, ['-e', source, readyPath], { stdio: 'ignore' });
 	const closed = new Promise<{ code: number | null; signal: NodeJS.Signals | null }>((resolve, reject) => { parent.once('error', reject); parent.once('close', (code, signal) => resolve({ code, signal })); });

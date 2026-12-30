@@ -5,14 +5,14 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { build } from 'esbuild';
 import { createRequire } from 'node:module';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { SITE_COPY_BY_LOCALE } from '../src/common/i18n/site-copy.js';
 import { loadTranslationCatalog } from '../src/common/i18n/translation-catalog.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 type Probe = { readonly identity: object; readonly value: string; edit(value: string): void;
 	readonly props: { locale: string; copy: Readonly<Record<string, string>>; onLocaleChange(value: string): Promise<void> } };
@@ -23,7 +23,7 @@ test('real App and Motion Bootstrap publish persisted locale in place without re
 		loaders: { de: () => import('../src/common/i18n/translations/de.json', { with: { type: 'json' } }) },
 	});
 	assert.ok(germanSiteCopy); assert.equal(germanSiteCopy.loading, 'Projekt wird geladen');
-	const directory = await mkdtemp(join(tmpdir(), 'motion-app-locale-'));
+	const directory = await allocateTestTempDirectory('motion-app-locale-');
 	const repository = fileURLToPath(new URL('../', import.meta.url)), require = createRequire(import.meta.url);
 	const bundled = await build({ entryPoints: [join(repository, 'src/common/site/App.jsx')], bundle: true, write: false,
 		platform: 'node', format: 'esm', target: 'node26', loader: { '.css': 'empty', '.svg': 'text' },

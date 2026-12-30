@@ -2,19 +2,19 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { createMotionNativeFrameWriter } from '../src/common/editor/motion-native-frame-carrier-v1.ts';
 import { createMotionSurface, encodeMotionChannel } from '../src/common/editor/motion-surface.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('the native Motionscaper reader consumes renderer float frames with matching alpha and Rec.709 conversion', async (context) => {
 	if (process.platform === 'win32' || spawnSync('c++', ['--version']).status !== 0) {
 		context.skip('The C++20 fixture runs in the target-native CMake gate when a local c++ driver is unavailable.'); return;
 	}
-	const root = fileURLToPath(new URL('../', import.meta.url)); const temporary = await mkdtemp(join(tmpdir(), 'motionscaper-native-carrier-'));
+	const root = fileURLToPath(new URL('../', import.meta.url)); const temporary = await allocateTestTempDirectory('motionscaper-native-carrier-');
 	try {
 		const binary = join(temporary, 'fixture');
 		const built = spawnSync('c++', ['-std=c++20', '-Wall', '-Wextra', '-Wpedantic', '-Werror',

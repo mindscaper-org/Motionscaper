@@ -1,7 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { createMotionscaperFileAuthority } from '../desktop/motionscaper-file-authority.ts';
@@ -9,9 +8,10 @@ import { createMotionscaperLaunchAuthority, motionLaunchPaths } from '../desktop
 import { dispatchMotionscaperLaunchCall } from '../desktop/motionscaper-launch-ipc.ts';
 import { takeMotionscaperDesktopLaunch } from '../src/motionscaper/desktop-launch-adapter.ts';
 import { ACCEPTED_PROJECT_FILE_EXTENSIONS } from '../src/common/project-file-extensions.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 async function fixture() {
-	const root = await mkdtemp(join(tmpdir(), 'motionscaper-launch-'));
+	const root = await allocateTestTempDirectory('motionscaper-launch-');
 	const first = join(root, 'first.mscape'), second = join(root, 'second.mscape');
 	await writeFile(first, 'first archive'); await writeFile(second, 'second archive');
 	const files = createMotionscaperFileAuthority({ chooseOpen: async () => null, chooseSave: async () => null });

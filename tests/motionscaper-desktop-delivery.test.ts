@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { createMotionscaperDeliveryAuthority } from '../desktop/motionscaper-delivery-authority.ts';
 import { executeMotionscaperNativeHelper } from '../desktop/motionscaper-native-invocation.ts';
 import { createMotionNativeFrameWriter } from '../src/common/editor/motion-native-frame-carrier-v1.ts';
 import type { MotionDesktopDelivery } from '../src/motionscaper/desktop-delivery-contract.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 const plan = { identity: { projectId: 'p', revisionDigest: 'a'.repeat(64), compositionId: 'c' }, width: 1, height: 1,
 	frameRate: { num: 24, den: 1 }, firstFrame: 0, frameCount: 1 };
 async function upload(authority: MotionDesktopDelivery, token: string) {
@@ -20,7 +20,7 @@ async function upload(authority: MotionDesktopDelivery, token: string) {
 	return writer.finish();
 }
 await test('Motionscaper native delivery commits atomically only after exact carrier verification', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'motionscaper-delivery-')); const path = join(root, 'output.mov');
+	const root = await allocateTestTempDirectory('motionscaper-delivery-'); const path = join(root, 'output.mov');
 	await writeFile(path, 'original'); let runs = 0;
 	const authority = createMotionscaperDeliveryAuthority({ chooseOutput: async () => path, encoder: { async encode(request) {
 		runs++; const bytes = Buffer.from('verified movie'); await writeFile(request.output, bytes);
@@ -44,7 +44,7 @@ await test('Motionscaper native delivery commits atomically only after exact car
 	} finally { await authority.dispose(); await rm(root, { recursive: true, force: true }); }
 });
 await test('Motionscaper native delivery rejects concurrent destination edits and cancels in-flight encoding', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'motionscaper-delivery-cancel-')); const path = join(root, 'output.mov');
+	const root = await allocateTestTempDirectory('motionscaper-delivery-cancel-'); const path = join(root, 'output.mov');
 	await writeFile(path, 'original'); let start!: () => void; const started = new Promise<void>(resolve => { start = resolve; });
 	const authority = createMotionscaperDeliveryAuthority({ chooseOutput: async () => path, encoder: { async encode(request) {
 		const operation = executeMotionscaperNativeHelper({ path: process.execPath, manifest: {
@@ -65,7 +65,7 @@ await test('Motionscaper native delivery rejects concurrent destination edits an
 	assert.equal(await unavailable.getProfile(), null); await assert.rejects(unavailable.begin({ plan, suggestedName: 'x.mov' }), /unavailable/u); await unavailable.dispose();
 });
 await test('Motionscaper native delivery preserves an output edited while the encoder runs', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'motionscaper-delivery-conflict-')); const path = join(root, 'output.mov');
+	const root = await allocateTestTempDirectory('motionscaper-delivery-conflict-'); const path = join(root, 'output.mov');
 	await writeFile(path, 'original');
 	const authority = createMotionscaperDeliveryAuthority({ chooseOutput: async () => path, encoder: { async encode(request) {
 		await writeFile(path, 'external edit'); const bytes = Buffer.from('new movie'); await writeFile(request.output, bytes);

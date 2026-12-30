@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { after } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
 import { previewMotionMaximum } from '../desktop/motionscaper-native-maximum-ui.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
-const output = await mkdtemp(join(tmpdir(), 'motionscaper-max-preview-admission-'));
-after(async () => { await rm(output, { recursive: true, force: true }); });
+const output = await allocateTestTempDirectory('motionscaper-max-preview-admission-');
+after(async () => rm(output, { recursive: true, force: true }));
 type Application = Parameters<typeof previewMotionMaximum>[0];
 
 async function until(check: () => boolean) {

@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { MotionscaperLocaleSettings } from '../desktop/motionscaper-locale.ts';
 import { prepareMotionQualificationLocale } from '../desktop/motionscaper-qualification-locale.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('Motion qualification persists English in its fresh profile despite non-English system preferences', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'motion-qualification-locale-'));
+	const root = await allocateTestTempDirectory('motion-qualification-locale-');
 	context.after(() => rm(root, { recursive: true, force: true }));
 	const unseeded = new MotionscaperLocaleSettings(join(root, 'unseeded', 'locale-settings.json'));
 	assert.equal(await unseeded.load(['de-DE', 'fr-FR']), 'de');
@@ -23,7 +23,7 @@ test('Motion qualification persists English in its fresh profile despite non-Eng
 });
 
 test('Motion qualification refuses an existing profile without rewriting its locale or other state', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'motion-qualification-borrowed-locale-'));
+	const root = await allocateTestTempDirectory('motion-qualification-borrowed-locale-');
 	context.after(() => rm(root, { recursive: true, force: true }));
 	const profile = join(root, 'profile'), settingsPath = join(profile, 'locale-settings.json');
 	await new MotionscaperLocaleSettings(settingsPath).set('fr');
@@ -36,7 +36,7 @@ test('Motion qualification refuses an existing profile without rewriting its loc
 });
 
 test('Motion qualification refuses a profile path already occupied by a file', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'motion-qualification-locale-collision-'));
+	const root = await allocateTestTempDirectory('motion-qualification-locale-collision-');
 	context.after(() => rm(root, { recursive: true, force: true }));
 	await writeFile(join(root, 'profile'), 'existing file');
 	await assert.rejects(prepareMotionQualificationLocale(root), { code: 'EEXIST' });

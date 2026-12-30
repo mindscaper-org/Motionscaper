@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { chmod, cp, lstat, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { chmod, cp, lstat, mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { createPackage } from '@electron/asar';
@@ -12,6 +11,7 @@ import { createMotionscaperStageInventory, verifyMotionscaperDesktopStage, verif
 import { DESKTOP_CODEC_POLICY } from '../scripts/lib/desktop-codec-policy.mjs';
 import * as nativeContract from '../desktop/motionscaper-native-payload.ts';
 import * as signingOwner from '../scripts/lib/motionscaper-mac-signing.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 type Platform = 'darwin' | 'linux' | 'win32';
 type Execute = (command: string, args: readonly string[]) => Promise<void>;
@@ -45,7 +45,7 @@ function controlledBinary(platform: Platform): Buffer {
 }
 /** The production inventory/parser really admits the synthetic architecture fixture. */
 async function fixture(t: TestContext, platform: Platform = 'darwin', helper = true) {
-	const root = await mkdtemp(join(tmpdir(), 'motionscaper-mac-signing-')); t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await allocateTestTempDirectory('motionscaper-mac-signing-'); t.after(() => rm(root, { recursive: true, force: true }));
 	const stage = join(root, '.desktop-build'), resources = join(root, 'output/resources');
 	for (const directory of ['app/desktop', 'renderer', 'runtime', 'licenses']) await mkdir(join(stage, directory), { recursive: true });
 	for (const path of ['app/desktop/main.mjs', 'app/desktop/preload.cjs', 'app/desktop/product.json', 'app/package.json', 'renderer/index.html']) await writeFile(join(stage, path), path);

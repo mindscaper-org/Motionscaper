@@ -3,12 +3,13 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, mkdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 
 import { createFramescaperMediaHostBuildCommands, framescaperMediaHostBuildPaths } from '../native/framescaper-media-host/build/media-build-commands.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 interface Command {
 	readonly phase: string;
@@ -136,7 +137,7 @@ for (const target of ['win-x64', 'win-arm64', 'linux-x64', 'linux-arm64', 'mac-a
 for (const newline of ['\n', '\r\n']) {
 	test(`Windows FFmpeg flags adaptation changes only its unique directive and retains ${newline.length === 1 ? 'LF' : 'CRLF'} bytes and mode`, context => {
 		if (!cmakeAvailable) return context.skip('CMake is unavailable');
-		const directory = mkdtempSync(join(tmpdir(), 'motion-ffmpeg-flags-'));
+		const directory = allocateTestTempDirectorySync('motion-ffmpeg-flags-');
 		context.after(() => rmSync(directory, { recursive: true, force: true }));
 		const source = join(directory, 'original-configure');
 		const staged = join(directory, 'staged-configure');
@@ -159,7 +160,7 @@ for (const newline of ['\n', '\r\n']) {
 test('Windows FFmpeg authentic Bash filters retain -U for compilation and remove it only from link flags', context => {
 	if (!cmakeAvailable) return context.skip('CMake is unavailable');
 	if (spawnSync(bash, ['--version'], { encoding: 'utf8', timeout: 5000 }).status !== 0) return context.skip('Bash is unavailable');
-	const directory = mkdtempSync(join(tmpdir(), 'motion-ffmpeg-flags-shell-'));
+	const directory = allocateTestTempDirectorySync('motion-ffmpeg-flags-shell-');
 	context.after(() => rmSync(directory, { recursive: true, force: true }));
 	const file = join(directory, 'configure');
 	writeFileSync(file, fixture);
@@ -180,7 +181,7 @@ test('Windows FFmpeg authentic Bash filters retain -U for compilation and remove
 
 test('Windows FFmpeg flags adaptation refuses missing, malformed and mismatched SHA pins without mutation', context => {
 	if (!cmakeAvailable) return context.skip('CMake is unavailable');
-	const directory = mkdtempSync(join(tmpdir(), 'motion-ffmpeg-flags-sha-'));
+	const directory = allocateTestTempDirectorySync('motion-ffmpeg-flags-sha-');
 	context.after(() => rmSync(directory, { recursive: true, force: true }));
 	const file = join(directory, 'configure');
 	writeFileSync(file, fixture);
@@ -197,7 +198,7 @@ test('Windows FFmpeg flags adaptation refuses missing, malformed and mismatched 
 
 test('Windows FFmpeg flags adaptation refuses absent, repeated and modified authentic contexts without mutation', context => {
 	if (!cmakeAvailable) return context.skip('CMake is unavailable');
-	const directory = mkdtempSync(join(tmpdir(), 'motion-ffmpeg-flags-context-'));
+	const directory = allocateTestTempDirectorySync('motion-ffmpeg-flags-context-');
 	context.after(() => rmSync(directory, { recursive: true, force: true }));
 	const file = join(directory, 'configure');
 	for (const original of [
@@ -213,7 +214,7 @@ test('Windows FFmpeg flags adaptation refuses absent, repeated and modified auth
 
 test('Windows FFmpeg flags adaptation refuses mixed line endings without changing bytes', context => {
 	if (!cmakeAvailable) return context.skip('CMake is unavailable');
-	const directory = mkdtempSync(join(tmpdir(), 'motion-ffmpeg-flags-mixed-'));
+	const directory = allocateTestTempDirectorySync('motion-ffmpeg-flags-mixed-');
 	context.after(() => rmSync(directory, { recursive: true, force: true }));
 	const file = join(directory, 'configure');
 	const firstLineEnd = fixture.indexOf('\n');
@@ -227,7 +228,7 @@ test('Windows FFmpeg flags adaptation refuses mixed line endings without changin
 
 test('Windows FFmpeg flags adaptation requires an existing canonical regular configure file', context => {
 	if (!cmakeAvailable) return context.skip('CMake is unavailable');
-	const directory = mkdtempSync(join(tmpdir(), 'motion-ffmpeg-flags-path-'));
+	const directory = allocateTestTempDirectorySync('motion-ffmpeg-flags-path-');
 	context.after(() => rmSync(directory, { recursive: true, force: true }));
 	const file = join(directory, 'configure');
 	writeFileSync(file, fixture);

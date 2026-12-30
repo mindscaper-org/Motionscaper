@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createBrowserWebAssemblyAuthenticator } from '../scripts/lib/browser-webassembly-coverage.mjs';
 import test from 'node:test';
 import { extractJob } from './helpers/workflow-jobs.js';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('standard browser preparation builds every required product before validating sites', async () => {
 	const value = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')) as { scripts: Record<string, string> };
@@ -32,7 +32,7 @@ test('Motion linked browser coverage names its actual built origins and checkout
 });
 
 test('Motion coverage authenticates retained WASM against its own product, revision and exact bytes', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'motion-coverage-wasm-'));
+	const root = await allocateTestTempDirectory('motion-coverage-wasm-');
 	const origin = 'http://127.0.0.1:4346', sourceRevision = 'a'.repeat(40), bytes = Buffer.from([0, 97, 115, 109, 1, 0, 0, 0]);
 	const sha256 = createHash('sha256').update(bytes).digest('hex'), artifact = 'runtime/canvaskit.wasm';
 	try {

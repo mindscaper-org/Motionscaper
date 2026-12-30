@@ -1,16 +1,16 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { mkdtemp, open, readFile, rename, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { open, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { createMotionscaperFileAuthority } from '../desktop/motionscaper-file-authority.ts';
 import { replaceMotionSaveFile, type MotionSaveReplacementInput } from '../desktop/motion-save-file-replacement.ts';
 import { motionSaveJournalPath, readMotionSaveJournal } from '../desktop/motion-save-publication-journal.ts';
 import { motionSaveReplacementForTest } from './helpers/motionscaper-native-replacement.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('native Save uses its replacement port for preparation and rollback with the exact selected identities', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'motion-replacement-port-')), path = join(directory, 'saved.mscape');
+	const directory = await allocateTestTempDirectory('motion-replacement-port-'), path = join(directory, 'saved.mscape');
 	await writeFile(path, 'previous archive');
 	const replacements: MotionSaveReplacementInput[] = [];
 	const files = createMotionscaperFileAuthority({ chooseOpen: async () => path, chooseSave: async () => path }, {
@@ -34,7 +34,7 @@ test('native Save uses its replacement port for preparation and rollback with th
 });
 
 test('a refused replacement retains the prior archive and cancellation removes only its own candidate', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'motion-refused-replacement-')), path = join(directory, 'saved.mscape');
+	const directory = await allocateTestTempDirectory('motion-refused-replacement-'), path = join(directory, 'saved.mscape');
 	await writeFile(path, 'previous archive'); let calls = 0;
 	const files = createMotionscaperFileAuthority({ chooseOpen: async () => path, chooseSave: async () => path }, {
 		replaceFile: async input => { calls++; if (input.destination === path) throw new Error('Native replacement refused'); await rename(input.source, input.destination); },
@@ -50,7 +50,7 @@ test('a refused replacement retains the prior archive and cancellation removes o
 });
 
 for (const refuse of [false, true]) test(`selected-path restart recovery uses its own replacement port and preserves a refused fence: ${refuse}`, async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'motion-recovery-replacement-')), path = join(directory, 'saved.mscape');
+	const directory = await allocateTestTempDirectory('motion-recovery-replacement-'), path = join(directory, 'saved.mscape');
 	await writeFile(path, 'previous archive'); const dialogs = { chooseOpen: async () => path, chooseSave: async () => path };
 	const first = createMotionscaperFileAuthority(dialogs); let calls = 0;
 	const restarted = createMotionscaperFileAuthority(dialogs, { replaceFile: async input => {
@@ -74,7 +74,7 @@ for (const refuse of [false, true]) test(`selected-path restart recovery uses it
 });
 
 test('publication replaces an independently pinned pending journal through the native port without changing its old reader bytes', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'motion-pinned-journal-')), path = join(directory, 'saved.mscape');
+	const directory = await allocateTestTempDirectory('motion-pinned-journal-'), path = join(directory, 'saved.mscape');
 	await writeFile(path, 'previous archive'); const replacements: MotionSaveReplacementInput[] = [];
 	const backend = await motionSaveReplacementForTest();
 	const files = createMotionscaperFileAuthority({ chooseOpen: async () => path, chooseSave: async () => path }, {

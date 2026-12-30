@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createMotionscaperFileAuthority } from '../desktop/motionscaper-file-authority.ts';
 import { motionLaunchPaths } from '../desktop/motionscaper-launch-authority.ts';
@@ -16,6 +15,7 @@ import { MotionscaperDocumentSession } from '../src/motionscaper/editor-document
 import { createMotionscaperProjectStore } from '../src/motionscaper/editor-project-store.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { readMotionscaperNativeAepSource } from '../src/motionscaper/editor-native-aep-source.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const settings = { title: 'Native original', width: 32, height: 32, frameRate: { num: 30, den: 1 }, durationFrames: 2 };
 function fixture() {
@@ -32,7 +32,7 @@ function unreadable(name: string, release: () => Promise<void>): MotionDesktopAr
 }
 
 for (const name of ['Original.aep', 'Original.AEPX']) test(`native Adobe selection ${name} reads a native import file, releases once and preserves dirty history and bound Save`, async () => {
-	const root = await mkdtemp(join(tmpdir(), 'motion-native-ae-')), original = join(root, 'original.mscape'), adobe = join(root, name);
+	const root = await allocateTestTempDirectory('motion-native-ae-'), original = join(root, 'original.mscape'), adobe = join(root, name);
 	await writeFile(adobe, 'untouched Adobe source bytes');
 	let saveChoices = 0, reads = 0, binds = 0, releases = 0;
 	const authority = createMotionscaperFileAuthority({ chooseOpen: async () => adobe, chooseSave: async () => { saveChoices++; return original; } });

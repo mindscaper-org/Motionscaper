@@ -1,17 +1,17 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { startMotionSustainedSampler } from '../scripts/performance/motionscaper-sustained-sampler.ts';
 import { readMotionProcessIdentity } from '../scripts/performance/motionscaper-sustained-observation.ts';
 import type { MotionSustainedTelemetry } from '../scripts/performance/motionscaper-sustained-cdp.ts';
 import { motionCdpMemoryDetails } from '../scripts/performance/motionscaper-sustained-memory-details.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 const target = (): MotionSustainedTelemetry => ({ observedAt: new Date().toISOString(), monotonicMs: performance.now(), targetId: 'page', sessionId: 'session',
 	type: 'page', url: 'about:blank', usedHeapBytes: 1, totalHeapBytes: 2, heapDetails: motionCdpMemoryDetails({}), wasmCapacityBytes: [], workerName: '', workerFrames: 0, backend: null, revision: null });
 test('Motionscaper sustained sampler retains an in-flight sampling failure during stop', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'motion-sampler-'));
+	const directory = await allocateTestTempDirectory('motion-sampler-');
 	try {
 		let call = 0, entered!: () => void, reject!: (error: unknown) => void;
 		const sampling = new Promise<void>(resolve => { entered = resolve; });
@@ -24,7 +24,7 @@ test('Motionscaper sustained sampler retains an in-flight sampling failure durin
 	} finally { await rm(directory, { recursive: true, force: true }); }
 });
 test('Motionscaper sustained sampler refuses another target with the same worker name', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'motion-sampler-'));
+	const directory = await allocateTestTempDirectory('motion-sampler-');
 	try {
 		await assert.rejects(startMotionSustainedSampler({ phase: 'synthetic-worker', owner: await readMotionProcessIdentity(process.pid),
 			cdp: { sample: () => Promise.resolve([target(), { ...target(), type: 'worker', workerName: 'motionscaper-composition-preview', targetId: 'replacement', sessionId: 'new' }]) },
@@ -33,7 +33,7 @@ test('Motionscaper sustained sampler refuses another target with the same worker
 });
 
 test('Motionscaper sustained sampler pins worker revision/backend and refuses regressed frame delivery', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'motion-sampler-'));
+	const directory = await allocateTestTempDirectory('motion-sampler-');
 	try {
 		const worker = (): MotionSustainedTelemetry => ({ ...target(), type: 'worker', targetId: 'worker', sessionId: 'worker-session',
 			workerName: 'motionscaper-composition-preview', revision: 7, backend: 'worker-webgl2', workerFrames: 10 });
@@ -51,7 +51,7 @@ test('Motionscaper sustained sampler pins worker revision/backend and refuses re
 });
 
 test('Motionscaper sustained sampler retains process ownership when target telemetry rejects', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'motion-sampler-'));
+	const directory = await allocateTestTempDirectory('motion-sampler-');
 	try {
 		let retained = false;
 		const error = new Error('target observation failed');

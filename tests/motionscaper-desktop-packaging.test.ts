@@ -2,13 +2,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { execFileSync } from 'node:child_process';
-import { mkdtemp, mkdir, writeFile, rm, cp } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, writeFile, rm, cp } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createMotionscaperStageInventory, verifyMotionscaperDesktopStage, verifyMotionscaperPackagedResources } from '../scripts/lib/motionscaper-desktop-package.mjs';
 
 import { createPackage } from '@electron/asar';
 import { DESKTOP_CODEC_POLICY } from '../scripts/lib/desktop-codec-policy.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 interface BuilderConfiguration {
 	appId: string; productName: string; beforePack: string; fileAssociations: { ext: string | string[] }[];
@@ -29,7 +29,7 @@ test('Motionscaper packaging selects an independent shell, native policy, and pr
 });
 
 test('Motionscaper shell stage authenticates bytes and rejects undeclared native payloads', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'motionscaper-stage-'));
+	const root = await allocateTestTempDirectory('motionscaper-stage-');
 	try {
 		for (const directory of ['app/desktop', 'renderer', 'runtime', 'licenses']) await mkdir(join(root, directory), { recursive: true });
 		for (const file of ['app/desktop/main.mjs', 'app/desktop/preload.cjs', 'app/desktop/product.json', 'app/package.json', 'renderer/index.html']) {

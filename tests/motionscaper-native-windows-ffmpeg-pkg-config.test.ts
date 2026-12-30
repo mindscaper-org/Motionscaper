@@ -2,12 +2,13 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 
 import { createFramescaperMediaHostBuildCommands, framescaperMediaHostBuildPaths } from '../native/framescaper-media-host/build/media-build-commands.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 interface Command {
 	readonly phase: string;
@@ -58,7 +59,7 @@ for (const target of ['win-x64', 'win-arm64', 'linux-x64', 'linux-arm64', 'mac-a
 for (const newline of ['\n', '\r\n']) {
 	test(`Windows FFmpeg metadata retains non-link bytes, closure order and ${newline.length === 1 ? 'LF' : 'CRLF'} line endings`, context => {
 		if (!cmakeAvailable) return context.skip('CMake is unavailable');
-		const directory = mkdtempSync(join(tmpdir(), 'motion-ffmpeg-pc-'));
+		const directory = allocateTestTempDirectorySync('motion-ffmpeg-pc-');
 		context.after(() => rmSync(directory, { recursive: true, force: true }));
 		const header = ['# notice @copyright@ ${literal}; C:\\retained', 'Name: keep vpx.lib -libpath:literal', 'prefix=C:/kept path'];
 		const before = ['Libs: -L${libdir} -lavcodec -libpath:"C:/codec x264.lib sources" vpx.lib opus.lib libx264.lib x265.lib advapi32.lib ole32.lib user32.lib bcrypt.lib', 'Libs.private: -libpath:\'C:/zlib opus.lib sources\' zlib.lib'];
@@ -80,7 +81,7 @@ for (const newline of ['\n', '\r\n']) {
 
 test('Windows FFmpeg metadata refuses an absent, regular-file or empty metadata root', context => {
 	if (!cmakeAvailable) return context.skip('CMake is unavailable');
-	const directory = mkdtempSync(join(tmpdir(), 'motion-ffmpeg-pc-invalid-'));
+	const directory = allocateTestTempDirectorySync('motion-ffmpeg-pc-invalid-');
 	context.after(() => rmSync(directory, { recursive: true, force: true }));
 	const file = join(directory, 'file');
 	writeFileSync(file, 'retained');
@@ -96,7 +97,7 @@ test('MSVC links and runs the authentic codec canary through normalized CMake im
 	if (process.platform !== 'win32' || !metadata || !compiler || !ninja || !pkgConfig || !cmakeAvailable) {
 		return context.skip('Requires qualified Windows FFmpeg metadata/libraries and MSVC environment');
 	}
-	const directory = mkdtempSync(join(tmpdir(), 'motion-pc-msvc-'));
+	const directory = allocateTestTempDirectorySync('motion-pc-msvc-');
 	context.after(() => rmSync(directory, { recursive: true, force: true }));
 	const pc = join(directory, 'pc');
 	mkdirSync(pc);

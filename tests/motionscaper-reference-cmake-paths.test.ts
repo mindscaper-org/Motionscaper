@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, win32 } from 'node:path';
 import test from 'node:test';
 import { createMotionReferenceCompilePlan } from '../scripts/lib/motionscaper-reference-build-plan.ts';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const cmake = process.env.FRAMESCAPER_MEDIA_CMAKE || 'cmake';
 const probe = spawnSync(cmake, ['--version'], { encoding: 'utf8', timeout: 10_000, windowsHide: true });
@@ -30,7 +30,7 @@ for (const target of ['win-x64', 'win-arm64'] as const) {
 			MOTION_REFERENCE_INCLUDE_DIRECTORIES: installNames.map(name => `C:/native work/media-build/${name}/include`).join(';'),
 			MOTION_REFERENCE_LIBRARY_DIRECTORIES: installNames.map(name => `C:/native work/media-build/${name}/lib`).join(';'),
 		};
-		const directory = mkdtempSync(join(tmpdir(), 'motion-reference-cmake-paths-'));
+		const directory = allocateTestTempDirectorySync('motion-reference-cmake-paths-');
 		try {
 			const script = join(directory, 'round-trip.cmake');
 			// Exercise CMake's own generated RC file, whose quoted literal rejects raw \P.

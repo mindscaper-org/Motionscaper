@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { spawn } from 'node:child_process';
 import { pbkdf2 } from 'node:crypto';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { motionSustainedCommand } from '../scripts/performance/motionscaper-sustained-command.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 interface Identity { pid: number; startTicks: string }
 interface Receipt {
@@ -30,7 +30,7 @@ const descendant = `const fs=require('node:fs'); const fields=fs.readFileSync('/
 const parent = `require('node:child_process').spawn(process.execPath,['-e',process.argv[1],process.argv[2]],{stdio:'ignore'}); setInterval(()=>{},1000);`;
 
 test('Motionscaper sustained command timeout removes owned resistant descendants and leaves a foreign sibling alive', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'motion-command-')), childPath = join(directory, 'child.json');
+	const directory = await allocateTestTempDirectory('motion-command-'), childPath = join(directory, 'child.json');
 	const foreign = spawn(process.execPath, ['-e', 'setInterval(()=>{},1000)'], { stdio: 'ignore' });
 	const foreignClosed = new Promise<void>(resolve => foreign.once('close', () => resolve()));
 	try {
@@ -49,7 +49,7 @@ test('Motionscaper sustained command timeout removes owned resistant descendants
 });
 
 test('Motionscaper sustained command preserves actual nonzero and spawn failure closures', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'motion-command-'));
+	const directory = await allocateTestTempDirectory('motion-command-');
 	try {
 		await assert.rejects(motionSustainedCommand({ command: process.execPath, args: ['-e', 'process.stderr.write("actual failure");process.exit(7)'], cwd: directory, directory, id: 'nonzero' }), /Qualification command failed/);
 		const nonzero = JSON.parse(await readFile(join(directory, 'nonzero-command.json'), 'utf8')) as Receipt;
@@ -61,7 +61,7 @@ test('Motionscaper sustained command preserves actual nonzero and spawn failure 
 });
 
 test('Motionscaper sustained command admits an actual successful closure without signals', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'motion-command-'));
+	const directory = await allocateTestTempDirectory('motion-command-');
 	try {
 		const result = await motionSustainedCommand({ command: process.execPath, args: ['-e', 'process.stdout.write("bounded success")'], cwd: directory, directory, id: 'success' });
 		const receipt = JSON.parse(await readFile(result.receipt.path, 'utf8')) as Receipt;
@@ -71,7 +71,7 @@ test('Motionscaper sustained command admits an actual successful closure without
 });
 
 test('Motionscaper sustained command rejects a successful parent that abandons a live descendant', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'motion-command-')), childPath = join(directory, 'orphan.json');
+	const directory = await allocateTestTempDirectory('motion-command-'), childPath = join(directory, 'orphan.json');
 	try {
 		const source = parent.replace('setInterval(()=>{},1000);', 'setTimeout(()=>process.exit(0),200);');
 		await assert.rejects(motionSustainedCommand({ command: process.execPath, args: ['-e', source, descendant, childPath], cwd: directory, directory, id: 'orphan', timeoutMs: 4000 }), /Qualification command failed/);
@@ -84,7 +84,7 @@ test('Motionscaper sustained command rejects a successful parent that abandons a
 });
 
 test('Motionscaper sustained command retains output admission failure while cleaning descendants', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'motion-command-')), childPath = join(directory, 'overflow.json');
+	const directory = await allocateTestTempDirectory('motion-command-'), childPath = join(directory, 'overflow.json');
 	try {
 		const source = `${parent}setTimeout(()=>process.stdout.write(Buffer.alloc(70000,65)),250);`;
 		await assert.rejects(motionSustainedCommand({ command: process.execPath, args: ['-e', source, descendant, childPath], cwd: directory, directory, id: 'overflow', timeoutMs: 4000 }), /Qualification command failed/);
@@ -98,7 +98,7 @@ test('Motionscaper sustained command retains output admission failure while clea
 
 
 test('Motionscaper sustained command admits a fast real identity despite asynchronous file-I/O contention', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'motion-command-fast-'));
+	const directory = await allocateTestTempDirectory('motion-command-fast-');
 	// Queue fixed work on the file-I/O pool; the command itself remains an unchanged fast Node executable.
 	const occupied = Array.from({ length: 4 }, () => new Promise<void>((resolve, reject) => {
 		pbkdf2('fixed synthetic input', 'fixed synthetic salt', 500000, 32, 'sha256', error => error ? reject(error) : resolve());

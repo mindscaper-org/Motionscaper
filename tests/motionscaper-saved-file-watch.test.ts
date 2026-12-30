@@ -1,13 +1,13 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdtemp, writeFile, rm, symlink } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { writeFile, rm, symlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createMotionSavedFileAuthority } from '../desktop/motion-saved-file-authority.ts';
 import { replaceWatchedMotionFileForTest } from './helpers/motionscaper-native-replacement.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 async function fixture() {
-	const directory = await mkdtemp(join(tmpdir(), 'motionscaper-watch-')), path = join(directory, 'Selected.mscape');
+	const directory = await allocateTestTempDirectory('motionscaper-watch-'), path = join(directory, 'Selected.mscape');
 	await writeFile(path, 'saved-one'); const authority = createMotionSavedFileAuthority({ chooseFile: () => Promise.resolve(path) });
 	return { directory, path, authority, dispose: async () => { await authority.dispose(); await rm(directory, { recursive: true, force: true }); } };
 }
@@ -68,7 +68,7 @@ test('saved-file discovery wire refuses paths, accessors and invalid numeric or 
 	assert.throws(() => normalizeMotionSavedFileSnapshot(accessor), /data fields/u); assert.equal(invoked, false);
 });
 test('failed native watch cancellation keeps its closed capability available for an explicit cleanup retry', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'motionscaper-close-retry-')), path = join(directory, 'Selected.mscape'); await writeFile(path, 'retained'); let failClose = true;
+	const directory = await allocateTestTempDirectory('motionscaper-close-retry-'), path = join(directory, 'Selected.mscape'); await writeFile(path, 'retained'); let failClose = true;
 	const authority = createMotionSavedFileAuthority({ chooseFile: () => Promise.resolve(path), closeFile: async file => { if (failClose) throw new Error('Injected file close failure'); await file.close(); } });
 	try {
 		const selected = (await authority.select())!; await authority.poll({ watchId: selected.watchId, afterGeneration: 0 });

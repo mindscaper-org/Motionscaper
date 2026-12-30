@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { chmod, mkdtemp, rename, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { chmod, rename, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createMotionLayer, createMotionscaperProject } from '../src/motionscaper/editor-project.ts';
 import { motionColor, motionScalar, motionVector } from '../src/common/editor/motion-property.ts';
@@ -11,6 +10,7 @@ import { decodeMotionChannel } from '../src/common/editor/motion-surface.ts';
 import { verifyMotionAuthoredProject } from '../desktop/motionscaper-authored-reference.ts';
 import { motionAuthoredFileIdentity, verifyMotionAuthoredFileIdentity } from '../desktop/motionscaper-authored-identity.ts';
 import { finishMotionAuthoredQualification } from '../desktop/motionscaper-authored-lifecycle.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('Motionscaper authored title rejects changed saved opacity independently of reference pixels', () => {
 	const base = createMotionscaperProject({ id: 'authored', compositionId: 'main', title: 'Desktop authored title', width: 160, height: 96, durationFrames: 2 });
@@ -32,7 +32,7 @@ test('Motionscaper authored title rejects changed saved opacity independently of
 });
 
 test('Motionscaper authored decoder authority refuses changed executable bytes, inode, permissions and symlinks', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'motion-authored-decoder-'));
+	const directory = await allocateTestTempDirectory('motion-authored-decoder-');
 	try {
 		const path = join(directory, 'decoder'); await writeFile(path, 'original', { mode: 0o755 });
 		const initial = await motionAuthoredFileIdentity(path); await verifyMotionAuthoredFileIdentity(initial);

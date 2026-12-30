@@ -1,15 +1,15 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, writeFile, readFile, rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { loadDesktopNightlyTestsProductSitePlans } from '../scripts/lib/desktop-nightly-tests-product-sites.mjs';
 import { preserveDesktopNightlyTestsCoverageEvidence } from '../scripts/lib/desktop-nightly-tests-packaged-coverage.mjs';
 import { resolvePackagedProductExecutable } from '../scripts/lib/desktop-packaged-product-executable.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('desktop test artifacts include a third authenticated Motionscaper site and distinct origin', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'motionscaper-sites-'));
+	const root = await allocateTestTempDirectory('motionscaper-sites-');
 	try {
 		const products = ['soundscaper', 'framescaper', 'motionscaper'];
 		for (const [index, productId] of products.entries()) {
@@ -36,7 +36,7 @@ test('packaged Motionscaper executable selection never falls back to another pro
 });
 
 test('nightly evidence preserves the exact Motionscaper browser and packaged denominator', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'motionscaper-evidence-'));
+	const root = await allocateTestTempDirectory('motionscaper-evidence-');
 	try {
 		for (const product of ['soundscaper', 'framescaper', 'motionscaper']) {
 			for (const relative of [`sites/${product}/editor.js`, `sites/${product}-source-maps/editor.js.map`, `products/${product}/e2e-coverage/manifest.json`]) {

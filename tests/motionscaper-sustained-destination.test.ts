@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, open, readFile, rename, rm, symlink, type FileHandle } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, open, readFile, rename, rm, symlink, type FileHandle } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createContext, runInContext } from 'node:vm';
 import { crc32, deflateSync } from 'node:zlib';
@@ -11,6 +10,7 @@ import type { Page } from '@playwright/test';
 import { installMotionSustainedOpfs, readMotionSustainedDestination } from '../scripts/performance/motionscaper-sustained-opfs.ts';
 import { verifyMotionSustainedPng } from '../scripts/performance/motionscaper-sustained-png.ts';
 import { motionTarFileHeader, motionTarPadding } from '../src/common/editor/motion-tar.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const selection = { frames: 300 as const, projectId: 'sustained', compositionId: 'main', revisionDigest: 'a'.repeat(64) };
 function pngChunk(type: string, body: Uint8Array): Buffer {
@@ -40,7 +40,7 @@ async function archive(path: string, mode = 'valid', frames: 300 | 1200 = 300): 
 	} finally { await file.close(); }
 }
 test('Motion sustained TAR verification streams all exact frames and retains only first, middle and last PNGs', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'motion-sustained-tar-')); const path = join(root, 'sequence.tar');
+	const root = await allocateTestTempDirectory('motion-sustained-tar-'); const path = join(root, 'sequence.tar');
 	try {
 		for (const frames of [300, 1200] as const) {
 			await archive(path, 'valid', frames); const result = await verifyMotionSustainedPng(path, { ...selection, frames });
@@ -53,7 +53,7 @@ test('Motion sustained TAR verification streams all exact frames and retains onl
 });
 
 test('Motion sustained TAR refuses symlinks and a replaced parent pathname while the original file stays open', async t => {
-	const root = await mkdtemp(join(tmpdir(), 'motion-sustained-custody-'));
+	const root = await allocateTestTempDirectory('motion-sustained-custody-');
 	const current = join(root, 'current'), next = join(root, 'next'), path = join(current, 'sequence.tar');
 	try {
 		await mkdir(current); await mkdir(next); await archive(path); await archive(join(next, 'sequence.tar'));
@@ -72,7 +72,7 @@ test('Motion sustained TAR refuses symlinks and a replaced parent pathname while
 });
 
 test('Motion sustained OPFS transfer bounds each awaited read and removes a corrupt partial Node destination', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'motion-sustained-transfer-')); let corrupt = false, active = 0, maximum = 0, maximumRead = 0;
+	const root = await allocateTestTempDirectory('motion-sustained-transfer-'); let corrupt = false, active = 0, maximum = 0, maximumRead = 0;
 	const size = 180001;
 	const page = { async evaluate(_callback: unknown, request?: { name: string; offset: number; length: number }) {
 		if (!request) return { name: 'sequence.tar', suggestedName: 'actual.tar', bytes: size, writes: 3, maxOutstandingWrites: 1, closed: true, aborted: false, removed: false, events: ['close'] };
@@ -89,7 +89,7 @@ test('Motion sustained OPFS transfer bounds each awaited read and removes a corr
 	} finally { await rm(root, { recursive: true, force: true }); }
 });
 test('Motion sustained TAR refuses corrupt nonselected PNGs, headers, order, identity, truncation and trailing bytes', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'motion-sustained-invalid-'));
+	const root = await allocateTestTempDirectory('motion-sustained-invalid-');
 	try {
 		for (const mode of ['png', 'header', 'order', 'identity', 'truncated', 'trailing']) {
 			const path = join(root, mode); await archive(path, mode);
@@ -99,7 +99,7 @@ test('Motion sustained TAR refuses corrupt nonselected PNGs, headers, order, ide
 });
 
 test('Motion serialized OPFS adapter awaits one real file write, records close, and abort removes its owned file', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'motion-sustained-opfs-')); let active = 0, maximum = 0, directoryCreated = false;
+	const root = await allocateTestTempDirectory('motion-sustained-opfs-'); let active = 0, maximum = 0, directoryCreated = false;
 	const removed: string[] = [];
 	let releaseOpen!: () => void, startedOpen!: () => void;
 	const opening = new Promise<void>(resolve => { startedOpen = resolve; }), allowOpen = new Promise<void>(resolve => { releaseOpen = resolve; });

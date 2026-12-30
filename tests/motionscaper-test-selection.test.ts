@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -12,9 +11,10 @@ import {
 import {
 	assertPlan, ordinaryBrowserProductSitePlan, siteFor,
 } from '../scripts/lib/browser-product-site-plan.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 test('Motionscaper tests have a selectable owner and retain cross-product ownership', () => {
-	const root = mkdtempSync(join(tmpdir(), 'motionscaper-test-selection-'));
+	const root = allocateTestTempDirectorySync('motionscaper-test-selection-');
 	try {
 		mkdirSync(join(root, 'tests'));
 		const motion = join(root, 'tests', 'composition.test.ts');

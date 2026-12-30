@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { createMotionscaperFileAuthority } from '../desktop/motionscaper-file-authority.ts';
@@ -18,6 +17,7 @@ import { beginMotionscaperDesktopSave } from '../src/motionscaper/desktop-file-a
 import { readMotionSaveJournal } from '../desktop/motion-save-publication-journal.ts';
 import { createMotionscaperOpaqueArchive } from './helpers/motionscaper-opaque-archive.ts';
 import type { MotionscaperOpaqueArchive } from '../src/motionscaper/editor-opaque-archive.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 // Teardown removes only this isolated fake database's reservations, even when a regression fails.
 async function clearTestReservations(factory: IDBFactory) {
@@ -32,7 +32,7 @@ async function clearTestReservations(factory: IDBFactory) {
 }
 
 test('an interrupted first native Save can reconcile through Save when rollback leaves no archive to reopen', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'motion-first-save-restart-')), path = join(directory, 'first.mscape');
+	const directory = await allocateTestTempDirectory('motion-first-save-restart-'), path = join(directory, 'first.mscape');
 	const factory = createInstrumentedIndexedDB() as unknown as IDBFactory; let now = 1000;
 	const original = createMotionscaperProjectStore({ indexedDB: factory, now: () => now });
 	const project = createMotionscaperProject({ id: 'first-save', compositionId: 'main', title: 'Recoverable draft' });
@@ -60,7 +60,7 @@ test('an interrupted first native Save can reconcile through Save when rollback 
 });
 
 test('reopening a rolled-back Save As reconciles its transaction owner while retaining the different original project', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'motion-save-as-restart-')), path = join(directory, 'original.mscape');
+	const directory = await allocateTestTempDirectory('motion-save-as-restart-'), path = join(directory, 'original.mscape');
 	const factory = createInstrumentedIndexedDB() as unknown as IDBFactory; let now = 1000;
 	const original = createMotionscaperProjectStore({ indexedDB: factory, now: () => now });
 	const before = createMotionscaperProject({ id: 'file-owner', compositionId: 'a', title: 'Original file' });
@@ -91,7 +91,7 @@ test('reopening a rolled-back Save As reconciles its transaction owner while ret
 });
 
 test('reopening a published Save finalizes its reserved revision once without republishing archive bytes', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'motion-published-save-restart-')), path = join(directory, 'published.mscape');
+	const directory = await allocateTestTempDirectory('motion-published-save-restart-'), path = join(directory, 'published.mscape');
 	const factory = createInstrumentedIndexedDB() as unknown as IDBFactory; let now = 1000;
 	const original = createMotionscaperProjectStore({ indexedDB: factory, now: () => now });
 	const restarted = createMotionscaperProjectStore({ indexedDB: factory, now: () => now });
@@ -121,7 +121,7 @@ test('reopening a published Save finalizes its reserved revision once without re
 });
 
 test('Save Copy recovers a published copy without a local reservation and retains retryable ACK cleanup without changing the document', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'motion-published-copy-restart-')), path = join(directory, 'copy.mscape');
+	const directory = await allocateTestTempDirectory('motion-published-copy-restart-'), path = join(directory, 'copy.mscape');
 	const factory = createInstrumentedIndexedDB() as unknown as IDBFactory;
 	const store = createMotionscaperProjectStore({ indexedDB: factory }), session = new MotionscaperDocumentSession(store);
 	const dialogs = { chooseOpen: async () => path, chooseSave: async () => path };
@@ -154,7 +154,7 @@ test('Save Copy recovers a published copy without a local reservation and retain
 });
 
 test('reopening a rolled-back overwrite of a foreign archive reconciles its Motion owner before entering read-only custody', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'motion-foreign-save-restart-')), path = join(directory, 'foreign.mscape');
+	const directory = await allocateTestTempDirectory('motion-foreign-save-restart-'), path = join(directory, 'foreign.mscape');
 	const factory = createInstrumentedIndexedDB() as unknown as IDBFactory; let now = 1000;
 	const original = createMotionscaperProjectStore({ indexedDB: factory, now: () => now });
 	const restarted = createMotionscaperProjectStore({ indexedDB: factory, now: () => now });

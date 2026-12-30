@@ -2,19 +2,19 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 import { stageMotionscaperNativePayload } from '../scripts/lib/motionscaper-native-staging.ts';
 import { createMotionscaperStageInventory } from '../scripts/lib/motionscaper-desktop-package.mjs';
 import { verifyMotionscaperNativeBuildResult } from '../scripts/lib/motionscaper-native-build-result.ts';
 import { MOTION_NATIVE_PRECISION, MOTION_NATIVE_SELF_TEST } from '../scripts/lib/motionscaper-native-build.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const root = resolve('.');
 const digest = (bytes: string | Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 async function fixture() {
-	const directory = await mkdtemp(join(tmpdir(), 'motionscaper-native-result-'));
+	const directory = await allocateTestTempDirectory('motionscaper-native-result-');
 	const binary = Buffer.alloc(64); binary.set([0x7f, 0x45, 0x4c, 0x46, 2, 1, 1]); binary.writeUInt16LE(62, 18);
 	const notices = `${await readFile(join(root, 'native/motionscaper-media-host/THIRD_PARTY_NOTICES.md'), 'utf8')}\n\n${await readFile(join(root, 'native/framescaper-media-host/THIRD_PARTY_NOTICES.md'), 'utf8')}`;
 	const revision = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).stdout.trim();
@@ -61,7 +61,7 @@ await test('Motionscaper native artifact rechecks source, target, payload closur
 });
 
 await test('Motionscaper staging admits exactly its verified native helper and retains codec notices', async () => {
-	const { directory } = await fixture(); const staged = await mkdtemp(join(tmpdir(), 'motionscaper-native-stage-'));
+	const { directory } = await fixture(); const staged = await allocateTestTempDirectory('motionscaper-native-stage-');
 	try {
 		for (const path of ['app/desktop', 'renderer', 'runtime']) await mkdir(join(staged, path), { recursive: true });
 		for (const path of ['app/desktop/main.mjs', 'app/desktop/preload.cjs', 'app/desktop/product.json', 'app/package.json', 'renderer/index.html']) await writeFile(join(staged, path), 'fixture');

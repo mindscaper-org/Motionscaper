@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
-import { existsSync, mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { setImmediate } from 'node:timers/promises';
 import test, { type TestContext } from 'node:test';
@@ -12,6 +11,7 @@ import { ownCoverageSessionListeners } from '../scripts/lib/browser-coverage-cle
 import { createBrowserCoverageCollector } from '../scripts/lib/browser-coverage-profile.mjs';
 import { createBrowserServiceWorkerCoverageCollector } from '../scripts/lib/browser-service-worker-coverage.mjs';
 import { NAVIGATION_COVERAGE_CHECKPOINT_URL } from '../scripts/lib/navigation-coverage-checkpoint.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 test('a failed page start releases the persistent browser and context listener', async t => {
 	const failure = new Error('page profiler startup');
@@ -128,7 +128,7 @@ test('shared session cleanup removes duplicate owned registrations without remov
 });
 
 function fixture(t: TestContext, pages: FakePage[], worker?: FakeSession) {
-	const directory = mkdtempSync(join(tmpdir(), 'motionscaper-coverage-cleanup-'));
+	const directory = allocateTestTempDirectorySync('motionscaper-coverage-cleanup-');
 	t.after(() => rmSync(directory, { recursive: true, force: true }));
 	const root = Object.assign(new EventEmitter(), { createChildSession() { return new FakeSession(); } });
 	const original = root.createChildSession;

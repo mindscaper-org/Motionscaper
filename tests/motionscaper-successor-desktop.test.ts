@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, writeFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { FRAMESCAPER_SUCCESSOR_DESKTOP, framescaperSuccessorDesktopEnvironment, framescaperSuccessorDesktopDocumentUrl, normalizeFramescaperSuccessorDesktopMetadata } from '../desktop/framescaper-successor-contract.ts';
 import { createIsolatedRendererProtocolHandler } from '../desktop/isolated-renderer-protocol.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 test('Motion link consumer desktop profile isolates the explicit successor owner from baseline native authority', () => {
 	const profile = FRAMESCAPER_SUCCESSOR_DESKTOP;
 	assert.equal(profile.appId, 'org.framescaper.successor.desktop'); assert.equal(profile.partition, 'persist:framescaper-successor-v2'); assert.equal(profile.origin, 'framescaper-successor-app://bundle');
@@ -18,7 +18,7 @@ test('Motion link consumer desktop profile isolates the explicit successor owner
 	for (const url of ['framescaper-app://bundle/', 'motionscaper-app://bundle/', `${profile.origin}/assets/index.html`, `${profile.origin}/?foreign=1`, `${profile.origin}/composition-link-bridge.html`]) assert.equal(framescaperSuccessorDesktopDocumentUrl(url), false, url);
 });
 test('Motion successor renderer mount permits only its own confined origin with no external runtime authority', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'motionscaper-successor-protocol-')); try {
+	const root = await allocateTestTempDirectory('motionscaper-successor-protocol-'); try {
 		await mkdir(join(root, 'embed/en'), { recursive: true }); await writeFile(join(root, 'embed/en/index.html'), '<script>window.local = true</script>');
 		const handler = createIsolatedRendererProtocolHandler(root, FRAMESCAPER_SUCCESSOR_DESKTOP.scheme), response = await handler(new Request(`${FRAMESCAPER_SUCCESSOR_DESKTOP.origin}/embed/en/`));
 		assert.equal(response.status, 200); assert.match(response.headers.get('Content-Security-Policy')!, /connect-src 'self' blob:/u); assert.equal(response.headers.get('Cross-Origin-Opener-Policy'), 'same-origin');

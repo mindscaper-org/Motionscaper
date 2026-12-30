@@ -2,14 +2,14 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
 import * as driver from '../native/framescaper-media-host/build/recipe-driver.mjs';
 import { collectBoostHeaderClosure, collectExtractedSourceTree } from '../native/framescaper-media-host/build/source-authentication.mjs';
 import { sourcePins } from './helpers/framescaper-native-host-build-fixture.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 interface TreePin { readonly algorithm: string; readonly fileCount: number; readonly sha256: string; readonly roots?: readonly string[] }
 interface SourcePin { readonly path: string; readonly byteLength: number; readonly sha256: string }
@@ -32,7 +32,7 @@ const sha256 = (value: Uint8Array) => createHash('sha256').update(value).digest(
 const treePin = (tree: TreePin): TreePin => ({ algorithm: tree.algorithm, fileCount: tree.fileCount, sha256: tree.sha256, ...(tree.roots ? { roots: tree.roots } : {}) });
 
 function fixture(context: TestContext) {
-	const root = mkdtempSync(join(tmpdir(), 'motionscaper-libvpx-staging-'));
+	const root = allocateTestTempDirectorySync('motionscaper-libvpx-staging-');
 	context.after(() => rmSync(root, { recursive: true, force: true }));
 	const actual = resolve(import.meta.dirname, '..');
 	const repositoryRoot = join(root, 'repository');

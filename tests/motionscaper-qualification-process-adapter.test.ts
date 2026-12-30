@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { mkdtemp, realpath, rm } from 'node:fs/promises';
+import { realpath, rm } from 'node:fs/promises';
 import { syncBuiltinESMExports } from 'node:module';
-import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { createMotionQualificationNative } from '../desktop/motionscaper-qualification-native.ts';
 import { motionQualificationProcessIdentity, type MotionQualificationOwner } from '../desktop/motionscaper-qualification-policy.ts';
 import { selectMotionOwnedProcesses } from '../scripts/performance/motionscaper-sustained-process.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('Native process adaptation retains descendants and orphan births while refusing recycled PIDs', () => {
 	const owner = (pid: number, parent: number, birth: string): MotionQualificationOwner => ({
@@ -22,8 +22,8 @@ test('Native process adaptation retains descendants and orphan births while refu
 });
 
 test('Linux qualification observer retains the actual process parent and executable identity', { skip: process.platform !== 'linux' }, async context => {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'motion-native-observer-')));
-	context.after(async () => { await rm(directory, { recursive: true, force: true }); });
+	const directory = await realpath(await allocateTestTempDirectory('motion-native-observer-'));
+	context.after(async () => rm(directory, { recursive: true, force: true }));
 	const native = await createMotionQualificationNative(resolve(import.meta.dirname, '..'), directory);
 	const current = await native.inspect(process.pid);
 	assert.ok(current);
@@ -42,7 +42,7 @@ function processStat(state = 'S', birth = child.birth, parent = child.parent): s
 function procError(code: string): Error { return Object.assign(new Error(`${code}: synthetic /proc read`), { code }); }
 async function observer(context: TestContext, readStat: () => string, readExecutable: () => string,
 	readNames: () => readonly string[] | Promise<readonly string[]> = () => [String(child.pid)]) {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'motion-native-race-')));
+	const directory = await realpath(await allocateTestTempDirectory('motion-native-race-'));
 	context.after(async () => { context.mock.restoreAll(); syncBuiltinESMExports(); await rm(directory, { recursive: true, force: true }); });
 	const native = await createMotionQualificationNative(resolve(import.meta.dirname, '..'), directory);
 	context.mock.method(fs.promises, 'readFile', (path: fs.PathLike, encoding: unknown) => {

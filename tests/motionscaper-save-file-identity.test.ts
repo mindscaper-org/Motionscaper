@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { type BigIntStats } from 'node:fs';
-import { lstat, mkdir, mkdtemp, rename, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { lstat, mkdir, rename, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { assertMotionSaveDirectory, captureMotionSaveDirectory } from '../desktop/motion-save-publication-journal.ts';
 import { motionSaveFingerprint, sameMotionSaveFile } from '../desktop/motion-save-file-identity.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 async function details(overrides: Partial<BigIntStats> = {}): Promise<BigIntStats> {
 	return Object.assign(await lstat(import.meta.filename, { bigint: true }), {
@@ -17,8 +17,8 @@ async function details(overrides: Partial<BigIntStats> = {}): Promise<BigIntStat
 }
 
 test('selected Motion Save directories retain exact filesystem IDs and reject directory replacement', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'motion-save-identity-'));
-	context.after(async () => { await rm(root, { recursive: true, force: true }); });
+	const root = await allocateTestTempDirectory('motion-save-identity-');
+	context.after(async () => rm(root, { recursive: true, force: true }));
 	const directory = join(root, 'selected'); await mkdir(directory);
 	const path = join(directory, 'saved.mscape'), stat = await lstat(directory, { bigint: true });
 	const identity = await captureMotionSaveDirectory(path);

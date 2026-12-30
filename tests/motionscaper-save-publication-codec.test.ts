@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { motionSaveJournalPath, readMotionSaveJournal, writeMotionSaveJournal } from '../desktop/motion-save-publication-journal.ts';
 import { decodeMotionSaveJournal, encodeMotionSaveJournal, type MotionSaveJournal } from '../desktop/motion-save-publication-codec.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const legacy = {
 	format: 'motionscaper-save-publication', version: 1,
@@ -27,8 +27,8 @@ function sealed(journal: unknown) {
 	return { journal, checksum: createHash('sha256').update(JSON.stringify(journal)).digest('hex') };
 }
 async function fixture(context: TestContext, envelope: unknown) {
-	const directory = await mkdtemp(join(tmpdir(), 'motion-journal-codec-')), path = join(directory, 'saved.mscape');
-	context.after(async () => { await rm(directory, { recursive: true, force: true }); });
+	const directory = await allocateTestTempDirectory('motion-journal-codec-'), path = join(directory, 'saved.mscape');
+	context.after(async () => rm(directory, { recursive: true, force: true }));
 	await writeFile(motionSaveJournalPath(path), JSON.stringify(envelope), { flag: 'wx' });
 	return path;
 }

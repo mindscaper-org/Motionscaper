@@ -1,16 +1,16 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { createMotionscaperFileAuthority } from '../desktop/motionscaper-file-authority.ts';
 import { MOTIONSCAPER_FILE_CHUNK_BYTES } from '../src/motionscaper/desktop-file-contract.ts';
 import { ACCEPTED_PROJECT_FILE_EXTENSIONS } from '../src/common/project-file-extensions.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('Motionscaper file capabilities retain paths in main and replace a bound archive only at commit', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'motionscaper-files-'));
+	const root = await allocateTestTempDirectory('motionscaper-files-');
 	const path = join(root, 'project.mscape'); await writeFile(path, 'old archive');
 	let dialogs = 0;
 	const files = createMotionscaperFileAuthority({ chooseOpen: async () => path, chooseSave: async () => { dialogs += 1; return path; } });
@@ -33,7 +33,7 @@ test('Motionscaper file capabilities retain paths in main and replace a bound ar
 });
 
 test('normal native Save of legacy or foreign-suffixed Motion input chooses .mscape and preserves its original', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'motionscaper-file-suffix-'));
+	const root = await allocateTestTempDirectory('motionscaper-file-suffix-');
 	try {
 		for (const extension of ACCEPTED_PROJECT_FILE_EXTENSIONS.filter(value => value !== '.mscape')) {
 			const original = join(root, `original${extension.toUpperCase()}`), destination = join(root, 'saved.mscape');
@@ -65,7 +65,7 @@ test('normal native Save of legacy or foreign-suffixed Motion input chooses .msc
 });
 
 test('cancelled or conflicting saves preserve the destination and refuse invalid chunk capabilities', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'motionscaper-file-conflict-'));
+	const root = await allocateTestTempDirectory('motionscaper-file-conflict-');
 	const path = join(root, 'archive.mscape'); await writeFile(path, 'original');
 	let cancelDialog = true;
 	const files = createMotionscaperFileAuthority({ chooseOpen: async () => path, chooseSave: async () => cancelDialog ? null : path });
@@ -103,7 +103,7 @@ test('native Save suggestions replace only terminal shared suffixes after saniti
 });
 
 test('native Save Copy commits an independent file while normal Save retains its original binding', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'motionscaper-file-copy-'));
+	const root = await allocateTestTempDirectory('motionscaper-file-copy-');
 	const original = join(root, 'original.mscape'); const copy = join(root, 'copy.mscape');
 	await writeFile(original, 'original'); let destination = original;
 	const files = createMotionscaperFileAuthority({ chooseOpen: async () => original, chooseSave: async () => destination });
@@ -125,7 +125,7 @@ test('native Save Copy commits an independent file while normal Save retains its
 
 test('desktop archive adapter splits bounded chunks and exposes commit only after a complete stream', async () => {
 	const { beginMotionscaperDesktopSave, selectMotionscaperDesktopArchive } = await import('../src/motionscaper/desktop-file-adapter.ts');
-	const root = await mkdtemp(join(tmpdir(), 'motionscaper-file-adapter-'));
+	const root = await allocateTestTempDirectory('motionscaper-file-adapter-');
 	const path = join(root, 'saved.mscape');
 	const files = createMotionscaperFileAuthority({ chooseOpen: async () => path, chooseSave: async () => path });
 	try {

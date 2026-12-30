@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { access, mkdtemp, readFile, readdir, rm, stat } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { access, readFile, readdir, rm, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { requireMotionAuthoredAggregateTarget, runMotionAuthoredAggregate } from '../scripts/lib/motionscaper-authored-aggregate.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('Motion authored aggregate admits both declared Linux architectures and every own native target', () => {
 	for (const target of ['linux-x64', 'linux-arm64', 'win-x64', 'win-arm64', 'mac-arm64']) {
@@ -16,7 +16,7 @@ test('Motion authored aggregate admits both declared Linux architectures and eve
 });
 
 test('Motion aggregate authored phase owns short private runtime paths and the unchanged standalone command', async () => {
-	const output = await mkdtemp(join(tmpdir(), 'motion-aggregate-test-'));
+	const output = await allocateTestTempDirectory('motion-aggregate-test-');
 	const inherited = { DISPLAY: ':777', TMPDIR: '/inherited/tmp', XDG_RUNTIME_DIR: '/inherited/xdg' };
 	let runtime = '';
 	try {
@@ -40,7 +40,7 @@ test('Motion aggregate authored phase owns short private runtime paths and the u
 });
 
 test('Motion aggregate authored failure retains owned runtime evidence and the original command failure', async () => {
-	const output = await mkdtemp(join(tmpdir(), 'motion-aggregate-failure-')); const error = new Error('Owned child failed'); let runtime = '';
+	const output = await allocateTestTempDirectory('motion-aggregate-failure-'); const error = new Error('Owned child failed'); let runtime = '';
 	try {
 		await assert.rejects(runMotionAuthoredAggregate('/checkout', output, { DISPLAY: ':778' }, async options => {
 			runtime = options.env!.TMPDIR!.slice(0, -4); throw error;
@@ -52,7 +52,7 @@ test('Motion aggregate authored failure retains owned runtime evidence and the o
 });
 
 test('Motion aggregate authored phase refuses an absent owned X11 display before creating output', async () => {
-	const output = await mkdtemp(join(tmpdir(), 'motion-aggregate-display-'));
+	const output = await allocateTestTempDirectory('motion-aggregate-display-');
 	try {
 		await assert.rejects(runMotionAuthoredAggregate('/checkout', output, {}), /X11 display/u);
 		assert.deepEqual(await readdir(output), []);
@@ -60,7 +60,7 @@ test('Motion aggregate authored phase refuses an absent owned X11 display before
 });
 
 for (const target of ['win-arm64', 'mac-arm64'] as const) test(`Motion aggregate ${target} keeps native host environment and the full authored command`, async () => {
-	const output = await mkdtemp(join(tmpdir(), 'motion-aggregate-native-'));
+	const output = await allocateTestTempDirectory('motion-aggregate-native-');
 	const inherited = { TEMP: '/native/temp', TMPDIR: '/native/tmp', XDG_RUNTIME_DIR: '/untouched' };
 	try {
 		const result = await runMotionAuthoredAggregate('/checkout', output, inherited, async options => {

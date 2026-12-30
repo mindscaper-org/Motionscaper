@@ -2,14 +2,14 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createMotionscaperFileAuthority } from '../desktop/motionscaper-file-authority.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { createMotionscaperProjectStore } from '../src/motionscaper/editor-project-store.ts';
 import { MotionscaperDocumentSession } from '../src/motionscaper/editor-document-session.ts';
 import { openMotionscaperDesktopProject, writeMotionscaperDesktopProject } from '../src/motionscaper/editor-document-desktop.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 function fixture() {
 	const store = createMotionscaperProjectStore({ indexedDB: createInstrumentedIndexedDB() as unknown as IDBFactory });
@@ -18,7 +18,7 @@ function fixture() {
 const settings = { title: 'Native project', width: 128, height: 72, frameRate: { num: 30, den: 1 }, durationFrames: 30 };
 
 test('native document workflow streams a verified archive, binds opened files and preserves cancelled draft publication', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'motionscaper-native-document-')); const path = join(root, 'native.mscape');
+	const root = await allocateTestTempDirectory('motionscaper-native-document-'); const path = join(root, 'native.mscape');
 	let savePath = path; let cancelled = true; let bound = 0; let released = 0;
 	const authority = createMotionscaperFileAuthority({ chooseSave: async () => cancelled ? null : savePath, chooseOpen: async () => path });
 	const files = { ...authority, bindOpened: async (request: Parameters<typeof authority.bindOpened>[0]) => { bound += 1; await authority.bindOpened(request); },
@@ -52,7 +52,7 @@ test('native document workflow streams a verified archive, binds opened files an
 });
 
 test('native Save checks the document fence before file commit and keeps the prior file after ownership loss', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'motionscaper-fenced-native-')), path = join(root, 'native.mscape');
+	const root = await allocateTestTempDirectory('motionscaper-fenced-native-'), path = join(root, 'native.mscape');
 	const authority = createMotionscaperFileAuthority({ chooseSave: async () => path, chooseOpen: async () => path });
 	const { store, session } = fixture(); let releaseDuringWrite = false;
 	const files = { ...authority, write: async (input: Parameters<typeof authority.write>[0]) => {

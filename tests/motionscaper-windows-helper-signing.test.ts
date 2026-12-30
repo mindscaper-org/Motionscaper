@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { lstat, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { lstat, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 // The supported entry point initializes this package's interdependent CommonJS classes.
 import { WinPackager } from 'app-builder-lib';
 import type { WindowsConfiguration } from 'app-builder-lib/out/options/winOptions.js';
 import { DO_NOT_USE_HARD_LINKS, FileCopier, type FileTransformer } from 'builder-util/out/fs.js';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 interface Configuration { win: WindowsConfiguration }
 interface ControlledOwner {
@@ -57,7 +57,7 @@ test('Motion Windows helper is excluded by the installed builder even when defau
 });
 
 test('installed extra-resource copier leaves the admitted Motion helper intact and signs other destination executables', async t => {
-	const root = await mkdtemp(join(tmpdir(), 'motionscaper-win-signing-')); t.after(() => rm(root, { recursive: true, force: true }));
+	const root = await allocateTestTempDirectory('motionscaper-win-signing-'); t.after(() => rm(root, { recursive: true, force: true }));
 	const source = join(root, 'source'), output = join(root, 'package'); await mkdir(source); await mkdir(output);
 	const signed: string[] = [], owner = installedOwner(configuration('motionscaper').win, signed);
 	const transformer = extraFilesTransformer(owner, output); assert.ok(transformer);

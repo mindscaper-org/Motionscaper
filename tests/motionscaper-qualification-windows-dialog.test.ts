@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 import { createMotionQualificationNative, type MotionNativeLaunch } from '../desktop/motionscaper-qualification-native.ts';
 import { motionQualificationChooserRequest } from '../desktop/motionscaper-qualification-policy.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const root = resolve(import.meta.dirname, '..');
 const interactive = process.platform === 'win32' && process.env.SCAPE_TEST_OWNED_NATIVE_DIALOG === '1';
@@ -47,7 +47,7 @@ try {
 
 test('A real owned Windows file dialog nested beneath its main window accepts only the granted input',
 	{ skip: !interactive, timeout: 90000 }, async context => {
-		const directory = await mkdtemp(join(tmpdir(), 'motionscaper-owned-dialog-'));
+		const directory = await allocateTestTempDirectory('motionscaper-owned-dialog-');
 		const retained: { launch?: MotionNativeLaunch } = {};
 		let passed = false;
 		context.after(async () => {

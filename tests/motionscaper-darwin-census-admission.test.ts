@@ -2,17 +2,17 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { constants } from 'node:os';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { after, before, test } from 'node:test';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const execute = promisify(execFile), supported = process.platform === 'linux';
 let directory = '', executable = '';
 before(async () => {
 	if (!supported) return;
-	directory = await mkdtemp(join(tmpdir(), 'motion-darwin-census-')); executable = join(directory, 'census-fixture');
+	directory = await allocateTestTempDirectory('motion-darwin-census-'); executable = join(directory, 'census-fixture');
 	const fixture = resolve(import.meta.dirname, 'fixtures/motionscaper-darwin-census');
 	await execute('cc', ['-std=c11', '-D_GNU_SOURCE', '-Wall', '-Wextra', '-Werror', `-I${fixture}`,
 		`-DMOTION_DARWIN_CONTROLLER_SOURCE=${JSON.stringify(resolve(import.meta.dirname, '../scripts/lib/motionscaper-qualification-process-darwin.c'))}`,

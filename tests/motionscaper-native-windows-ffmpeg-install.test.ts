@@ -2,11 +2,12 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, isAbsolute, join } from 'node:path';
 import test from 'node:test';
 import { createFramescaperMediaHostBuildCommands, framescaperMediaHostBuildPaths } from '../native/framescaper-media-host/build/media-build-commands.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 type Target = 'win-x64' | 'win-arm64' | 'linux-x64' | 'linux-arm64' | 'mac-arm64';
 interface Command {
@@ -78,7 +79,7 @@ test('Motion quiet FFmpeg header installation completes through real native Make
 		assert.ok(portable(dirname(shell)).toLowerCase().endsWith('/git/usr/bin'), 'Use direct Git usr/bin/bash.exe');
 		for (const executable of [make, shell]) assert.ok(lstatSync(executable).isFile() && !lstatSync(executable).isSymbolicLink());
 	}
-	const root = mkdtempSync(join(tmpdir(), 'motion-ffmpeg-install-'));
+	const root = allocateTestTempDirectorySync('motion-ffmpeg-install-');
 	context.after(() => rmSync(root, { recursive: true, force: true }));
 	const source = join(root, 'external-cache', 'ffmpeg-9.0.1-source');
 	const work = join(root, 'work');

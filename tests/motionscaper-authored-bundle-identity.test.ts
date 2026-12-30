@@ -1,13 +1,13 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, realpath, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { motionAuthoredBundleIdentity } from '../desktop/motionscaper-authored-bundle-identity.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('Mac bundle custody retains internal framework symlinks and their destination bytes', async () => {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'motion-bundle-')));
+	const directory = await realpath(await allocateTestTempDirectory('motion-bundle-'));
 	try {
 		await mkdir(join(directory, 'Framework.framework', 'Versions', 'A'), { recursive: true });
 		await writeFile(join(directory, 'Framework.framework', 'Versions', 'A', 'Framework'), 'framework bytes');
@@ -22,7 +22,7 @@ test('Mac bundle custody retains internal framework symlinks and their destinati
 });
 
 test('Mac bundle custody rejects a symlink escaping the authenticated package container', async () => {
-	const directory = await realpath(await mkdtemp(join(tmpdir(), 'motion-bundle-escape-')));
+	const directory = await realpath(await allocateTestTempDirectory('motion-bundle-escape-'));
 	try {
 		await mkdir(join(directory, 'package')); await writeFile(join(directory, 'outside'), 'foreign bytes');
 		await symlink('../outside', join(directory, 'package', 'Framework'));

@@ -1,15 +1,15 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { buildMotionReleaseWebArtifact, verifyMotionReleaseWebBuild } from '../scripts/lib/motionscaper-release-web-build.ts';
 import { readProductReleaseLinesSync } from '../scripts/lib/product-release-lines.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 async function fixture() {
-	const root = await mkdtemp(join(tmpdir(), 'motionscaper-web-build-'));
+	const root = await allocateTestTempDirectory('motionscaper-web-build-');
 	const git = (...args: string[]) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: 'pipe' }).trim();
 	const lines = structuredClone(readProductReleaseLinesSync());
 	lines.products.motionscaper.applicationVersionChannel = 'stable'; lines.products.motionscaper.releaseChannel = 'stable';

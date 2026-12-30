@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { readProductReleaseLinesSync } from '../scripts/lib/product-release-lines.mjs';
 import { admitMotionRelease, bindMotionReleaseSource, motionReleaseVersionChannel, verifyMotionRelease } from '../scripts/lib/motionscaper-release-policy.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('Motion release defaults to its active candidate and requires an explicitly selected active stable channel', () => {
 	const lines = readProductReleaseLinesSync();
@@ -26,7 +26,7 @@ test('Motion release defaults to its active candidate and requires an explicitly
 });
 
 test('Motion tagged source refuses staged, unstaged and untracked changes while permitting ignored build outputs', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'motionscaper-release-git-'));
+	const root = await allocateTestTempDirectory('motionscaper-release-git-');
 	const git = (...args: string[]) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: 'pipe' }).trim();
 	try {
 		git('init'); git('config', 'user.name', 'Motion fixture'); git('config', 'user.email', 'fixture@example.invalid');

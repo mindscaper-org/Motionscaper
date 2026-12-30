@@ -1,12 +1,13 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { createMotionscaperLaunchAuthority } from '../desktop/motionscaper-launch-authority.ts';
 import { createMotionscaperFileAuthority } from '../desktop/motionscaper-file-authority.ts';
 import { createMotionscaperDeliveryAuthority } from '../desktop/motionscaper-delivery-authority.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 function deferred<Value>() {
 	let resolve!: (value: Value) => void;
@@ -18,7 +19,7 @@ const plan = { identity: { projectId: 'p', revisionDigest: 'a'.repeat(64), compo
 	frameRate: { num: 24, den: 1 }, firstFrame: 0, frameCount: 1 };
 
 test('launch disposal joins an admitted open and its eventual real file revocation', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'motion-dispose-launch-')), path = join(directory, 'input.mscape');
+	const directory = await allocateTestTempDirectory('motion-dispose-launch-'), path = join(directory, 'input.mscape');
 	await writeFile(path, 'original');
 	const files = createMotionscaperFileAuthority({ chooseOpen: async () => null, chooseSave: async () => null });
 	const entered = deferred<void>(), finish = deferred<void>(); let token = '', closed = false;
@@ -98,7 +99,7 @@ test('launch reset keeps its queued-path reservation throughout asynchronous rev
 });
 
 for (const kind of ['Open', 'Save'] as const) test(`file disposal joins an admitted ${kind} chooser before returning`, async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'motion-dispose-file-')), path = join(directory, 'input.mscape');
+	const directory = await allocateTestTempDirectory('motion-dispose-file-'), path = join(directory, 'input.mscape');
 	await writeFile(path, 'original'); const entered = deferred<void>(), finish = deferred<string | null>();
 	const choose = () => { entered.resolve(); return finish.promise; };
 	const files = createMotionscaperFileAuthority({ chooseOpen: choose, chooseSave: choose });
@@ -112,7 +113,7 @@ for (const kind of ['Open', 'Save'] as const) test(`file disposal joins an admit
 });
 
 test('file disposal reports failed Save rollback and retains its transaction for retry', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'motion-dispose-save-')), path = join(directory, 'input.mscape');
+	const directory = await allocateTestTempDirectory('motion-dispose-save-'), path = join(directory, 'input.mscape');
 	await writeFile(path, 'original'); let fail = true, rollbacks = 0;
 	const files = createMotionscaperFileAuthority({ chooseOpen: async () => path, chooseSave: async () => path }, { checkpoint: async phase => {
 		if (phase === 'rollback-directory-sync') { rollbacks++; if (fail) throw new Error('rollback sync blocked'); }
@@ -129,7 +130,7 @@ test('file disposal reports failed Save rollback and retains its transaction for
 });
 
 test('delivery disposal joins destination admission before returning and creates no late temporary files', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'motion-dispose-delivery-')), path = join(directory, 'output.mov');
+	const directory = await allocateTestTempDirectory('motion-dispose-delivery-'), path = join(directory, 'output.mov');
 	const entered = deferred<void>(), finish = deferred<string | null>();
 	const delivery = createMotionscaperDeliveryAuthority({ chooseOutput: () => { entered.resolve(); return finish.promise; },
 		encoder: { encode: async () => { throw new Error('Encoding must not begin.'); } } });

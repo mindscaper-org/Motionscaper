@@ -2,9 +2,8 @@
 
 import assert from 'node:assert/strict';
 import childProcess from 'node:child_process';
-import fs, { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import fs, { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
-import { tmpdir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
@@ -14,6 +13,7 @@ import { validateRawV8Surface } from '../scripts/lib/e2e-coverage-contract.mjs';
 import { createRawV8SurfaceValidation, type RawV8Profile } from '../scripts/lib/e2e-v8-profile-observations.ts';
 import { withV8MaterializationSpool } from '../scripts/lib/e2e-v8-materialization-spool.ts';
 import { validateE2ERawV8Topology, validateE2ERawV8TopologyGroups } from '../scripts/lib/e2e-v8-topology.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const repositoryRoot = resolve(import.meta.dirname, '..');
 const source = 'const motion = 1;\n';
@@ -26,7 +26,7 @@ function profile(url = firstUrl) {
 }
 
 function fixture() {
-	const workspace = mkdtempSync(join(tmpdir(), 'motion-coverage-union-'));
+	const workspace = allocateTestTempDirectorySync('motion-coverage-union-');
 	const artifactRoot = join(workspace, 'artifact');
 	const reportDirectory = join(workspace, 'report');
 	mkdirSync(join(artifactRoot, 'executables'), { recursive: true });

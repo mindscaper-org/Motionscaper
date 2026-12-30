@@ -1,16 +1,16 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdtemp, writeFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { writeFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { registerMotionSavedFileIpc } from '../desktop/motion-saved-file-ipc.ts';
 import { createMotionSavedFilePreload } from '../desktop/motion-saved-file-preload.ts';
 import { createTrustedDesktopIpc } from '../desktop/main-trusted-ipc.ts';
 import { MOTION_SAVED_FILE_CHANNELS } from '../src/common/editor/motion-saved-file-contract.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 type Listener = (event: unknown, ...args: unknown[]) => unknown;
 async function fixture() {
-	const directory = await mkdtemp(join(tmpdir(), 'motionscaper-watch-ipc-')), path = join(directory, 'Selected.mscape'); await writeFile(path, 'retained');
+	const directory = await allocateTestTempDirectory('motionscaper-watch-ipc-'), path = join(directory, 'Selected.mscape'); await writeFile(path, 'retained');
 	const handlers = new Map<string, Listener>(), mainFrame = { url: 'framescaper-successor-app://bundle/' }, webContents = { mainFrame }, owner = {}, otherOwner = {};
 	const event = { sender: webContents, senderFrame: mainFrame, owner }; let current = true, dialogs = 0;
 	const { handle } = createTrustedDesktopIpc({ ipcMain: { handle(channel, listener) { handlers.set(channel, listener); }, on() {} }, windowFor: () => ({ webContents }), assertDocumentUrl(url) { if (url !== 'framescaper-successor-app://bundle/') throw new Error('Foreign document.'); } });

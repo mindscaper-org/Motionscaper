@@ -1,19 +1,19 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 import {
 	compileDesktopProjectLibraryRuntime, stageDesktopApplicationSources,
 } from '../scripts/lib/desktop-project-library-runtime.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const root = resolve(import.meta.dirname, '..');
 
 test('Motion integration emits its actual shared video runtime closure and retains exact inventory refusal', async context => {
-	const directory = await mkdtemp(join(tmpdir(), 'motionscaper-runtime-inventory-'));
+	const directory = await allocateTestTempDirectory('motionscaper-runtime-inventory-');
 	context.after(() => rm(directory, { recursive: true, force: true }));
 	const outputRoot = join(directory, 'runtime');
 	// Always compile current sources: a cached fixture would conceal this regression.

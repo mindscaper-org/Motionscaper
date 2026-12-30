@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { loadMotionAuthoredRaster, motionAuthoredRasterIdentity, verifyMotionAuthoredRasterIdentity } from '../desktop/motionscaper-authored-raster-authority.ts';
 import type manifestType from '../config/motionscaper-raster-runtime.json';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 async function fixture() {
-	const root = await mkdtemp(join(tmpdir(), 'motion-authored-raster-'));
+	const root = await allocateTestTempDirectory('motion-authored-raster-');
 	const manifest = JSON.parse(await readFile(resolve('config/motionscaper-raster-runtime.json'), 'utf8')) as typeof manifestType;
 	const put = async (path: string, value: string) => { await mkdir(dirname(join(root, path)), { recursive: true }); await writeFile(join(root, path), value); };
 	for (const asset of manifest.assets.filter(value => ['loader', 'wasm', 'inter-latin'].includes(value.id))) {

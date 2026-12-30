@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { COPY } from './helpers/audio-editor-controller-harness.js';
@@ -15,9 +14,10 @@ import { exportMotionscaperArchive } from '../src/motionscaper/editor-scape.ts';
 import { createFramescaperSuccessorEnvironment } from '../src/framescaper/editor-project-successor-environment.ts';
 import { createFramescaperSuccessorController, framescaperSuccessorControllerContext } from '../src/framescaper/editor-successor-controller.ts';
 import { normalizeFramescaperSuccessorProject } from '../src/framescaper/editor-project-successor.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('M10 native saved-file replacements drive the real successor owner, Undo/pending/Resume and corruption refusal', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'motion-native-controller-')); const path = join(directory, 'saved.mscape');
+	const directory = await allocateTestTempDirectory('motion-native-controller-'); const path = join(directory, 'saved.mscape');
 	const bytes = new Uint8Array([7, 8, 9]); const sha256 = digestScapeBytes(bytes);
 	const asset = { kind: 'image' as const, id: 'unused', name: 'Original', mimeType: 'image/png', width: 1, height: 1, hasAlpha: true, sha256, byteLength: bytes.length, storageKey: `motion-sha256:${sha256}` };
 	const project = { ...createMotionscaperProject({ id: 'motion', compositionId: 'main', title: 'Native saved Motion', durationFrames: 2, width: 2, height: 2 }), assets: [asset] };

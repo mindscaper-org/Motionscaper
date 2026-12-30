@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createMotionscaperFileAuthority } from '../desktop/motionscaper-file-authority.ts';
 import { createMotionSavedFileAuthority } from '../desktop/motion-saved-file-authority.ts';
@@ -10,9 +9,10 @@ import type { MotionSavePublicationCheckpoint } from '../desktop/motion-save-pub
 import { readMotionSaveJournal, writeMotionSaveJournal } from '../desktop/motion-save-publication-journal.ts';
 import type { MotionSaveFileReplacement } from '../desktop/motion-save-file-replacement.ts';
 import { motionSaveReplacementForTest } from './helpers/motionscaper-native-replacement.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 async function fixture(checkpoint?: (phase: MotionSavePublicationCheckpoint) => Promise<void>, replaceFile?: MotionSaveFileReplacement) {
-	const directory = await mkdtemp(join(tmpdir(), 'motion-save-publication-')), path = join(directory, 'saved.mscape');
+	const directory = await allocateTestTempDirectory('motion-save-publication-'), path = join(directory, 'saved.mscape');
 	await writeFile(path, 'previous complete archive');
 	const dialogs = { chooseOpen: async () => path, chooseSave: async () => path };
 	const files = createMotionscaperFileAuthority(dialogs, { checkpoint, replaceFile });
@@ -261,7 +261,7 @@ for (const phase of ['candidate-directory-sync', 'before-publication'] as const)
 });
 
 test('first-Save restart returns a recovery-only Save capability even when rollback removes the only destination file', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'motion-first-save-recovery-')), path = join(directory, 'first.mscape');
+	const directory = await allocateTestTempDirectory('motion-first-save-recovery-'), path = join(directory, 'first.mscape');
 	const dialogs = { chooseOpen: async () => path, chooseSave: async () => path };
 	const original = createMotionscaperFileAuthority(dialogs), restarted = createMotionscaperFileAuthority(dialogs);
 	const body = new TextEncoder().encode('first complete archive');

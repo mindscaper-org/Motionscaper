@@ -2,12 +2,13 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 
 import { createFramescaperMediaHostBuildCommands, framescaperMediaHostBuildPaths } from '../native/framescaper-media-host/build/media-build-commands.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 interface Command {
 	readonly phase: string;
@@ -60,7 +61,7 @@ for (const target of ['win-x64', 'win-arm64', 'linux-x64', 'linux-arm64', 'mac-a
 
 for (const newline of ['\n', '\r\n']) {
 	test(`Windows zlib normalization preserves header bytes around its ${newline.length === 1 ? 'LF' : 'CRLF'} directive`, context => {
-		const directory = mkdtempSync(join(tmpdir(), 'motion-zlib-config-'));
+		const directory = allocateTestTempDirectorySync('motion-zlib-config-');
 		context.after(() => rmSync(directory, { recursive: true, force: true }));
 		const header = join(directory, 'zconf.h');
 		const original = upstreamHeader(newline);
@@ -72,7 +73,7 @@ for (const newline of ['\n', '\r\n']) {
 }
 
 test('Windows zlib normalization refuses missing or repeated upstream directives without changing the file', context => {
-	const directory = mkdtempSync(join(tmpdir(), 'motion-zlib-invalid-'));
+	const directory = allocateTestTempDirectorySync('motion-zlib-invalid-');
 	context.after(() => rmSync(directory, { recursive: true, force: true }));
 	const header = join(directory, 'zconf.h');
 	for (const original of ['/* unexpected upstream header */\n', `${upstreamHeader('\n')}${directive}\n`]) {
@@ -90,7 +91,7 @@ test('MSVC compiles the authentic installed zlib header with FFmpeg numeric feat
 	if (process.platform !== 'win32' || !headers || !compiler) {
 		return context.skip('Requires the qualified Windows zlib headers and MSVC environment');
 	}
-	const directory = mkdtempSync(join(tmpdir(), 'motion-zlib-msvc-'));
+	const directory = allocateTestTempDirectorySync('motion-zlib-msvc-');
 	context.after(() => rmSync(directory, { recursive: true, force: true }));
 	for (const name of ['zlib.h', 'zconf.h']) copyFileSync(join(headers, name), join(directory, name));
 	const header = join(directory, 'zconf.h');

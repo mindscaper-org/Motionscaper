@@ -1,15 +1,15 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import fs, { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import fs, { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
-import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 
 import { assembleE2ECoverageCapture } from '../scripts/lib/e2e-coverage-assembler.mjs';
 import { withE2ECoverageProfileSpool } from '../scripts/lib/e2e-coverage-profile-spool.ts';
 import { cleanupE2ECoverageAssemblerFixtures, makeFixture } from './helpers/e2e-coverage-assembler-fixture.mjs';
+import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
 const surface = 'browser-chromium-motionscaper-renderer';
 const appUrl = 'file:///__soundscaper_e2e__/browser/motionscaper/assets/app.js';
@@ -72,7 +72,7 @@ test('production assembly writes each profile before the next classification rea
 });
 
 test('Motion profiles spool before the next input across runs, preserving exact ranges and family map placement', () => {
-	const workspace = mkdtempSync(join(tmpdir(), 'motion-coverage-spool-'));
+	const workspace = allocateTestTempDirectorySync('motion-coverage-spool-');
 	const destination = join(workspace, 'capture');
 	try {
 		const expected = new Map<string, unknown>();
@@ -148,7 +148,7 @@ test('production assembly rejects changed bytes between browser passes and prese
 });
 
 test('Motion late source-map conflict retires staging and preserves the previous capture after early writes', () => {
-	const workspace = mkdtempSync(join(tmpdir(), 'motion-coverage-spool-conflict-'));
+	const workspace = allocateTestTempDirectorySync('motion-coverage-spool-conflict-');
 	const destination = join(workspace, 'capture');
 	mkdirSync(destination);
 	writeFileSync(join(destination, 'capture-index.json'), 'previous authenticated capture\n');
@@ -174,7 +174,7 @@ test('Motion late source-map conflict retires staging and preserves the previous
 });
 
 test('Motion duplicate normalized profile names reject without overwriting an earlier profile', () => {
-	const workspace = mkdtempSync(join(tmpdir(), 'motion-coverage-spool-duplicate-'));
+	const workspace = allocateTestTempDirectorySync('motion-coverage-spool-duplicate-');
 	const destination = join(workspace, 'capture');
 	try {
 		assert.throws(() => withE2ECoverageProfileSpool(destination, (spool) => {

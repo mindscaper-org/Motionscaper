@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join, relative, resolve } from 'node:path';
 import test from 'node:test';
 import { build } from 'esbuild';
 import { recordBrowserProductBuildEvidence } from '../scripts/lib/browser-product-site-evidence.mjs';
 import { NIGHTLY_TEST_PAYLOAD_INPUTS } from '../scripts/lib/desktop-nightly-tests-staging.mjs';
 import { createMotionLinkedOrigins, type MotionLinkedSite } from './browser/helpers/motionscaper-linked-origins.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 const revision = 'a'.repeat(40);
 async function availablePort() {
 	const server = createServer(); await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -16,7 +16,7 @@ async function availablePort() {
 	await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve())); return address.port;
 }
 async function fixture() {
-	const root = await mkdtemp(join(tmpdir(), 'motion-owned-origins-')); const sites: MotionLinkedSite[] = [];
+	const root = await allocateTestTempDirectory('motion-owned-origins-'); const sites: MotionLinkedSite[] = [];
 	for (const productId of ['framescaper', 'motionscaper'] as const) {
 		const outputDirectory = join(root, productId); await mkdir(join(outputDirectory, 'en'), { recursive: true });
 		for (const [name, contents] of Object.entries({ 'en/index.html': `<body data-product="${productId}">${productId}</body>`,

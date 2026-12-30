@@ -2,17 +2,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { tmpdir } from 'node:os';
 import { createMotionscaperDeliveryAuthority } from '../desktop/motionscaper-delivery-authority.ts';
 import { createMotionscaperDesktopProresSink } from '../src/motionscaper/desktop-delivery-adapter.ts';
 import { createMotionSurface } from '../src/common/editor/motion-surface.ts';
 import { createScapeArchiveByteSource } from '../src/common/scape/archive-byte-source.ts';
 import { openMotionNativeFrameReader } from '../src/common/editor/motion-native-frame-carrier-v1.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('native v1 carrier projects rendered picture fields while shutter and lens quality stay pinned in job intent', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'motionscaper-quality-plan-')); const plan = { identity: { projectId: 'quality', revisionDigest: 'a'.repeat(64), compositionId: 'main' }, width: 1, height: 1, frameRate: { num: 30, den: 1 }, firstFrame: 1, frameCount: 1,
+	const directory = await allocateTestTempDirectory('motionscaper-quality-plan-'); const plan = { identity: { projectId: 'quality', revisionDigest: 'a'.repeat(64), compositionId: 'main' }, width: 1, height: 1, frameRate: { num: 30, den: 1 }, firstFrame: 1, frameCount: 1,
 		temporal: { shutterOpenFrames: { num: -1, den: 2 }, shutterCloseFrames: { num: 1, den: 2 }, samples: 4 }, depthOfFieldSamples: 16 };
 	let encoded = false;
 	const authority = createMotionscaperDeliveryAuthority({ chooseOutput: () => Promise.resolve(join(directory, 'output.mov')), encoder: { async encode(request) {

@@ -2,13 +2,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { createMotionSustainedFixture } from '../scripts/performance/motionscaper-sustained-project.ts';
 import { readMotionProcessIdentity, sampleMotionOwnedProcesses, hashMotionSustainedFile } from '../scripts/performance/motionscaper-sustained-observation.ts';
 import { installMotionWasmObservation, motionWasmObservationSource } from '../scripts/performance/motionscaper-sustained-wasm-observation.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('Motion sustained durations share exact project/assets and changing full-span animation', async () => {
 	const font = new Uint8Array(await readFile(new URL('../node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2', import.meta.url)));
@@ -39,7 +39,7 @@ test('Motion sustained /proc sampler binds actual current process and rechecks s
 });
 
 test('Motion sustained evidence hashes bounded streaming windows and refuses oversized output', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'motion-sustained-hash-'));
+	const directory = await allocateTestTempDirectory('motion-sustained-hash-');
 	try {
 		const bytes = new Uint8Array(150000).map((_, index) => index % 251), path = join(directory, 'output');
 		await writeFile(path, bytes); const actual = await hashMotionSustainedFile(path, bytes.length);
