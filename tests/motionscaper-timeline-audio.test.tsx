@@ -8,11 +8,12 @@ import type { MotionAudioPlacement } from '../src/common/editor/motion-compositi
 import { motionScalar } from '../src/common/editor/motion-property.ts';
 import MotionTimelineAudio from '../src/common/editor/ui/motionscaper/MotionTimelineAudio.tsx';
 import { createMotionscaperProject } from '../src/motionscaper/editor-project.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 test('timeline audio placement labels resolve the retained library in one pass', (t) => {
 	const prior = Object.getOwnPropertyDescriptor(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-	t.after(() => { if (prior) Object.defineProperty(globalThis, 'React', prior); else Reflect.deleteProperty(globalThis, 'React'); });
+	t.after(() => { restoreTestProperty(globalThis, 'React', prior); });
 	const base = createMotionscaperProject({ id: 'audio', title: 'Many audio placements', compositionId: 'main' });
 	const zero = { num: 0, den: 1 }, one = { num: 1, den: 1 }, sha256 = 'a'.repeat(64);
 	const library: MotionAsset[] = Array.from({ length: 720 }, (_, index) => ({

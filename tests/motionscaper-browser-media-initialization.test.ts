@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { probeBrowserWebCodecsAudioEncoding } from '../src/common/editor/browser-webcodecs-audio-profile.ts';
 import { resolveVideoWebCodecsSupport } from '../src/common/editor/video-webcodecs-capability.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 function documentOwner(events: string[], failQuery = false, failCleanup = false) {
 	return {
@@ -24,7 +25,7 @@ async function inDocument<Value>(document: unknown, run: () => Promise<Value>) {
 	const previous = Object.getOwnPropertyDescriptor(globalThis, 'document');
 	Object.defineProperty(globalThis, 'document', { configurable: true, value: document });
 	try { return await run(); }
-	finally { if (previous) Object.defineProperty(globalThis, 'document', previous); else Reflect.deleteProperty(globalThis, 'document'); }
+	finally { restoreTestProperty(globalThis, 'document', previous); }
 }
 const canvas = { width: 96, height: 64, frameRate: { num: 2, den: 1 } };
 const audio = { sampleRate: 48_000, channelCount: 2, bitrate: 128_000 };

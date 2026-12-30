@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { JSHandle, Page } from '@playwright/test';
 import { withMotionQualificationActivation } from '../desktop/motionscaper-qualification-activation.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 function browser() {
 	const attributes = new Map([['data-audio-editor-bound', 'true'], ['data-project-id', 'linked-project']]);
@@ -29,7 +30,7 @@ function browser() {
 		});
 		try { return action(); } finally {
 			for (const [key, descriptor] of previous) {
-				if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key);
+				restoreTestProperty(globalThis, key, descriptor);
 			}
 		}
 	}

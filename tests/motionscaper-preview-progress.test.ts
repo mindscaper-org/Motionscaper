@@ -6,6 +6,7 @@ import { createMotionPreviewBackend } from '../src/common/editor/controller/comp
 import type { MotionPreviewWorkerPort, MotionPreviewWorkerRequest } from '../src/common/editor/motion-preview-worker-protocol.ts';
 import type { MotionPreviewFrame } from '../src/common/editor/controller/composition/motion-preview-types.ts';
 import { createMotionscaperProject } from '../src/motionscaper/editor-project.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const project = createMotionscaperProject({ id: 'progress', title: 'Progress', compositionId: 'main', width: 16, height: 16 });
 const frame: MotionPreviewFrame = { width: 16, height: 16, rgba: new Uint8ClampedArray(16 * 16 * 4), time: { num: 0, den: 1 }, compositionId: 'main', revision: 0, generation: 1, backend: 'worker-cpu' };
@@ -201,7 +202,7 @@ test('Motion preview recreates a worker for a later seek after absolute exhausti
 	}
 	Object.defineProperty(globalThis, 'Worker', { value: WorkerPort, configurable: true });
 	const backend = createMotionPreviewBackend({});
-	context.after(() => { backend.dispose(); if (prior) Object.defineProperty(globalThis, 'Worker', prior); else Reflect.deleteProperty(globalThis, 'Worker'); });
+	context.after(() => { backend.dispose(); restoreTestProperty(globalThis, 'Worker', prior); });
 	await backend.setProject(project, () => Promise.reject(new Error('No assets')), new AbortController().signal);
 	const first = workers[0]; assert.ok(first);
 	const firstOutcome = backend.render(request, new AbortController().signal).catch((error: unknown) => error); await reactions();

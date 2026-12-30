@@ -12,6 +12,7 @@ import { motionscaperCanvasScene } from '../src/motionscaper/editor-canvas-trans
 import { deferred } from './helpers/async-test-control.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { motionWavFixture } from './helpers/motion-media-fixture.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 type Request = Parameters<typeof useMotionCanvasGeometry>[0];
 type Geometry = ReturnType<typeof useMotionCanvasGeometry>;
@@ -56,8 +57,7 @@ async function mountGeometry() {
 		},
 		async close() {
 			await act(async () => root.unmount());
-			if (actFlag) Object.defineProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT', actFlag);
-			else Reflect.deleteProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT');
+			restoreTestProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT', actFlag);
 			dom.restore();
 		},
 	};

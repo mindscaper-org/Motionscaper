@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { OpfsSyncWorkerRuntime } from '../../src/common/editor/storage/opfs-sync-worker-runtime.ts';
 import { serializeOpfsWorkerError } from '../../src/common/editor/storage/opfs-sync-worker-protocol.ts';
+import { restoreTestProperty } from './test-property-override.ts';
 
 /** Models an OPFS host whose sync handles remain exclusive even for read-only mode. */
 export function exclusiveMotionOpfs(initial: Record<string, Uint8Array> = {}) {
@@ -81,7 +82,7 @@ export function exclusiveMotionOpfs(initial: Record<string, Uint8Array> = {}) {
 		installWorker() {
 			const previous = Object.getOwnPropertyDescriptor(globalThis, 'Worker');
 			Object.defineProperty(globalThis, 'Worker', { configurable: true, writable: true, value: Worker });
-			return () => { if (previous) Object.defineProperty(globalThis, 'Worker', previous); else Reflect.deleteProperty(globalThis, 'Worker'); };
+			return () => { restoreTestProperty(globalThis, 'Worker', previous); };
 		},
 	};
 }

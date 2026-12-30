@@ -12,6 +12,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { SITE_COPY_BY_LOCALE } from '../src/common/i18n/site-copy.js';
 import { loadTranslationCatalog } from '../src/common/i18n/translation-catalog.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 type Probe = { readonly identity: object; readonly value: string; edit(value: string): void;
 	readonly props: { locale: string; copy: Readonly<Record<string, string>>; onLocaleChange(value: string): Promise<void> } };
@@ -77,7 +78,7 @@ test('real App and Motion Bootstrap publish persisted locale in place without re
 		assert.deepEqual(calls, ['de', 'ar', 'ar']);
 	} finally {
 		await act(async () => { root.unmount(); }); dom.restore();
-		for (const [name, descriptor] of prior) { if (descriptor) Object.defineProperty(globalThis, name, descriptor); else Reflect.deleteProperty(globalThis, name); }
+		for (const [name, descriptor] of prior) { restoreTestProperty(globalThis, name, descriptor); }
 		await rm(directory, { recursive: true, force: true });
 	}
 });

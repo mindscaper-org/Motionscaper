@@ -7,6 +7,7 @@ import { createMotionscaperRevision } from '../src/common/editor/motion-project-
 import { createMotionscaperProject } from '../src/motionscaper/editor-project.ts';
 import type { MotionAudioBlockRequest, MotionAudioMixBlock, MotionAudioMixer } from '../src/common/editor/motion-audio-contract.ts';
 import { normalizeRational } from '../src/common/editor/timeline-time.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 const revision = createMotionscaperRevision(createMotionscaperProject({ id: 'audio', title: 'Audio', compositionId: 'main', sampleRate: 8000 }));
 const range = { compositionId: 'main', startTime: { num: 1, den: 16000 }, endTime: { num: 1, den: 1 } };
 const turn = () => new Promise<void>((resolve) => setImmediate(resolve));
@@ -24,7 +25,7 @@ function block(request: MotionAudioBlockRequest): MotionAudioMixBlock { return {
 function installAudioContext(t: TestContext, create: () => AudioContext) {
 	const previous = Object.getOwnPropertyDescriptor(globalThis, 'AudioContext');
 	Object.defineProperty(globalThis, 'AudioContext', { configurable: true, value: function () { return create(); } });
-	t.after(() => { if (previous) Object.defineProperty(globalThis, 'AudioContext', previous); else Reflect.deleteProperty(globalThis, 'AudioContext'); });
+	t.after(() => { restoreTestProperty(globalThis, 'AudioContext', previous); });
 }
 function webContext(sampleRate = 11025) {
 	let time = 10, resumes = 0, closes = 0;

@@ -9,7 +9,8 @@ import { motionPlaneGeometry } from '../src/common/editor/ui/motionscaper/motion
 import { motionRectanglePath } from '../src/common/editor/motion-shape-primitives.ts';
 import { motionScalar } from '../src/common/editor/motion-property.ts';
 import { motionscaperCopy } from '../src/common/editor/ui/motionscaper/motionscaper-copy.ts';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const copy = motionscaperCopy('en');
 const at = (num: number) => ({ num, den: 1 });
@@ -92,7 +93,7 @@ async function control(kind: 'graph' | 'path') {
 }
 
 async function mount(component: React.ReactNode) {
-	const dom = installReactTestDom(); const root = createRoot(dom.container as unknown as Element);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
 	const scope = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousAct = scope.IS_REACT_ACT_ENVIRONMENT; scope.IS_REACT_ACT_ENVIRONMENT = true;
@@ -100,6 +101,6 @@ async function mount(component: React.ReactNode) {
 	await act(async () => { root.render(component); });
 	return { dom, async dispose() {
 		await act(async () => { root.unmount(); }); dom.restore(); scope.IS_REACT_ACT_ENVIRONMENT = previousAct;
-		if (previousReact) Object.defineProperty(globalThis, 'React', previousReact); else Reflect.deleteProperty(globalThis, 'React');
+		restoreTestProperty(globalThis, 'React', previousReact);
 	} };
 }

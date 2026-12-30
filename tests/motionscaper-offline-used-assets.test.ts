@@ -4,6 +4,7 @@ import test from 'node:test';
 import { replayUsedApplicationAssets } from '../src/common/offline/application-shell-used-assets.ts';
 import { observeApplicationResources } from '../src/common/offline/application-shell-resource-observation.ts';
 import { replayDocumentApplicationFonts } from '../src/common/offline/application-shell-used-fonts.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 const origin = 'https://framescaper.org';
 const font = `${origin}/assets/inter-normal-Ab12_cd-.woff2`;
 const script = `${origin}/assets/linked-preview-Ab12_cd-.js`;
@@ -41,7 +42,7 @@ test('Motion linked first load replays actual completed JavaScript and fonts bef
 		assert.equal(dataset.offlineUsedAssets, 'failed'); assert.equal(dataset.offlineUsedAssetUrls, undefined);
 	} finally {
 		for (const [key, descriptor] of previous) {
-			if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key);
+			restoreTestProperty(globalThis, key, descriptor);
 		}
 	}
 });

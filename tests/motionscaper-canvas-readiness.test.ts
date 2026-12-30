@@ -10,6 +10,7 @@ import type { MotionscaperProjectCommand } from '../src/motionscaper/editor-proj
 import { motionColor, motionVector } from '../src/common/editor/motion-property.ts';
 import { motionscaperCopy } from '../src/common/editor/ui/motionscaper/motionscaper-copy.ts';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 function project(title = 'Canvas') {
 	const value = createMotionscaperProject({ id: 'canvas', title, compositionId: 'main', width: 100, height: 100 });
@@ -96,7 +97,7 @@ async function mountedCanvas(immediate = false) {
 		async close() {
 			await act(async () => root.unmount());
 			for (const [key, descriptor] of prototypes) { if (descriptor) Object.defineProperty(ReactTestElement.prototype, key, descriptor); else Reflect.deleteProperty(ReactTestElement.prototype, key); }
-			for (const [key, descriptor] of globals) { if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key); }
+			for (const [key, descriptor] of globals) { restoreTestProperty(globalThis, key, descriptor); }
 			dom.restore();
 		},
 	};

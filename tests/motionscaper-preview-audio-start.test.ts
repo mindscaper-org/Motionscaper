@@ -10,6 +10,7 @@ import { motionScalar } from '../src/common/editor/motion-property.ts';
 import { motionscaperCopy } from '../src/common/editor/ui/motionscaper/motionscaper-copy.ts';
 import { floatWave } from './helpers/float32-wave-fixture.ts';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const turn = () => new Promise<void>(resolve => setImmediate(resolve));
 
@@ -63,7 +64,7 @@ test('Motion preview keeps video on the primed audio clock and ends the whole ra
 	} finally {
 		await act(async () => root.unmount()); assert.equal(closed, true);
 		if (priorContext) Object.defineProperty(ReactTestElement.prototype, 'getContext', priorContext); else Reflect.deleteProperty(ReactTestElement.prototype, 'getContext');
-		for (const [key, descriptor] of prior) { if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key); }
+		for (const [key, descriptor] of prior) { restoreTestProperty(globalThis, key, descriptor); }
 		dom.restore();
 	}
 });

@@ -9,7 +9,8 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { motionscaperCopy } from '../src/common/editor/ui/motionscaper/motionscaper-copy.ts';
 import { createMotionscaperShellMenus } from '../src/common/editor/ui/motionscaper/shell-menu.ts';
 import { DIRECT_ENABLED_MENU_ITEM_SELECTOR, DIRECT_MENU_ITEM_SELECTOR } from '../src/common/editor/ui/application-menu-items.jsx';
-import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 type Menu = { readonly id: string; readonly label: string; readonly items: readonly {
 	readonly id: string; readonly label: string; readonly disabled?: boolean;
@@ -116,8 +117,7 @@ test('application menus without an availability revision retain their existing o
 });
 
 async function mountMenu() {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as Element);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT; actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 	const previous = new Map<string, PropertyDescriptor | undefined>();
@@ -181,7 +181,7 @@ async function mountMenu() {
 		async dispose() {
 			await act(async () => { root.unmount(); });
 			for (const [name, descriptor] of previous) {
-				if (descriptor) Object.defineProperty(globalThis, name, descriptor); else Reflect.deleteProperty(globalThis, name);
+				restoreTestProperty(globalThis, name, descriptor);
 			}
 			actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct; dom.restore();
 		},

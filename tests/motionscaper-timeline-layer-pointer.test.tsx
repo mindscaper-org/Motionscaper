@@ -9,11 +9,11 @@ import { motionscaperCopy } from '../src/common/editor/ui/motionscaper/motionsca
 import { createMotionLayer, createMotionscaperProject } from '../src/motionscaper/editor-project.ts';
 import { applyMotionscaperCommands } from '../src/motionscaper/editor-project-commands.ts';
 import { normalizeMotionscaperProject } from '../src/motionscaper/editor-project-validation.ts';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 function timelineTestDom() {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as Element);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
 	const scope = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousAct = scope.IS_REACT_ACT_ENVIRONMENT;
@@ -23,7 +23,7 @@ function timelineTestDom() {
 		await act(async () => root.unmount());
 		dom.restore();
 		scope.IS_REACT_ACT_ENVIRONMENT = previousAct;
-		if (previousReact) Object.defineProperty(globalThis, 'React', previousReact); else Reflect.deleteProperty(globalThis, 'React');
+		restoreTestProperty(globalThis, 'React', previousReact);
 	} };
 }
 

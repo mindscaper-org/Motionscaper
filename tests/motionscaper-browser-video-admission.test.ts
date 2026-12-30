@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { motionBrowserVideoHost } from '../src/common/editor/controller/export/internal/motion-browser-video-host.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const webkit = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Safari/605.1.15';
 test('Motion refuses the crashing Linux WebKit encoder boundary before any native probe and leaves other engines independent', async () => {
@@ -19,6 +20,6 @@ test('Motion refuses the crashing Linux WebKit encoder boundary before any nativ
 		}
 		assert.equal(probes, 3);
 	} finally {
-		for (const [key, descriptor] of previous) { if (descriptor) Object.defineProperty(globalThis, key, descriptor); else Reflect.deleteProperty(globalThis, key); }
+		for (const [key, descriptor] of previous) { restoreTestProperty(globalThis, key, descriptor); }
 	}
 });

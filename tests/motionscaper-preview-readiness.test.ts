@@ -8,6 +8,7 @@ import type { MotionPreviewWorkerRequest, MotionPreviewWorkerResponse } from '..
 import { createMotionscaperProject } from '../src/motionscaper/editor-project.ts';
 import { motionscaperCopy } from '../src/common/editor/ui/motionscaper/motionscaper-copy.ts';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const project = (revision = 0) => ({ ...createMotionscaperProject({ id: 'preview', title: 'Preview', compositionId: 'main', width: 2, height: 2 }), revision });
 const copy = motionscaperCopy('en');
@@ -89,8 +90,7 @@ async function mountedPreview(immediate = false) {
 			if (priorContext) Object.defineProperty(ReactTestElement.prototype, 'getContext', priorContext);
 			else Reflect.deleteProperty(ReactTestElement.prototype, 'getContext');
 			for (const [key, descriptor] of prior) {
-				if (descriptor) Object.defineProperty(globalThis, key, descriptor);
-				else Reflect.deleteProperty(globalThis, key);
+				restoreTestProperty(globalThis, key, descriptor);
 			}
 			dom.restore();
 		},

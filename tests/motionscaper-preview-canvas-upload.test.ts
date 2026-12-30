@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createMotionPreviewCanvasUpload } from '../src/common/editor/controller/composition/motion-preview-canvas-upload.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 type Frame = Parameters<ReturnType<typeof createMotionPreviewCanvasUpload>['paint']>[2];
 
@@ -27,7 +28,7 @@ function fixture() {
 	return { canvas, context, upload, allocated, paints, writes: () => ({ width: widthWrites, height: heightWrites }),
 		close() {
 			upload.dispose();
-			if (previous) Object.defineProperty(globalThis, 'ImageData', previous); else Reflect.deleteProperty(globalThis, 'ImageData');
+			restoreTestProperty(globalThis, 'ImageData', previous);
 		},
 	};
 }

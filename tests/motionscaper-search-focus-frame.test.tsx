@@ -5,6 +5,7 @@ import React, { act, useState } from 'react';
 import AudioEditorSearch from '../src/common/editor/ui/AudioEditorSearch.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const Search = AudioEditorSearch as unknown as React.ComponentType<Record<string, unknown>>;
 
@@ -87,8 +88,7 @@ for (const strict of [false, true]) for (const action of [
 		} finally {
 			if (mounted) await act(async () => root.unmount());
 			actEnvironment.restore();
-			if (priorReact) Object.defineProperty(globalThis, 'React', priorReact);
-			else Reflect.deleteProperty(globalThis, 'React');
+			restoreTestProperty(globalThis, 'React', priorReact);
 			dom.restore();
 		}
 	});

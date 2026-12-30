@@ -17,6 +17,7 @@ import type { MotionscaperDocumentSnapshot } from '../src/motionscaper/editor-do
 import type { MotionscaperDocumentRuntimeProps } from '../src/common/editor/ui/motionscaper/MotionscaperDocumentRuntime.tsx';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 for (const source of ['menu', 'native'] as const) test(`actual runtime holds warm launches throughout ${source} native AEP import lazy fallback until close`, async () => {
 	const directory = await mkdtemp(join(tmpdir(), 'motion-native-ae-runtime-'));
@@ -82,7 +83,7 @@ for (const source of ['menu', 'native'] as const) test(`actual runtime holds war
 	} finally {
 		installation?.dispose(); allowBridge(); await gate;
 		await act(async () => { root.unmount(); }); dom.restore();
-		for (const name of names) { const descriptor = previous.get(name); if (descriptor) Object.defineProperty(globalThis, name, descriptor); else Reflect.deleteProperty(globalThis, name); }
+		for (const name of names) { const descriptor = previous.get(name); restoreTestProperty(globalThis, name, descriptor); }
 		await rm(directory, { recursive: true, force: true });
 	}
 });

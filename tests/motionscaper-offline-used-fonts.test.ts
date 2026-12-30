@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { replayDocumentApplicationFonts, replayUsedApplicationFonts } from '../src/common/offline/application-shell-used-fonts.ts';
 import { registerOfflineApplicationShell } from '../src/common/offline/application-shell.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const origin = 'https://motionscaper.org';
 const font = `${origin}/assets/inter-latin-400-normal-Ab12_cd-.woff2`;
@@ -179,8 +180,7 @@ test('Motion document handoff publishes settled state and cancels pagehide work 
 		assert.equal(worker.listeners, 0);
 	} finally {
 		for (const [key, descriptor] of previous) {
-			if (descriptor) Object.defineProperty(globalThis, key, descriptor);
-			else Reflect.deleteProperty(globalThis, key);
+			restoreTestProperty(globalThis, key, descriptor);
 		}
 	}
 });

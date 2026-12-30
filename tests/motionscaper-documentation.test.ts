@@ -6,6 +6,7 @@ import { documentationUrl } from '../src/common/editor/documentation-links.ts';
 import { handbookContentPlan, handbookProductEntryId } from '../scripts/lib/handbook-product-content.mjs';
 import { chunkGroupForModulePath } from '../scripts/lib/build-chunk-groups.mjs';
 import rehypeHandbookBase from '../handbook/src/plugins/rehype-handbook-base.mjs';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 test('Motionscaper help names its own handbook and localized first project route', () => {
 	assert.equal(documentationUrl('motionscaper', 'manual', 'en'), 'https://motionscaper.org/docs/');
@@ -33,7 +34,7 @@ test('Help dispatches a fixed desktop destination, preserving launch failures fo
 		assert.deepEqual(calls, [{ destination: 'tutorials', locale: 'de' }]);
 		Object.defineProperty(globalThis, 'scapeDesktop', { configurable: true, value: { v1: { documentation: { open: async () => { throw new Error('Launch refused'); } } } } });
 		await assert.rejects(openMotionscaperDocumentation('manual', 'en'), /Launch refused/);
-	} finally { if (original) Object.defineProperty(globalThis, 'scapeDesktop', original); else Reflect.deleteProperty(globalThis, 'scapeDesktop'); }
+	} finally { restoreTestProperty(globalThis, 'scapeDesktop', original); }
 });
 
 

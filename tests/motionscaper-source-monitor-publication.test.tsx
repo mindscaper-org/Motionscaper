@@ -5,6 +5,7 @@ import React, { act } from 'react';
 import SourceMonitorPanel from '../src/common/editor/ui/workspace/SourceMonitorPanel.jsx';
 import { bindProductVideoVisualPreviewRuntime, createProductVideoVisualPreviewRuntime } from '../src/common/editor/ui/workspace/product-video-visual-preview-runtime.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 Reflect.set(globalThis, 'React', React);
 type Frame = Readonly<{ width: number; height: number; pixels: Uint8Array<ArrayBuffer> }>;
@@ -62,7 +63,7 @@ for (const change of ['source', 'reopen', 'project'] as const) for (const cleanu
 		} finally {
 			await act(async () => { root.unmount(); for (const item of pending.splice(0)) item.resolve(frame); });
 			dom.restore(); Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', previousAct);
-			if (previousImageData) Object.defineProperty(globalThis, 'ImageData', previousImageData); else Reflect.deleteProperty(globalThis, 'ImageData');
+			restoreTestProperty(globalThis, 'ImageData', previousImageData);
 		}
 	});
 }

@@ -13,6 +13,7 @@ import { createMotionCompositionOffer } from '../src/common/editor/motion-link-p
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { installReactTestDom, ReactTestElement, reactProps } from './helpers/react-test-dom.ts';
 import { COPY } from './helpers/audio-editor-controller-harness.js';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 test('Motion link dialog coalesces pending owner reads while retaining the latest refresh', async () => {
 	const f = await fixture();
@@ -154,8 +155,8 @@ async function fixture() {
 			for (const [name, descriptor] of descriptors) {
 				if (descriptor) Object.defineProperty(ReactTestElement.prototype, name, descriptor); else Reflect.deleteProperty(ReactTestElement.prototype, name);
 			}
-			if (priorReact) Object.defineProperty(globalThis, 'React', priorReact); else Reflect.deleteProperty(globalThis, 'React');
-			if (priorAct) Object.defineProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT', priorAct); else Reflect.deleteProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT');
+			restoreTestProperty(globalThis, 'React', priorReact);
+			restoreTestProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT', priorAct);
 			dom.restore(); await actual.dispose(); await environment.close();
 		},
 	};
