@@ -23,7 +23,7 @@ test('Motion AE Gaussian profile bounds its tree before traversal and refuses ma
 	assert.throws(() => parseMotionAeGaussianProfile(' '.repeat(32769), host), /budget/iu);
 });
 test('Motion AE Gaussian profile rejects ambiguous selected controls, nonzero neutral blur, unknown bounds and changed effect identity', () => {
-	const source = fixture(), radius = source.controls.children[0]!;
+	const source = fixture(), radius = source.controls.children[0];
 	for (const change of [{ blurrinessPath: [] }, { blurrinessPath: ['missing'] }, { effectOpacityPath: ['reviewed-radius'] }, { effectOpacityPath: ['missing'] }, { blurrinessPath: ['reviewed-compositing'] },
 		{ controls: { ...source.controls, matchName: 'ADBE Gaussian Blur' } },
 		...[{ value: 2 }, { minimum: null }, { maximum: null }, { minimum: -1 }, { maximum: 0 }].map(value => ({ controls: { ...source.controls, children: [{ ...radius, ...value }, ...source.controls.children.slice(1)] } }))]) assert.throws(() => normalizeMotionAeGaussianProfile({ ...source, ...change }), /profile|blur|control|bound|path/iu);

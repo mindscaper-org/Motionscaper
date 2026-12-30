@@ -16,7 +16,7 @@ export function motionAeGaussianHostFixture(clamp = false) {
 		setValue(value: number) { writes.push(this.matchName); this.value = clamp && this.matchName === 'reviewed-radius' ? 1 : value; }
 		setValueAtTime(time: number, value: number) { writes.push(this.matchName); this.keys.set(time, clamp ? 1 : value); }
 		keyValue(index: number) { return Array.from(this.keys.values())[index - 1]; }
-		keyTime(index: number) { return Array.from(this.keys.keys())[index - 1]!; }
+		keyTime(index: number) { return Array.from(this.keys.keys())[index - 1]; }
 		keyInInterpolationType(index: number) { return this.modes.get(index)?.[0]; } keyOutInterpolationType(index: number) { return this.modes.get(index)?.[1]; }
 		setInterpolationTypeAtKey(index: number, incoming: unknown, outgoing: unknown) { this.modes.set(index, [incoming, outgoing]); }
 	}

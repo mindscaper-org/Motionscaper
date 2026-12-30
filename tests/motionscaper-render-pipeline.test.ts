@@ -157,8 +157,8 @@ test('M05 audio delivery preserves fractional work-area starts and cumulative sa
 		} });
 	await renderMotionFrameSequence(audioRequest);
 	assert.deepEqual(blocks.map((block) => block.sampleCount), [1602, 1602]);
-	assert.deepEqual(blocks[0]!.startSample, { num: 8008, den: 5 });
-	assert.equal(compareRationals(blocks[1]!.startSample, addRationals(blocks[0]!.startSample, 1602)), 0);
+	assert.deepEqual(blocks[0].startSample, { num: 8008, den: 5 });
+	assert.equal(compareRationals(blocks[1].startSample, addRationals(blocks[0].startSample, 1602)), 0);
 	assert.ok(blocks.every((block) => block.interleaved.length === block.sampleCount * 2 && block.interleaved.every((sample) => sample === 0)));
 	assert.deepEqual(events, ['acquire:Render', 'audio:1602', 'write:0', 'audio:1602', 'write:1', 'release', 'finish']);
 });

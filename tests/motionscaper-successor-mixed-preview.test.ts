@@ -80,11 +80,11 @@ test('Motionscaper mixed exact foundation preserves image authority, sequence ra
 	assert.deepEqual((foundation.tracks as readonly { clipIds: readonly string[] }[]).map(track => track.clipIds), canonical.tracks.map(track => track.clipIds));
 	const source = foundation.sources.find(source => source.id === 'image');
 	assert.equal(source?.kind, 'generator');
-	assert.deepEqual(Reflect.get(source!, 'generator'), { kind: 'solid', color: '#00000000' });
-	assert.equal(Reflect.has(source!, 'storageKey'), false);
+	assert.deepEqual(Reflect.get(source, 'generator'), { kind: 'solid', color: '#00000000' });
+	assert.equal(Reflect.has(source, 'storageKey'), false);
 	const clip = (foundation.clips as readonly { id: string; kind: string }[]).find(clip => clip.id === 'image-clip');
 	assert.equal(clip?.kind, 'generator');
-	assert.equal(Reflect.get(clip!, 'sequenceFrameCount'), 60);
+	assert.equal(Reflect.get(clip, 'sequenceFrameCount'), 60);
 	assert.deepEqual(foundation.sequences, canonical.sequences);
 });
 
@@ -106,19 +106,19 @@ test('Motionscaper linked picture and retained animated image produce one comple
 			const cpu = Reflect.get(first, 'cpuFrame') as { pixels: Uint8Array } | undefined;
 			assert.ok(cpu, 'A mixed timeline image must not reduce exact preview to unflattened layers');
 			assert.deepEqual(cpu.pixels, written);
-			assert.deepEqual(written, expected[0]!.pixels, 'Preview and the maintained export consumer compose identical retained pictures');
+			assert.deepEqual(written, expected[0].pixels, 'Preview and the maintained export consumer compose identical retained pictures');
 			assert.deepEqual(first.frame.ledger.omittedNodeIds, []);
 			assert.deepEqual(first.frame.layers.flatMap(layer => layer.entries.map(entry => entry.sourceId)).sort(), ['image', 'linked']);
 			outputs.push(written.slice());
-			await session.renderExact({ timelineSample: expected[1]!.sample, mediaLayers: [] });
-			assert.deepEqual(written, expected[1]!.pixels, 'Exact NTSC image ticks agree with random-access delivery');
+			await session.renderExact({ timelineSample: expected[1].sample, mediaLayers: [] });
+			assert.deepEqual(written, expected[1].pixels, 'Exact NTSC image ticks agree with random-access delivery');
 			assert.notDeepEqual(written, cpu.pixels, 'The retained image advances on its own exact source ticks');
 			await session.renderExact({ timelineSample: 0, mediaLayers: [] });
 			assert.deepEqual(written, cpu.pixels, 'Random backward seeks preserve the accepted frame');
 		} finally { session.dispose(); }
 	}
 	assert.notDeepEqual(outputs[0], outputs[1], 'Swapping tracks changes the half-alpha linked picture composition');
-	assert.ok(outputs[0]![0]! > outputs[1]![0]! + 80, 'Red picture above the retained image is visible');
+	assert.ok(outputs[0][0] > outputs[1][0] + 80, 'Red picture above the retained image is visible');
 });
 
 test('Motionscaper mixed preview releases allocated drawables when authenticated image startup fails', async (t) => {

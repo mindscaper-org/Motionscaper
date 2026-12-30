@@ -26,7 +26,7 @@ interface Inventory {
 	browserTargets: Record<string, { automated: boolean }>;
 	desktopTargets: { os: string; architecture: string; packageGate: string }[];
 }
-async function inventory(): Promise<Inventory> {
+async function inventory() {
 	return JSON.parse(await readFile(new URL('../config/production-capabilities.json', import.meta.url), 'utf8')) as Inventory;
 }
 

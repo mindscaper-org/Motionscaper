@@ -38,7 +38,7 @@ test('native project-switch cleanup failure stays reviewable and Disconnect can 
 
 test('native links retain the selected composition when the source primary changes', async () => {
 	const first = createMotionscaperProject({ id: 'motion-source', compositionId: 'a', title: 'Source' });
-	const original: MotionscaperProject = { ...first, compositions: [...first.compositions, { ...first.compositions[0]!, id: 'b', name: 'Other' }] };
+	const original: MotionscaperProject = { ...first, compositions: [...first.compositions, { ...first.compositions[0], id: 'b', name: 'Other' }] };
 	const primaryChanged: MotionscaperProject = { ...original, primaryCompositionId: 'b' };
 	const edited: MotionscaperProject = { ...primaryChanged, compositions: primaryChanged.compositions.map(composition => composition.id === 'a' ? { ...composition, name: 'Edited A' } : composition) };
 	const projects = [original, primaryChanged, edited, { ...edited, id: 'replacement-project' }];
@@ -50,7 +50,7 @@ test('native links retain the selected composition when the source primary chang
 		select: () => Promise.resolve({ watchId: 'watch', name: 'Selected.mscape' }),
 		poll: ({ afterGeneration }) => {
 			if (afterGeneration === generation) return Promise.resolve({ state: 'unchanged', generation });
-			const token = `revision-${generation}`, bytes = versions[generation - 1]!; tokens.set(token, bytes);
+			const token = `revision-${generation}`, bytes = versions[generation - 1]; tokens.set(token, bytes);
 			return Promise.resolve({ state: 'snapshot', snapshot: { token, name: 'Selected.mscape', generation, byteLength: bytes.length } });
 		},
 		read: ({ token, offset, length }) => Promise.resolve(tokens.get(token)!.slice(offset, offset + length)),

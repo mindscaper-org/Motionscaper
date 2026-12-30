@@ -69,16 +69,16 @@ test('M04 lazy runtime initialization retries failures, shares one load and isol
 
 test('M04 real paragraph shaping preserves ligatures, multilingual fallback and line wrapping', async () => {
 	const raster = await rasterizer();
-	const value = frame([text('office Grüße κόσμος Привет')]).layers[0]!.state;
+	const value = frame([text('office Grüße κόσμος Привет')]).layers[0].state;
 	assert.equal(value.kind, 'text');
 	if (value.kind !== 'text') throw new Error('Unexpected fixture');
 	const shaped = await raster.shapeText(value.document);
 	assert.ok(shaped.lines.length >= 3);
-	assert.ok(shaped.lines.some((line) => line.runs.some((run) => run.clusters.some((cluster, index) => index > 0 && cluster - run.clusters[index - 1]! > 1))), 'the fi ligature keeps its multi-character cluster');
+	assert.ok(shaped.lines.some((line) => line.runs.some((run) => run.clusters.some((cluster, index) => index > 0 && cluster - run.clusters[index - 1] > 1))), 'the fi ligature keeps its multi-character cluster');
 	assert.deepEqual(shaped.unresolvedCodepoints, []);
 	const rendered = await renderMotionCompositionFrame(frame([text('office Grüße κόσμος Привет')]), { rasterizer: raster });
 	const pixels = motionSurfaceToRgba8(rendered, 'srgb');
-	assert.ok(pixels.filter((_, index) => index % 4 === 3 && pixels[index]! > 0).length > 700, 'real readable glyph coverage');
+	assert.ok(pixels.filter((_, index) => index % 4 === 3 && pixels[index] > 0).length > 700, 'real readable glyph coverage');
 	assert.equal(createHash('sha256').update(pixels).digest('hex'), 'a3544fa1354a027a0c2826989ee20a50d66b105f70f988c7e30c2aab7cf39ff5');
 	assert.deepEqual((await renderMotionCompositionFrame(frame([text('office Grüße κόσμος Привет')]), { rasterizer: raster })).pixels, rendered.pixels);
 });
@@ -102,7 +102,7 @@ test('M04 cubic geometry and float antialiasing preserve linear color and alpha 
 	const center = (30 * 256 + 30) * 4;
 	assert.deepEqual([...rendered.pixels.slice(center, center + 4)], [0.25, 0.125, 0, 0.5]);
 	const edge = (30 * 256 + 10) * 4;
-	assert.ok(rendered.pixels[edge + 3]! > 0 && rendered.pixels[edge + 3]! < 0.5);
-	assert.ok(Math.abs(rendered.pixels[edge]! / rendered.pixels[edge + 3]! - 0.5) < 1e-6);
-	assert.ok(rendered.pixels[(5 * 256 + 35) * 4 + 3]! > 0, 'Bezier tangents curve above the rectangular endpoints');
+	assert.ok(rendered.pixels[edge + 3] > 0 && rendered.pixels[edge + 3] < 0.5);
+	assert.ok(Math.abs(rendered.pixels[edge] / rendered.pixels[edge + 3] - 0.5) < 1e-6);
+	assert.ok(rendered.pixels[(5 * 256 + 35) * 4 + 3] > 0, 'Bezier tangents curve above the rectangular endpoints');
 });

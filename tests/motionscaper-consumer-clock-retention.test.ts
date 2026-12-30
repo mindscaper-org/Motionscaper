@@ -29,7 +29,7 @@ test('M03 nested mixed-rate remapping agrees with authored clocks and pixels acr
 	const evaluator = compileMotionscaperProject(project);
 	const order = [5, 0, 3, 1, 4, 2, 5, 0];
 	for (const index of order) {
-		const expected = consumerClockCases[index]!; const frame = evaluator.evaluate({ compositionId: 'main', time: expected.time });
+		const expected = consumerClockCases[index]; const frame = evaluator.evaluate({ compositionId: 'main', time: expected.time });
 		assert.deepEqual(frame.frame, { num: index, den: 1 }); assert.deepEqual(frame.samplePosition, expected.rootSample);
 		const nested = frame.layers.find(layer => layer.state.id === 'nested')!;
 		assert.deepEqual(nested.sourceTime, expected.sourceTime); assert.equal(nested.worldMatrix[12], 1);
@@ -65,14 +65,14 @@ test('M03 nested mixed-rate remapping agrees with authored clocks and pixels acr
 		}
 		client.pause();
 		for (const index of order) {
-			await client.seek({ compositionId: 'main', time: consumerClockCases[index]!.time });
+			await client.seek({ compositionId: 'main', time: consumerClockCases[index].time });
 			assert.deepEqual(presented.at(-1)!.rgba, expectedConsumerPixels(index));
 		}
 	} finally { client.dispose(); }
 	const exported: number[] = [];
 	const result = await renderMotionFrameSequence(createMotionscaperRenderRequest({ project, compositionId: 'main', acquire,
 		sink: { async write(frame) {
-			assert.deepEqual(frame.time, consumerClockCases[frame.index]!.time);
+			assert.deepEqual(frame.time, consumerClockCases[frame.index].time);
 			assert.deepEqual(motionSurfaceToRgba8(frame.surface, 'srgb'), expectedConsumerPixels(frame.index)); exported.push(frame.index);
 		}, async finish() { return 'complete'; }, async abort() { assert.fail('The authored render must not abort.'); } },
 	}));
@@ -87,7 +87,7 @@ test('M03 nested mixed-rate remapping agrees with authored clocks and pixels acr
 		sequences: [{ id: 'seq', rate: offer.output.frameRate, trackIds: ['track'] }], primarySequenceId: 'seq' }), compositionLinks: [linked.link] };
 	const store = { loadMediaAsset: noAsset, loadSource: noAsset } as never;
 	for (const index of order) {
-		const expected = consumerClockCases[index]!;
+		const expected = consumerClockCases[index];
 		const rendered = await renderMotionCompositionLink(link, expected.time, { purpose: 'final', acquire });
 		assert.deepEqual(rendered.time, expected.time); assert.equal(rendered.identity.revisionDigest, offer.revision.digest);
 		assert.deepEqual(motionSurfaceToRgba8(rendered.surface, 'srgb'), expectedConsumerPixels(index));

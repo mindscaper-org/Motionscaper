@@ -5,14 +5,13 @@ import { mkdtemp, writeFile, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createMotionSavedFileAuthority } from '../desktop/motion-saved-file-authority.ts';
-import type { MotionSavedFileSnapshot } from '../src/common/editor/motion-saved-file-contract.ts';
 import { replaceWatchedMotionFileForTest } from './helpers/motionscaper-native-replacement.ts';
 async function fixture() {
 	const directory = await mkdtemp(join(tmpdir(), 'motionscaper-watch-')), path = join(directory, 'Selected.mscape');
 	await writeFile(path, 'saved-one'); const authority = createMotionSavedFileAuthority({ chooseFile: () => Promise.resolve(path) });
 	return { directory, path, authority, dispose: async () => { await authority.dispose(); await rm(directory, { recursive: true, force: true }); } };
 }
-async function snapshot(f: Awaited<ReturnType<typeof fixture>>, watchId: string, generation: number): Promise<MotionSavedFileSnapshot> {
+async function snapshot(f: Awaited<ReturnType<typeof fixture>>, watchId: string, generation: number) {
 	const result = await f.authority.poll({ watchId, afterGeneration: generation }); assert.equal(result.state, 'snapshot');
 	if (result.state !== 'snapshot') throw new Error('Expected snapshot.'); return result.snapshot;
 }

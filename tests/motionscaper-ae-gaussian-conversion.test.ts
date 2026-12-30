@@ -17,10 +17,10 @@ test('Motion AE Gaussian maps explicit declared scale and hold/linear keys bidir
 	const profile = motionAeGaussianProfileFixture(), before = JSON.stringify(profile), report: MotionAeReportEntry[] = [];
 	const exported = exportMotionAeGaussianEffects(layer(), rate, profile, report); assert.equal(exported.length, 1);
 	const restored = convertMotionAeGaussianEffects(source(exported), rate, profile, () => 'restored-blur', report);
-	assert.equal(restored.length, 1); assert.equal(restored[0]!.type, 'gaussian-blur'); assert.equal(restored[0]!.enabled, true);
-	assert.deepEqual(restored[0]!.parameters[0]!.value, layer().effects[0]!.parameters[0]!.value);
+	assert.equal(restored.length, 1); assert.equal(restored[0].type, 'gaussian-blur'); assert.equal(restored[0].enabled, true);
+	assert.deepEqual(restored[0].parameters[0].value, layer().effects[0].parameters[0].value);
 	assert.equal(JSON.stringify(profile), before); assert.ok(report.every(entry => entry.status === 'editable' && /unqualified/u.test(entry.message)));
-	const disabled = convertMotionAeGaussianEffects({ ...source(exported), effectsActive: false }, rate, profile, () => 'disabled', []); assert.equal(disabled[0]!.enabled, false);
+	const disabled = convertMotionAeGaussianEffects({ ...source(exported), effectsActive: false }, rate, profile, () => 'disabled', []); assert.equal(disabled[0].enabled, false);
 });
 test('Motion AE Gaussian requires reviewed profile, captured effect and layer switches and neutral compositing geometry', () => {
 	const profile = motionAeGaussianProfileFixture(), exported = exportMotionAeGaussianEffects(layer(), rate, profile, []), original = source(exported);
@@ -45,7 +45,7 @@ test('Motion AE Gaussian refuses changed control closure, opacity, edge/channel 
 	for (const change of changes) { const report: MotionAeReportEntry[] = []; assert.deepEqual(convertMotionAeGaussianEffects(source(replace(exported, change)), rate, profile, () => 'unused', report), []); assert.ok(report.some(entry => entry.status === 'unsupported')); }
 });
 test('Motion AE Gaussian reverse refuses unsupported effects, ambiguous parameters and authored expressions without hiding source intent', () => {
-	const base = layer(), blur = base.effects[0]!, profile = motionAeGaussianProfileFixture();
+	const base = layer(), blur = base.effects[0], profile = motionAeGaussianProfileFixture();
 	for (const effect of [{ ...blur, type: 'glow' }, { ...blur, parameters: [] }, { ...blur, parameters: [...blur.parameters, ...blur.parameters] },
 		{ ...blur, parameters: [{ id: 'sigma', value: { ...motionScalar(2), expression: { enabled: true, source: 'time', references: [] } } }] },
 		{ ...blur, parameters: [{ id: 'sigma', value: motionScalar(21) }] }]) {
@@ -55,12 +55,12 @@ test('Motion AE Gaussian reverse refuses unsupported effects, ambiguous paramete
 });
 
 test('Motion AE Gaussian control admission keeps unrelated effect metadata closed and bounds expansion before conversion', () => {
-	const profile = motionAeGaussianProfileFixture(), exported = exportMotionAeGaussianEffects(layer(), rate, profile, []), root = exported[0]!;
+	const profile = motionAeGaussianProfileFixture(), exported = exportMotionAeGaussianEffects(layer(), rate, profile, []), root = exported[0];
 	assert.throws(() => normalizeMotionAeProperties([{ kind: 'group', name: 'Unmapped effect', matchName: 'ADBE Unmapped Effect', enabled: true, children: [] }], { properties: 0, keys: 0 }), /enabled/iu);
 	const reports: MotionAeReportEntry[] = [];
-	assert.deepEqual(convertMotionAeGaussianEffects(source([{ ...root, children: Array.from({ length: 33 }, () => root.children[0]!) }]), rate, profile, () => 'unused', reports), []);
-	assert.match(reports[0]!.message, /bounded/iu);
+	assert.deepEqual(convertMotionAeGaussianEffects(source([{ ...root, children: Array.from({ length: 33 }, () => root.children[0]) }]), rate, profile, () => 'unused', reports), []);
+	assert.match(reports[0].message, /bounded/iu);
 	assert.deepEqual(convertMotionAeGaussianEffects(source([root, root]), rate, profile, () => 'unused', reports), []); assert.match(reports.at(-1)!.message, /Duplicate/u);
-	assert.deepEqual(exportMotionAeGaussianEffects({ ...layer(), effects: Array.from({ length: 33 }, (_, index) => ({ ...layer().effects[0]!, id: `blur-${String(index)}` })) }, rate, profile, reports), []);
+	assert.deepEqual(exportMotionAeGaussianEffects({ ...layer(), effects: Array.from({ length: 33 }, (_, index) => ({ ...layer().effects[0], id: `blur-${String(index)}` })) }, rate, profile, reports), []);
 	assert.match(reports.at(-1)!.message, /32-effect/u);
 });

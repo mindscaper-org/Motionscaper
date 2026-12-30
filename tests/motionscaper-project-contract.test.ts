@@ -40,16 +40,16 @@ test('M02 fresh projects own a distinct frozen family and composition authority'
 	assert.equal(project.schemaVersion, 1);
 	assert.equal(project.revision, 0);
 	assert.equal(project.primaryCompositionId, 'main');
-	assert.equal(project.compositions[0]!.width, 1920);
-	assert.deepEqual(project.compositions[0]!.frameRate, r(30));
-	assert.equal(project.compositions[0]!.durationFrames, 300);
-	assert(Object.isFrozen(project.compositions[0]!.layers));
+	assert.equal(project.compositions[0].width, 1920);
+	assert.deepEqual(project.compositions[0].frameRate, r(30));
+	assert.equal(project.compositions[0].durationFrames, 300);
+	assert(Object.isFrozen(project.compositions[0].layers));
 	assert.deepEqual(normalizeMotionscaperProject(JSON.parse(JSON.stringify(project))), project);
 });
 
 test('M02 serialization preserves every declared layer and property kind', () => {
 	const project = empty();
-	const child = { ...project.compositions[0]!, id: 'child', name: 'Nested', frameRate: r(24), layers: [] };
+	const child = { ...project.compositions[0], id: 'child', name: 'Nested', frameRate: r(24), layers: [] };
 	const layers = contents().map((content, index) => createMotionLayer({
 		id: `layer-${index}`, name: content.kind, durationFrames: 300, content,
 	}));
@@ -57,7 +57,7 @@ test('M02 serialization preserves every declared layer and property kind', () =>
 		compositions: [{ ...project.compositions[0], layers }, child] });
 	assert.deepEqual(normalizeMotionscaperProject(JSON.parse(JSON.stringify(rich))), rich);
 	assert.deepEqual(rich.compositions[0]!.layers.map((layer) => layer.kind), contents().map((content) => content.kind));
-	assert(Object.isFrozen(rich.compositions[0]!.layers[2]!.transform.position));
+	assert(Object.isFrozen(rich.compositions[0].layers[2].transform.position));
 });
 
 test('M02 refuses missing or wrongly typed assets, layer relationships and composition cycles', () => {

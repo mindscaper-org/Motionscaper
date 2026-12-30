@@ -12,7 +12,7 @@ async function fixture(projects = ['First', 'Second', 'Newest'].map(title => cre
 	for (const project of projects) { const blob = await exportMotionscaperArchive(project, () => null); assert.ok(blob); versions.push(new Uint8Array(await blob.arrayBuffer())); }
 	let generation = 1, cancelled = 0, releases = 0, polls = 0, cancelFailure = false; const tokens = new Map<string, Uint8Array>();
 	const files: MotionSavedFileCapabilities = { select: () => Promise.resolve({ watchId: 'watch', name: 'Selected.mscape' }),
-		poll: ({ afterGeneration }) => { polls++; if (afterGeneration === generation) return Promise.resolve({ state: 'unchanged', generation }); const token = `revision-${generation}`; tokens.set(token, versions[generation - 1]!); return Promise.resolve({ state: 'snapshot', snapshot: { token, name: 'Selected.mscape', generation, byteLength: versions[generation - 1]!.length } }); },
+		poll: ({ afterGeneration }) => { polls++; if (afterGeneration === generation) return Promise.resolve({ state: 'unchanged', generation }); const token = `revision-${generation}`; tokens.set(token, versions[generation - 1]); return Promise.resolve({ state: 'snapshot', snapshot: { token, name: 'Selected.mscape', generation, byteLength: versions[generation - 1].length } }); },
 		read: ({ token, offset, length }) => Promise.resolve(tokens.get(token)!.slice(offset, offset + length)), release: ({ token }) => { tokens.delete(token); releases++; return Promise.resolve(); },
 		cancel: () => { cancelled++; return cancelFailure ? Promise.reject(new Error('Watch close failed')) : Promise.resolve(); } };
 	return { files, next: (value: number) => { generation = value; }, failCancel: (value: boolean) => { cancelFailure = value; }, cancelled: () => cancelled, polls: () => polls, releases: () => releases };
@@ -52,7 +52,7 @@ test('Motion saved-file connection retries an unchanged complete snapshot after 
 
 function changingPrimary(): readonly [MotionscaperProject, MotionscaperProject] {
 	const first = createMotionscaperProject({ id: 'motion-source', compositionId: 'a', title: 'Source' });
-	const original: MotionscaperProject = { ...first, compositions: [...first.compositions, { ...first.compositions[0]!, id: 'b', name: 'Other' }] };
+	const original: MotionscaperProject = { ...first, compositions: [...first.compositions, { ...first.compositions[0], id: 'b', name: 'Other' }] };
 	return [original, { ...original, primaryCompositionId: 'b' }];
 }
 test('Motion saved-file composition selection is pinned per successful connection and reset on reselection', async () => {

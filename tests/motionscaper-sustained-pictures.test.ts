@@ -17,35 +17,35 @@ function reference() {
 function preview() {
 	const surface = reference(), bytes = new Uint8Array(surface.pixels.length);
 	for (let i = 0; i < bytes.length; i += 4) {
-		const alpha = surface.pixels[i + 3]!; bytes[i + 3] = Math.round(alpha * 255);
-		for (let c = 0; c < 3; c++) bytes[i + c] = alpha ? Math.round(255 * srgb(surface.pixels[i + c]! / alpha)) : 0;
+		const alpha = surface.pixels[i + 3]; bytes[i + 3] = Math.round(alpha * 255);
+		for (let c = 0; c < 3; c++) bytes[i + c] = alpha ? Math.round(255 * srgb(surface.pixels[i + c] / alpha)) : 0;
 	}
 	return bytes;
 }
 function native() {
 	const surface = reference(), bytes = new Float32Array(surface.pixels.length);
 	for (let i = 0; i < bytes.length; i += 4) {
-		const alpha = surface.pixels[i + 3]!; bytes[i + 3] = alpha;
-		for (let c = 0; c < 3; c++) bytes[i + c] = alpha ? rec709(surface.pixels[i + c]! / alpha) : .7;
+		const alpha = surface.pixels[i + 3]; bytes[i + 3] = alpha;
+		for (let c = 0; c < 3; c++) bytes[i + c] = alpha ? rec709(surface.pixels[i + c] / alpha) : .7;
 	}
 	return bytes;
 }
 test('Motion sustained selected preview/PNG comparisons keep exact alpha and one premultiplied code', () => {
 	const surface = reference(), bytes = preview();
 	assert.equal(compareMotionSustainedRgba(bytes, surface).maximumPremultipliedError, 0);
-	bytes[8]! += 1; assert.ok(compareMotionSustainedRgba(bytes, surface).maximumPremultipliedError < 1);
-	bytes[8]! += 1; assert.throws(() => compareMotionSustainedRgba(bytes, surface), /premultiplied/u);
-	bytes[8]! -= 2; bytes[11]! -= 1; assert.throws(() => compareMotionSustainedRgba(bytes, surface), /alpha/u);
+	bytes[8] += 1; assert.ok(compareMotionSustainedRgba(bytes, surface).maximumPremultipliedError < 1);
+	bytes[8] += 1; assert.throws(() => compareMotionSustainedRgba(bytes, surface), /premultiplied/u);
+	bytes[8] -= 2; bytes[11] -= 1; assert.throws(() => compareMotionSustainedRgba(bytes, surface), /alpha/u);
 	assert.throws(() => compareMotionSustainedRgba(bytes.subarray(4), surface), /geometry/u);
 	assert.throws(() => compareMotionSustainedRgba(preview(), createMotionSurface(160, 89)), /geometry/u);
 });
 test('Motion sustained native compares straight Rec709 with exact alpha endpoints and declared ten-bit bounds', () => {
 	const surface = reference(), bytes = native();
 	assert.ok(compareMotionSustainedNative(bytes, surface).maximumColorError < 1e-7);
-	bytes[8]! += 7 / 1023; bytes[11]! += 1 / 1023;
+	bytes[8] += 7 / 1023; bytes[11] += 1 / 1023;
 	const accepted = compareMotionSustainedNative(bytes, surface); assert.ok(accepted.maximumColorError < 8 / 1023); assert.ok(accepted.maximumAlphaError < 2 / 1023);
-	bytes[8]! += 2 / 1023; assert.throws(() => compareMotionSustainedNative(bytes, surface), /color/u);
-	bytes[8]! -= 2 / 1023; bytes[11]! += 2 / 1023; assert.throws(() => compareMotionSustainedNative(bytes, surface), /alpha/u);
+	bytes[8] += 2 / 1023; assert.throws(() => compareMotionSustainedNative(bytes, surface), /color/u);
+	bytes[8] -= 2 / 1023; bytes[11] += 2 / 1023; assert.throws(() => compareMotionSustainedNative(bytes, surface), /alpha/u);
 	for (const offset of [3, 7]) { const bad = native(); bad[offset] = offset === 3 ? .00001 : .99999; assert.throws(() => compareMotionSustainedNative(bad, surface), /endpoint/u); }
 	const nonfinite = native(); nonfinite[0] = NaN; assert.throws(() => compareMotionSustainedNative(nonfinite, surface), /finite/u);
 	assert.throws(() => compareMotionSustainedNative(native().subarray(4), surface), /geometry/u);
@@ -78,6 +78,6 @@ test('Motion sustained selected PNG decoding releases its native image on succes
 	} } as unknown as CanvasKit;
 	const decoded = decodeMotionSustainedPng(kit, png); assert.equal(created, 1); assert.equal(released, 1); assert.equal(decoded[0], 0);
 	fail = true; assert.throws(() => decodeMotionSustainedPng(kit, png), /fixture native/u); assert.equal(released, 2);
-	const corrupt = Buffer.from(png); corrupt[29]! ^= 1; assert.throws(() => decodeMotionSustainedPng(kit, corrupt), /CRC/u); assert.equal(created, 2);
+	const corrupt = Buffer.from(png); corrupt[29] ^= 1; assert.throws(() => decodeMotionSustainedPng(kit, corrupt), /CRC/u); assert.equal(created, 2);
 	assert.throws(() => decodeMotionSustainedPng(kit, png.subarray(0, 20)), /admission/u); assert.equal(created, 2);
 });

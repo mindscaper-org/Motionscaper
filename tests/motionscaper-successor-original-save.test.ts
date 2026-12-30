@@ -32,7 +32,7 @@ test('M10 large original save requires a streaming destination and cancellation 
 test('M10 original streaming save retains its digest failure and concrete destination cleanup failure', async () => {
 	const bytes = new Uint8Array([1, 2, 3]); let commits = 0; let aborts = 0; let written = 0;
 	const service: Pick<NativeProjectFileService, 'prepareSave' | 'saveFile'> = {
-		async prepareSave() { return { mode: 'stream', async createWritable() { return new WritableStream<Uint8Array>({ write(chunk) { written += chunk.length; } }); }, bytesWritten: () => written, async commit() { commits++; return { fileName: 'original.fscape', size: written }; }, async abort() { aborts++; throw new Error('destination cleanup failed'); } }; },
+		async prepareSave() { return { mode: 'stream', async createWritable() { return new WritableStream({ write(chunk) { written += chunk.length; } }); }, bytesWritten: () => written, async commit() { commits++; return { fileName: 'original.fscape', size: written }; }, async abort() { aborts++; throw new Error('destination cleanup failed'); } }; },
 		async saveFile() { throw new Error('No Blob allowed.'); },
 	};
 	await assert.rejects(saveFramescaperRetainedOriginal(new Blob([bytes]), '0'.repeat(64), 'original.fscape', service, new AbortController().signal), (error: unknown) => error instanceof AggregateError && error.errors.some((cause: unknown) => cause instanceof Error && /digest/u.test(cause.message)) && error.errors.some((cause: unknown) => cause instanceof Error && /cleanup/u.test(cause.message)));
@@ -59,7 +59,7 @@ test('M10 cancellation during an original streaming copy aborts its destination 
 	const controller = new AbortController(); let reads = 0; let written = 0; let aborted = 0; let commits = 0;
 	const input = createScapeArchiveByteSource({ size: 2 * 1024 * 1024, read({ length }) { if (++reads === 2) controller.abort(); return new Uint8Array(length); } });
 	const files: Pick<NativeProjectFileService, 'prepareSave' | 'saveFile'> = {
-		async prepareSave() { return { mode: 'stream', async createWritable() { return new WritableStream<Uint8Array>({ write(bytes) { written += bytes.length; } }); }, bytesWritten: () => written, async commit() { commits++; return {}; }, async abort() { aborted++; } }; },
+		async prepareSave() { return { mode: 'stream', async createWritable() { return new WritableStream({ write(bytes) { written += bytes.length; } }); }, bytesWritten: () => written, async commit() { commits++; return {}; }, async abort() { aborted++; } }; },
 		async saveFile() { throw new Error('No buffered publication allowed.'); },
 	};
 	await assert.rejects(saveFramescaperRetainedOriginal(input, '0'.repeat(64), 'original.fscape', files, controller.signal), (error: unknown) => error instanceof Error && error.name === 'AbortError');

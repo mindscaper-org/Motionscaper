@@ -26,7 +26,7 @@ test('export reconstructs linked exact timing from canonical owner custody, incl
 		controller = createFramescaperSuccessorController(env, { locale: 'en', copy: COPY }); await controller.ready;
 		await controller.actions.project.openById(latest.project.id, { adoptSessionRevision: true });
 		for (const canonical of [first.project, latest.project]) {
-			const source = canonical.sources.find(entry => entry.id === canonical.compositionLinks[0]!.sourceId)!;
+			const source = canonical.sources.find(entry => entry.id === canonical.compositionLinks[0].sourceId)!;
 			const linked = resolveFramescaperCompositionSource(canonical, source)!;
 			assert.equal(await env.store.loadMediaAsset(linked.timing.reference.storageKey), null);
 			const lease = await acquireVideoExportTimingIndexes(canonical, { async loadMediaAsset(key, options) {
@@ -48,7 +48,7 @@ test('successor controller creates and reopens an actual canonical owner in the 
 	const controller = createFramescaperSuccessorController(env, { locale: 'en', copy: COPY });
 	try {
 		await controller.ready; assert.equal(controller.project?.schemaVersion, 2); assert.equal((await env.owners.listOwners()).length, 1);
-		const id = controller.project!.id;
+		const id = controller.project.id;
 		controller.actions.edit.commit({ type: 'project/rename', title: 'Saved successor' }); await controller.actions.project.flush();
 		assert.equal((await env.owners.loadOwner(id))?.project.title, 'Saved successor');
 		assert.equal((await env.owners.loadOwner(id))?.history.undoStack.length, 1);
@@ -78,7 +78,7 @@ test('successor session receives one saved update, atomically undoes its revisio
 		assert.equal((await env.owners.loadOwner(received.project.id))?.project.compositionLinks[0]?.acceptedDigest, next.revision.digest);
 		assert.equal(normalizeFramescaperSuccessorProject(framescaperSuccessorControllerContext(controller).session.getProjectHistory(received.project.id).present).compositionLinks[0]?.acceptedDigest, next.revision.digest);
 		await controller.actions.edit.undo(); const undone = (await env.owners.loadOwner(received.project.id))!; assert.equal(undone.project.compositionLinks[0]?.acceptedDigest, first.revision.digest); assert.equal(undone.linkStates[0]?.state.paused, true);
-		const resumed = await service.transition(undone.project.compositionLinks[0]!.sourceId, 'resume'); assert.equal(resumed.project.compositionLinks[0]?.acceptedDigest, next.revision.digest); assert.equal(resumed.linkStates[0]?.state.paused, false);
+		const resumed = await service.transition(undone.project.compositionLinks[0].sourceId, 'resume'); assert.equal(resumed.project.compositionLinks[0]?.acceptedDigest, next.revision.digest); assert.equal(resumed.linkStates[0]?.state.paused, false);
 		assert.equal(controller.project?.schemaVersion, 2);
 	} finally { await controller.dispose(); await env.close(); }
 });
@@ -91,14 +91,14 @@ test('receiver updates serialize with explicit Resume and recover after failed o
 		const project = createMotionscaperProject({ id: 'sender', title: 'Sender', compositionId: 'main', width: 2, height: 2, durationFrames: 2 });
 		const offer = (revision: number) => createMotionCompositionOffer('main', createMotionscaperRevision({ ...project, revision, title: `Saved ${revision}` }));
 		await service.receive(offer(0), { readAsset: async () => null }); const updated = await service.receive(offer(1), { readAsset: async () => null });
-		await controller.actions.edit.undo(); const sourceId = updated.project.compositionLinks[0]!.sourceId;
+		await controller.actions.edit.undo(); const sourceId = updated.project.compositionLinks[0].sourceId;
 		const [resumed, received] = await Promise.all([service.transition(sourceId, 'resume'), service.receive(offer(2), { readAsset: async () => null })]);
-		assert.equal(resumed.project.compositionLinks[0]!.acceptedDigest, offer(1).revision.digest);
-		assert.equal(received.project.compositionLinks[0]!.acceptedDigest, offer(2).revision.digest); assert.equal(service.busy, false);
+		assert.equal(resumed.project.compositionLinks[0].acceptedDigest, offer(1).revision.digest);
+		assert.equal(received.project.compositionLinks[0].acceptedDigest, offer(2).revision.digest); assert.equal(service.busy, false);
 		factory.failNextPutForStore('owners', new Error('queued owner failure'));
 		const failed = service.receive(offer(3), { readAsset: async () => null }); const recovered = service.receive(offer(4), { readAsset: async () => null });
 		const results = await Promise.allSettled([failed, recovered]);
-		assert.equal(results[0]!.status, 'rejected'); assert.equal(results[1]!.status, 'fulfilled');
-		if (results[1]!.status === 'fulfilled') assert.equal(results[1]!.value.project.compositionLinks[0]!.acceptedDigest, offer(4).revision.digest);
+		assert.equal(results[0].status, 'rejected'); assert.equal(results[1].status, 'fulfilled');
+		if (results[1].status === 'fulfilled') assert.equal(results[1].value.project.compositionLinks[0].acceptedDigest, offer(4).revision.digest);
 	} finally { await controller.dispose(); await env.close(); }
 });

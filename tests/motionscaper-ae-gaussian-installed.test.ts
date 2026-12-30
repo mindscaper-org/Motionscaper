@@ -7,9 +7,9 @@ import { shapeHostFixture } from './helpers/motionscaper-ae-shape-host-fixture.t
 import { gaussianExchange } from './helpers/motionscaper-ae-gaussian-exchange-fixture.ts';
 import { motionAeGaussianHostFixture } from './helpers/motionscaper-ae-gaussian-host-fixture.ts';
 import { motionAeGaussianProfileFixture } from './helpers/motionscaper-ae-gaussian-fixture.ts';
-async function script(entry = 'Motionscaper-Import.jsx.txt'): Promise<string> {
+async function script(entry = 'Motionscaper-Import.jsx.txt') {
 	const root = new URL('../src/motionscaper/ae-bridge/', import.meta.url), source = await readFile(new URL(entry, root), 'utf8'), parts: string[] = [];
-	for (const line of source.split('\n')) { const include = /^#include "([A-Za-z0-9.-]+)"$/u.exec(line); if (include) parts.push(await readFile(new URL(include[1]!, root), 'utf8')); else if (!line.startsWith('#target ')) parts.push(line); } return parts.join('\n');
+	for (const line of source.split('\n')) { const include = /^#include "([A-Za-z0-9.-]+)"$/u.exec(line); if (include) parts.push(await readFile(new URL(include[1], root), 'utf8')); else if (!line.startsWith('#target ')) parts.push(line); } return parts.join('\n');
 }
 function fixture(clamp = false, nonNeutral = false) {
 	const profile = motionAeGaussianProfileFixture(), fixture = shapeHostFixture(JSON.stringify(gaussianExchange())), effects: ReturnType<typeof motionAeGaussianHostFixture>[] = [];
@@ -26,7 +26,7 @@ function fixture(clamp = false, nonNeutral = false) {
 test('Motion AE generated Gaussian importer selects exact host profile and applies reviewed effect with readback on newly owned layers', async () => {
 	const value = fixture(); vm.runInNewContext(await script(), value.sandbox, { timeout: 2000 });
 	assert.match(value.alerts.at(-1)!, /Exchange imported/u); assert.equal(value.effects.length, 1);
-	assert.equal(value.effects[0]!.root.children[0]!.value, 6); assert.deepEqual(value.effects[0]!.writes, ['reviewed-radius']); assert.ok(value.items.includes(value.existing));
+	assert.equal(value.effects[0].root.children[0].value, 6); assert.deepEqual(value.effects[0].writes, ['reviewed-radius']); assert.ok(value.items.includes(value.existing));
 });
 test('Motion AE generated Gaussian importer refuses mismatched profiles before mutation and rolls back failed readback', async () => {
 	const compiled = await script();

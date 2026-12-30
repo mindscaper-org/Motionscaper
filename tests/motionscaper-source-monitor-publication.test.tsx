@@ -49,7 +49,7 @@ for (const change of ['source', 'reopen', 'project'] as const) for (const cleanu
 			positionFrame = 0;
 			if (cleanup) {
 				await act(async () => { render(); });
-				assert.equal(pending[0]!.signal?.aborted, true, 'replacement still cancels the retired raster request');
+				assert.equal(pending[0].signal?.aborted, true, 'replacement still cancels the retired raster request');
 				assert.equal(pending.length, 1, 'replacement awaits the cancelled render before acquiring its own frame');
 			}
 			await act(async () => { pending.shift()!.resolve(frame); });

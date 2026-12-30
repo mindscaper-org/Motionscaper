@@ -6,7 +6,7 @@ import { prepareMotionscaperAeImport, commitMotionscaperAeImport, createMotionsc
 import type { MotionImportedMedia } from '../src/common/editor/motion-media-import.ts';
 import type { MotionArchiveImportTransaction } from '../src/motionscaper/editor-scape.ts';
 const bytes = new Uint8Array([1, 2, 3, 4]); const sha = createHash('sha256').update(bytes).digest('hex');
-function manifest(digest = sha): Blob { return new Blob([JSON.stringify({ format: 'org.motionscaper.ae-exchange', version: 1, transferId: 'transfer',
+function manifest(digest = sha) { return new Blob([JSON.stringify({ format: 'org.motionscaper.ae-exchange', version: 1, transferId: 'transfer',
 	producer: { application: 'after-effects', version: 'unqualified', bridgeVersion: '0.1.0' }, source: { name: 'Original.aep', revisionDigest: null },
 	color: { workingSpace: '', linearBlending: false, bitsPerChannel: 8 }, footage: [{ id: 'source', name: 'Image', path: 'media/source.png', byteLength: 4,
 		sha256: digest, width: 64, height: 64, pixelAspect: 1, frameRate: 1, duration: 0, hasVideo: true, hasAudio: false, still: true }],
@@ -30,13 +30,13 @@ test('AE import prepares a review without writes, then stages verified media bef
 	await assert.rejects(commitMotionscaperAeImport(prepared, { acknowledgeUnsupported: true }, () => transaction(operations)), /already|closed/iu);
 	const custody = JSON.parse(await createMotionscaperAeImportCustody(prepared).text()) as { sourceExchange: { source: { name: string } }; report: unknown[] };
 	assert.equal(custody.sourceExchange.source.name, 'Original.aep'); assert.ok(custody.report.length > 0);
-	assert.deepEqual(new Uint8Array(await files[0]!.file.arrayBuffer()), bytes);
+	assert.deepEqual(new Uint8Array(await files[0].file.arrayBuffer()), bytes);
 });
 test('AE import refuses changed media, path ambiguity, unknown files and pre-aborted preparation', async () => {
 	await assert.rejects(prepareMotionscaperAeImport(manifest('b'.repeat(64)), files, options()), /media.*binding/iu);
 	await assert.rejects(prepareMotionscaperAeImport(manifest(), [...files, ...files], options()), /duplicate|ambiguous/iu);
-	await assert.rejects(prepareMotionscaperAeImport(manifest(), [{ ...files[0]!, path: '../source.png' }], options()), /path/iu);
-	await assert.rejects(prepareMotionscaperAeImport(manifest(), [{ ...files[0]!, path: 'media/other.png' }], options()), /referenced/iu);
+	await assert.rejects(prepareMotionscaperAeImport(manifest(), [{ ...files[0], path: '../source.png' }], options()), /path/iu);
+	await assert.rejects(prepareMotionscaperAeImport(manifest(), [{ ...files[0], path: 'media/other.png' }], options()), /referenced/iu);
 	await assert.rejects(prepareMotionscaperAeImport(manifest(), [], options()), /Every original AE media/iu);
 	await assert.rejects(prepareMotionscaperAeImport(manifest(), files, options(), AbortSignal.abort()), { name: 'AbortError' });
 });

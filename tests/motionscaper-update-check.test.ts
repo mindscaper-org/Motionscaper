@@ -81,7 +81,7 @@ test('Motion updates enforce emitted bytes, release count and valid JSON with cl
 
 test('concurrent manual Motion checks share one bounded fetch and permit a later retry', async () => {
 	let requests = 0; let finish: ((value: Response) => void) | undefined;
-	const check = createMotionscaperUpdateChecker('0.1.0-alpha.1', () => { requests += 1; return new Promise<Response>(resolve => { finish = resolve; }); });
+	const check = createMotionscaperUpdateChecker('0.1.0-alpha.1', () => { requests += 1; return new Promise(resolve => { finish = resolve; }); });
 	const first = check(), second = check(); assert.equal(first, second); assert.equal(requests, 1);
 	assert.ok(finish); finish(Response.json([])); assert.deepEqual(await first, { status: 'current' });
 	const retry = check(); assert.equal(requests, 2); finish(Response.json([release('motionscaper-v0.2.0')])); assert.equal((await retry).status, 'available');

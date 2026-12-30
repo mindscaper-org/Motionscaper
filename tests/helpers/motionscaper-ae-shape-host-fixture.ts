@@ -50,7 +50,7 @@ export function shapeHostFixture(manifest: string, profile: MotionAeShapeProfile
 		add() { const layer = new Layer(); this.authored.unshift(layer); return layer; }
 		layers = { addCamera: () => { const layer = this.add(); layer.kind = 'camera'; return layer; }, addLight: () => { const layer = this.add(); layer.kind = 'ambient'; return layer; }, addShape: () => { calls.push('shape'); return this.add(); }, addNull: () => this.add() };
 	}
-	const existing = new Item('Existing source'), items: Item[] = [existing];
+	const existing = new Item('Existing source'), items = [existing];
 	const project = { workingSpace: '', linearBlending: true, bitsPerChannel: 32,
 		items: { addFolder: (name: string) => { const item = new Item(name); items.push(item); return item; }, addComp: (name: string) => { const comp = new Composition(name); items.push(comp); return comp; } } };
 	return { sceneFailure, expressionFailure, items, existing, files, alerts, calls, Composition, Property, sandbox: { app: { version: shapeHostProfile.host.version, buildNumber: shapeHostProfile.host.buildNumber, isoLanguage: shapeHostProfile.host.locale,

@@ -16,16 +16,16 @@ test('M02 command transactions are atomic and history revisions remain monotonic
 	const history = createMotionscaperHistory(fresh());
 	history.commit([{ type: 'layer/add', compositionId: 'main', layer: visual(), index: 0 }]);
 	assert.equal(history.snapshot().project.revision, 1);
-	assert.equal(history.snapshot().project.compositions[0]!.layers.length, 1);
+	assert.equal(history.snapshot().project.compositions[0].layers.length, 1);
 	const before = history.snapshot();
 	assert.throws(() => history.commit([{ type: 'project/rename', title: 'Must roll back' }, { type: 'layer/add', compositionId: 'main', layer: visual(), index: 0 }]), /duplicate/iu);
 	assert.deepEqual(history.snapshot(), before);
 	assert.equal(history.undo(), true);
 	assert.equal(history.snapshot().project.revision, 2);
-	assert.equal(history.snapshot().project.compositions[0]!.layers.length, 0);
+	assert.equal(history.snapshot().project.compositions[0].layers.length, 0);
 	assert.equal(history.redo(), true);
 	assert.equal(history.snapshot().project.revision, 3);
-	assert.equal(history.snapshot().project.compositions[0]!.layers.length, 1);
+	assert.equal(history.snapshot().project.compositions[0].layers.length, 1);
 	assert.equal(history.redo(), false);
 });
 
@@ -35,18 +35,18 @@ test('M03 trimming and splitting preserve the complete authored keyframe authori
 		anchors: [{ position: r(0), value: 0 }, { position: r(300), value: 1 }], segments: [{ kind: 'linear' }] } } } };
 	const project = applyMotionscaperCommands(fresh(), [{ type: 'layer/add', compositionId: 'main', layer: animated, index: 0 }]);
 	const split = applyMotionscaperCommands(project, [{ type: 'layer/split', compositionId: 'main', layerId: 'shape', atFrame: r(150), newLayerId: 'right' }]);
-	const left = split.compositions[0]!.layers[0]!;
-	const right = split.compositions[0]!.layers[1]!;
+	const left = split.compositions[0].layers[0];
+	const right = split.compositions[0].layers[1];
 	assert.deepEqual(left.transform.opacity, right.transform.opacity);
 	assert.deepEqual(left.startFrame, right.startFrame);
 	assert.deepEqual(left.outFrame, right.inFrame);
 	for (const time of [r(1), r(5), r(9)]) {
 		const originalFrame = compileMotionscaperProject(project).evaluate({ compositionId: 'main', time });
 		const splitFrame = compileMotionscaperProject(split).evaluate({ compositionId: 'main', time });
-		assert.equal(splitFrame.layers[0]!.state.transform.opacity, originalFrame.layers[0]!.state.transform.opacity);
+		assert.equal(splitFrame.layers[0].state.transform.opacity, originalFrame.layers[0].state.transform.opacity);
 	}
 	const trimmed = applyMotionscaperCommands(split, [{ type: 'layer/trim', compositionId: 'main', layerId: 'right', inFrame: r(200), outFrame: r(290) }]);
-	assert.deepEqual(trimmed.compositions[0]!.layers[1]!.transform.opacity, right.transform.opacity);
+	assert.deepEqual(trimmed.compositions[0].layers[1].transform.opacity, right.transform.opacity);
 	assert.throws(() => applyMotionscaperCommands(project, [{ type: 'layer/split', compositionId: 'main', layerId: 'shape', atFrame: r(0), newLayerId: 'right' }]), /inside/iu);
 });
 
@@ -70,6 +70,6 @@ test('M02 a batch may remove a parent and unlink its child without exposing an i
 	const project = applyMotionscaperCommands(fresh(), [{ type: 'layer/add', compositionId: 'main', layer: first, index: 0 }, { type: 'layer/add', compositionId: 'main', layer: second, index: 1 }]);
 	assert.throws(() => applyMotionscaperCommands(project, [{ type: 'layer/remove', compositionId: 'main', layerId: 'parent' }]), /parent/iu);
 	const result = applyMotionscaperCommands(project, [{ type: 'layer/remove', compositionId: 'main', layerId: 'parent' }, { type: 'layer/replace', compositionId: 'main', layer: { ...second, parentId: null } }]);
-	assert.equal(result.compositions[0]!.layers.length, 1);
-	assert.equal(result.compositions[0]!.layers[0]!.parentId, null);
+	assert.equal(result.compositions[0].layers.length, 1);
+	assert.equal(result.compositions[0].layers[0].parentId, null);
 });

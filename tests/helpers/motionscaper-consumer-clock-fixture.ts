@@ -17,7 +17,7 @@ export const consumerClockCases = [
 ] as const;
 
 export function expectedConsumerPixels(index: number): Uint8ClampedArray {
-	const color = consumerClockCases[index]!.rgb; const rgba = new Uint8ClampedArray(6 * 2 * 4);
+	const color = consumerClockCases[index].rgb; const rgba = new Uint8ClampedArray(6 * 2 * 4);
 	for (const y of [0, 1]) for (const x of [2, 3]) rgba.set([...color, 255], (y * 6 + x) * 4);
 	return rgba;
 }
@@ -29,7 +29,7 @@ export function consumerClockProject() {
 		const layer = createMotionLayer({ id, name: id, durationFrames: 60, content: { kind: 'null' } });
 		return { ...layer, transform: { ...layer.transform, position: motionVector([1, 0, 0]) } };
 	};
-	const hold = (values: readonly number[]) => ({ anchors: [0, 21, 23].map((at, index) => ({ position: rational(at), value: values[index]! })),
+	const hold = (values: readonly number[]) => ({ anchors: [0, 21, 23].map((at, index) => ({ position: rational(at), value: values[index] })),
 		segments: [{ kind: 'hold' as const }, { kind: 'hold' as const }] });
 	const card = createMotionLayer({ id: 'card', name: 'Hold color card', durationFrames: 60,
 		content: { kind: 'solid', size: motionVector([2, 2]), color: { ...motionColor([1, 0, 0, 1]),
@@ -37,8 +37,8 @@ export function consumerClockProject() {
 	const nested = createMotionLayer({ id: 'nested', name: 'Reverse remapped child', durationFrames: 6,
 		content: { kind: 'precomp', compositionId: 'child' } });
 	return normalizeMotionscaperProject({ ...project, compositions: [
-		{ ...project.compositions[0]!, layers: [{ ...nested, parentId: 'root-parent', sourceStart: rational(7), timeScale: rational(3), timeRemap: scalar(1, 0) }, parent('root-parent')] },
-		{ ...project.compositions[0]!, id: 'child', name: '24fps child', width: 4, frameRate: rational(24), durationFrames: 60,
+		{ ...project.compositions[0], layers: [{ ...nested, parentId: 'root-parent', sourceStart: rational(7), timeScale: rational(3), timeRemap: scalar(1, 0) }, parent('root-parent')] },
+		{ ...project.compositions[0], id: 'child', name: '24fps child', width: 4, frameRate: rational(24), durationFrames: 60,
 			layers: [{ ...card, parentId: 'child-parent' }, parent('child-parent')] },
 	] });
 }

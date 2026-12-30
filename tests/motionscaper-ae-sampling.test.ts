@@ -16,7 +16,7 @@ test('explicit AE sampling retains authored expression and keys beside bounded f
 	assert.equal(value.expression?.source, original.expression?.source); assert.equal(value.expression?.disposition, 'sampled');
 	assert.deepEqual(value.samples?.values, [[0, 0], [0.5, 0.0625], [1, 0.25], [1.5, 0.5625], [2, 1]]);
 	assert.equal(original.expression?.disposition, 'unsupported'); assert.equal(report.filter((entry) => entry.code === 'expression').length, 1);
-	assert.equal(report[0]?.status, 'sampled'); assert.match(report[0]!.message, /subframe/iu);
+	assert.equal(report[0]?.status, 'sampled'); assert.match(report[0].message, /subframe/iu);
 	assert.deepEqual(normalizeMotionAeProperties([value], { properties: 0, keys: 0 })[0], value);
 });
 test('AE sampling refuses allocation budgets before evaluation and cooperatively stops between native calls', () => {

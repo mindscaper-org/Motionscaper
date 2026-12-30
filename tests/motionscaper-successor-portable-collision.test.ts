@@ -36,7 +36,7 @@ function replaceAuthority(env: FramescaperSuccessorEnvironment) {
 }
 async function loseOrdinaryCache(indexedDB: IDBFactory) {
 	const database = await request(indexedDB.open('kw-media-framescaper-editor-v2-media'));
-	try { const names = Array.from(database.objectStoreNames); await transact(database, names, 'readwrite', async stores => { for (const name of names) await request(stores[name]!.clear()); }); } finally { database.close(); }
+	try { const names = Array.from(database.objectStoreNames); await transact(database, names, 'readwrite', async stores => { for (const name of names) await request(stores[name].clear()); }); } finally { database.close(); }
 }
 
 test('M10 File Copy owns a fresh project identity and retains exact source archive for cache recovery', async () => {
@@ -62,7 +62,7 @@ test('M10 replacing a migrated owner preserves its original v1 archive and recov
 		const manifest = { ...first.manifest, project: { ...first.manifest.project, schemaVersion: 1, size: bytes.length, sha256: digestScapeBytes(bytes) } };
 		const writer = new ZipWriter(new BlobWriter(), { level: 0, useWebWorkers: false });
 		await writer.add('project.json', new TextReader(text)); await writer.add('manifest.json', new TextReader(JSON.stringify(manifest)));
-		await writer.add(manifest.assets[0]!.entry, new Blob([first.bytes.slice()]).stream()); const original = await writer.close();
+		await writer.add(manifest.assets[0].entry, new Blob([first.bytes.slice()]).stream()); const original = await writer.close();
 		await env.value.custody.stage(original); const migrated = await env.value.custody.complete(first.project.id); await env.value.controllerStore.loadProject(first.project.id);
 		const replaced = await importFramescaperSuccessorPortableArchive(next.blob, env.value.store, { line: 'successor', collision: 'replace', acquireReplaceProjectWriteAuthority: replaceAuthority(env.value) });
 		assert.equal((await env.value.custody.load(first.project.id))?.archiveDigest, migrated.archiveDigest);
@@ -95,7 +95,7 @@ test('M10 File Replace fences owner publication, preserves the previous archive 
 		assert.equal(env.factory.recordCount('kw-media-framescaper-editor-v2', 'portableArchives'), 2);
 		const database = await openFramescaperSuccessorDatabase(env.indexedDB, 'successor');
 		try {
-			const rows: unknown[] = await transact(database, ['portableArchives'], 'readonly', stores => request(stores.portableArchives!.getAll()));
+			const rows: unknown[] = await transact(database, ['portableArchives'], 'readonly', stores => request(stores.portableArchives.getAll()));
 			const retained = rows.find(row => row && typeof row === 'object' && Reflect.get(row, 'kind') === 'framescaper-successor-portable-history-v1'); assert.ok(retained && typeof retained === 'object');
 			const original: unknown = Reflect.get(retained, 'custody'); assert.ok(original && typeof original === 'object');
 			const archive: unknown = Reflect.get(original, 'archive'); assert.ok(!(archive instanceof Blob)); assert.deepEqual(await smallMotionscaperArchiveBytes(readFramescaperArchiveCustody(archive, String(Reflect.get(original, 'archiveDigest')), env.indexedDB)), new Uint8Array(await first.blob.arrayBuffer()));

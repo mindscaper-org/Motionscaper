@@ -17,14 +17,14 @@ test('Motion bridge editor admission follows independently observed isolation ca
 
 test('Motion bridge editor admission refuses missing, relaxed, joined or duplicate opener policy even without host isolation', () => {
 	for (const values of [[], ['unsafe-none'], ['same-origin-allow-popups'], ['same-origin, same-origin'], ['same-origin', 'same-origin']]) {
-		const altered = [headers[1]!, ...values.map(value => ({ name: 'Cross-Origin-Opener-Policy', value }))];
+		const altered = [headers[1], ...values.map(value => ({ name: 'Cross-Origin-Opener-Policy', value }))];
 		assert.throws(() => assertMotionLinkEditorIsolation(altered, unavailable, unavailable), /opener policy/u);
 	}
 });
 
 test('Motion bridge editor admission refuses changed or missing embedder policy even without host isolation', () => {
 	for (const values of [[], ['require-corp'], ['unsafe-none'], ['credentialless', 'credentialless']]) {
-		const altered = [headers[0]!, ...values.map(value => ({ name: 'Cross-Origin-Embedder-Policy', value }))];
+		const altered = [headers[0], ...values.map(value => ({ name: 'Cross-Origin-Embedder-Policy', value }))];
 		assert.throws(() => assertMotionLinkEditorIsolation(altered, unavailable, unavailable), /embedder policy/u);
 	}
 });

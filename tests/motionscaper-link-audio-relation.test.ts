@@ -23,7 +23,7 @@ function fixture() {
 test('one composition relation can retain a distinct companion PCM leaf while old video-only JSON remains unchanged', () => {
 	const { project, snapshot, sources } = fixture(); const link = createFramescaperCompositionLink('video', 'main', snapshot, { audioSourceId: 'audio' });
 	assert.equal(normalizeFramescaperCompositionLink(link).audioSourceId, 'audio');
-	assert.equal(normalizeFramescaperSuccessorProject({ ...project, compositionLinks: [link] }).compositionLinks[0]!.audioSourceId, 'audio');
+	assert.equal(normalizeFramescaperSuccessorProject({ ...project, compositionLinks: [link] }).compositionLinks[0].audioSourceId, 'audio');
 	assert.equal(Object.hasOwn(createFramescaperCompositionLink('video', 'main', snapshot), 'audioSourceId'), false);
 	assert.throws(() => createFramescaperCompositionLink('video', 'main', snapshot, { audioSourceId: 'video' }), /distinct|same/u);
 	assert.throws(() => normalizeFramescaperSuccessorProject({ ...project, sources: [sources[0]], compositionLinks: [link] }), /audio|companion/u);
@@ -44,6 +44,6 @@ test('the single atomic receiver receipt owns both leaves and persists that rela
 	const linked = normalizeFramescaperSuccessorProject({ ...project, compositionLinks: [createFramescaperCompositionLink('video', 'main', snapshot, { audioSourceId: 'audio' })] });
 	const saved = await prepared.commit({ project: linked, expectedOwnerDigest: null }); await owner.close();
 	const reopened = await openFramescaperCompositionLinkOwnerRepository({ indexedDB, line: 'successor' });
-	try { const loaded = await reopened.loadOwner(project.id); assert.deepEqual(loaded, saved); assert.equal(loaded!.linkStates.length, 1); assert.equal(loaded!.project.compositionLinks[0]!.audioSourceId, 'audio'); }
+	try { const loaded = await reopened.loadOwner(project.id); assert.deepEqual(loaded, saved); assert.equal(loaded.linkStates.length, 1); assert.equal(loaded.project.compositionLinks[0].audioSourceId, 'audio'); }
 	finally { await reopened.close(); }
 });

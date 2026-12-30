@@ -59,6 +59,6 @@ test('Motion release binds its own tag commit to both checkout and independently
 	const source = 'a'.repeat(40); const different = 'b'.repeat(40);
 	assert.equal(bindMotionReleaseSource(selection, source, source, source).sourceRevision, source);
 	for (const revisions of [[source, different, source], [source, source, different], ['main', source, source]]) {
-		assert.throws(() => bindMotionReleaseSource(selection, revisions[0]!, revisions[1]!, revisions[2]), /source revision/u);
+		assert.throws(() => bindMotionReleaseSource(selection, revisions[0], revisions[1], revisions[2]), /source revision/u);
 	}
 });

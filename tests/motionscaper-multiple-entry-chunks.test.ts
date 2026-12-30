@@ -77,10 +77,10 @@ test('Motion and successor main pages do not eagerly load the separate compositi
 			codeSplitting: { groups: chunkGroupsForBuild({ compositionLinkEntry: true }), minSize: 20_000 },
 		});
 		const chunks = result.output.filter((chunk): chunk is OutputChunk => chunk.type === 'chunk');
-		const reached = (entry: string): Set<string> => {
+		const reached = (entry: string) => {
 			const visited = new Set<string>();
 			const modules = new Set<string>();
-			const visit = (chunk: OutputChunk): void => {
+			const visit = (chunk: OutputChunk) => {
 				if (visited.has(chunk.fileName)) return;
 				visited.add(chunk.fileName);
 				for (const id of Object.keys(chunk.modules)) modules.add(id);

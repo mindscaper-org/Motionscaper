@@ -27,17 +27,17 @@ test('M10 late French bridge copy updates the connected UI without reconnecting 
 	const render = (copy: MotionLinkBridgeCopy) => root.render(<CompositionBridge scope={scope} role="receive" open={open} copy={copy} />);
 	try {
 		await act(async () => { render(MOTION_LINK_BRIDGE_COPY_BY_LOCALE.en); });
-		assert.equal(starts, 1); assert.equal(disposed, 0); assert.equal(signals[0]!.aborted, false);
+		assert.equal(starts, 1); assert.equal(disposed, 0); assert.equal(signals[0].aborted, false);
 		const update = loaded.promise.then(render);
 		await act(async () => { loaded.resolve(translated); await update; });
 		assert.equal(starts, 1, 'Translation completion must not start a second handshake.');
 		assert.equal(disposed, 0, 'Translation completion must not dispose the established session.');
-		assert.equal(signals[0]!.aborted, false);
+		assert.equal(signals[0].aborted, false);
 		assert.equal(dom.one('h1').textContent, translated.title);
 		assert.equal(dom.one('[role="status"]').textContent, translated.connected);
 	} finally {
 		await act(async () => { root.unmount(); }); dom.restore(); global.IS_REACT_ACT_ENVIRONMENT = previousAct;
 		if (previousReact) Object.defineProperty(globalThis, 'React', previousReact); else Reflect.deleteProperty(globalThis, 'React');
 	}
-	assert.equal(disposed, 1); assert.equal(signals[0]!.aborted, true);
+	assert.equal(disposed, 1); assert.equal(signals[0].aborted, true);
 });

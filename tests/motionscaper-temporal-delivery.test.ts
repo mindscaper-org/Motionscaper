@@ -17,7 +17,7 @@ function fixture() {
 	const project = createMotionscaperProject({ id: 'p', title: 'Shutter', compositionId: 'main', width: 16, height: 8 });
 	const source = createMotionLayer({ id: 'source', name: 'Source', durationFrames: 300, content: { kind: 'solid', size: motionVector([4, 8]), color: motionColor([1, 0, 0, 1]) } });
 	const layer = { ...source, transform: { ...source.transform, position: { ...motionVector([0, 0, 0]), expression: { source: '[frame * 4, 0, 0]', enabled: true, references: [] } } } };
-	return { ...project, compositions: [{ ...project.compositions[0]!, temporal: { shutterOpenFrames: r(-1, 2), shutterCloseFrames: r(1, 2), samples: 4 }, layers: [layer] }] };
+	return { ...project, compositions: [{ ...project.compositions[0], temporal: { shutterOpenFrames: r(-1, 2), shutterCloseFrames: r(1, 2), samples: 4 }, layers: [layer] }] };
 }
 test('M09 host preview and export average the same authored shutter while explicit preview reduction is distinguishable', async () => {
 	const project = fixture(); const loaded = await runtime;
@@ -36,7 +36,7 @@ test('M09 host preview and export average the same authored shutter while explic
 	} finally { preview.dispose(); }
 });
 test('M09 excessive temporal pixel work refuses preview and export before runtime or source acquisition', async () => {
-	const source = fixture(); const project = { ...source, compositions: [{ ...source.compositions[0]!, width: 4096, height: 4096, temporal: { ...source.compositions[0]!.temporal, samples: 64 } }] };
+	const source = fixture(); const project = { ...source, compositions: [{ ...source.compositions[0], width: 4096, height: 4096, temporal: { ...source.compositions[0].temporal, samples: 64 } }] };
 	let acquired = 0; const preview = createMotionPreviewRenderSession({ backend: 'host-cpu', maximumAssetBytes: 1024, maximumWorkingBytes: 1024, loadRuntime: () => { acquired++; return runtime; } });
 	try {
 		const empty = createMotionscaperProject({ id: source.id, title: 'Preview admission', compositionId: 'main', width: 2, height: 2 });
@@ -57,9 +57,9 @@ test('M09 nested authored lens quality survives a lower root setting in preview 
 	const loaded = await runtime; const base = createMotionscaperProject({ id: 'nested-focus', title: 'Nested focus', compositionId: 'main', width: 32, height: 32 });
 	const card = createMotionLayer({ id: 'card', name: 'Card', durationFrames: 300, content: { kind: 'solid', size: motionVector([8, 8]), color: motionColor([1, 1, 1, 1]) } });
 	const camera = createMotionLayer({ id: 'camera', name: 'Camera', durationFrames: 300, content: { kind: 'camera', projection: 'perspective', zoom: motionScalar(32), near: 1, far: 1000, focusDistance: motionScalar(32), aperture: motionScalar(16) } });
-	const nested = { ...base.compositions[0]!, id: 'nested', depthOfFieldSamples: 16, layers: [{ ...card, is3D: true, transform: { ...card.transform, position: motionVector([12, 12, 32]) } }, { ...camera, transform: { ...camera.transform, position: motionVector([16, 16, -32]) } }] };
+	const nested = { ...base.compositions[0], id: 'nested', depthOfFieldSamples: 16, layers: [{ ...card, is3D: true, transform: { ...card.transform, position: motionVector([12, 12, 32]) } }, { ...camera, transform: { ...camera.transform, position: motionVector([16, 16, -32]) } }] };
 	const precomp = createMotionLayer({ id: 'precomp', name: 'Precomp', durationFrames: 300, content: { kind: 'precomp', compositionId: 'nested' } });
-	const project = { ...base, compositions: [{ ...base.compositions[0]!, depthOfFieldSamples: 1, layers: [precomp] }, nested] };
+	const project = { ...base, compositions: [{ ...base.compositions[0], depthOfFieldSamples: 1, layers: [precomp] }, nested] };
 	const preview = createMotionPreviewRenderSession({ backend: 'host-cpu', maximumAssetBytes: 1024, maximumWorkingBytes: 1024 * 1024, loadRuntime: () => runtime });
 	try {
 		await preview.setProject(project, noAsset, signal());

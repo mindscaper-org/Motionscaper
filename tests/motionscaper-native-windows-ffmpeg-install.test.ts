@@ -18,10 +18,10 @@ interface Command {
 }
 const roles = ['ar', 'c', 'cmake', 'cxx', 'make', 'msbuild', 'nasm', 'ninja', 'pkgConfig', 'ranlib', 'rc', 'shell'];
 const phases = ['ffmpeg-build', 'ffmpeg-install'] as const;
-const portable = (path: string): string => path.replaceAll('\\', '/');
-const digest = (body: Uint8Array): string => createHash('sha256').update(body).digest('hex');
+const portable = (path: string) => path.replaceAll('\\', '/');
+const digest = (body: Uint8Array) => createHash('sha256').update(body).digest('hex');
 
-function plan(target: Target, work: string, source: string, make = 'make', shell = '/bin/bash'): readonly Command[] {
+function plan(target: Target, work: string, source: string, make = 'make', shell = '/bin/bash') {
 	const executables = Object.fromEntries(roles.map(role => [role, {
 		path: role === 'make' ? make : role === 'shell' ? shell : join(work, 'tools', role),
 	}]));
@@ -33,7 +33,7 @@ function plan(target: Target, work: string, source: string, make = 'make', shell
 		environment: { PATH: process.env.PATH ?? '' }, configureFlags: [],
 	}) as unknown as readonly Command[];
 }
-function phase(commands: readonly Command[], name: string): Command {
+function phase(commands: readonly Command[], name: string) {
 	const command = commands.find(candidate => candidate.phase === name);
 	assert.ok(command, `Missing ${name}`);
 	return command;

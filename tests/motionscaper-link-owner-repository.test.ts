@@ -42,12 +42,12 @@ test('M10 prepared linked bytes remain private until the exact owner and its one
 	try {
 		const prepared = await repository.prepareReceive(linked.project.id, sourceId, offer(2, true), { readAsset });
 		assert.equal((await repository.loadOwner(linked.project.id))?.project.compositionLinks[0]?.acceptedRevision, 1);
-		assert.equal(await repository.readAsset(offer(2, true).revision.project.assets[0]!), null);
+		assert.equal(await repository.readAsset(offer(2, true).revision.project.assets[0]), null);
 		const history = accept(linked.history, prepared.state); const receipt = await prepared.commit({ expectedOwnerDigest: linked.ownerDigest, project: history.present, history });
 		assert.equal(receipt.history.undoStack.length, linked.history.undoStack.length + 1); assert.equal(receipt.project.compositionLinks[0]?.acceptedRevision, 2);
 		await assert.rejects(prepared.commit({ expectedOwnerDigest: receipt.ownerDigest, project: history.present, history }), /consumed|closed/u);
 		await repository.close(); const reopened = await openFramescaperCompositionLinkOwnerRepository({ indexedDB, line: 'successor' });
-		try { assert.deepEqual(await reopened.loadOwner(linked.project.id), receipt); assert.ok(await reopened.readAsset(offer(1).revision.project.assets[0]!)); assert.ok(await reopened.readAsset(offer(2, true).revision.project.assets[0]!)); }
+		try { assert.deepEqual(await reopened.loadOwner(linked.project.id), receipt); assert.ok(await reopened.readAsset(offer(1).revision.project.assets[0])); assert.ok(await reopened.readAsset(offer(2, true).revision.project.assets[0])); }
 		finally { await reopened.close(); }
 	} finally { await repository.close(); }
 });
@@ -59,11 +59,11 @@ test('M10 stale owner CAS and failed owner writes retain the old history and dis
 		const rename = executeFramescaperSuccessorHistory(linked.history, { type: 'project/rename', title: 'Concurrent edit' }, { now: NOW });
 		const newer = await repository.saveOwner(rename.present, linked.ownerDigest, rename);
 		await assert.rejects(prepared.commit({ expectedOwnerDigest: linked.ownerDigest, project: history.present, history }), /changed|conflict/u);
-		assert.deepEqual(await repository.loadOwner(linked.project.id), newer); assert.equal(await repository.readAsset(offer(2, true).revision.project.assets[0]!), null);
+		assert.deepEqual(await repository.loadOwner(linked.project.id), newer); assert.equal(await repository.readAsset(offer(2, true).revision.project.assets[0]), null);
 		const retry = await repository.prepareReceive(linked.project.id, sourceId, offer(2, true), { readAsset }); const retriedHistory = accept(newer.history, retry.state);
 		factory.failNextPutForStore('owners', new Error('owner disk failure'));
 		await assert.rejects(retry.commit({ expectedOwnerDigest: newer.ownerDigest, project: retriedHistory.present, history: retriedHistory }), /owner disk failure/u);
-		assert.deepEqual(await repository.loadOwner(linked.project.id), newer); assert.equal(await repository.readAsset(offer(2, true).revision.project.assets[0]!), null);
+		assert.deepEqual(await repository.loadOwner(linked.project.id), newer); assert.equal(await repository.readAsset(offer(2, true).revision.project.assets[0]), null);
 		assert.equal(factory.recordCount('kw-media-framescaper-editor-v2', 'staging'), 0); assert.equal(factory.recordCount('kw-media-framescaper-editor-v2', 'chunks'), 1);
 	} finally { await repository.close(); }
 });
@@ -104,7 +104,7 @@ test('M10 closing owner custody rolls back abandoned preparations and owner dige
 test('M10 closing while a provider stalls cancels its read and reclaims private ownership before returning', async () => {
 	const { repository, factory, linked } = await fixture(); let ready!: () => void; let pulls = 0; let cancelled = 0;
 	const started = new Promise<void>((resolve) => { ready = resolve; });
-	const pending = repository.prepareReceive(linked.project.id, sourceId, offer(2, true), { readAsset: async () => ({ size: 3, stream: () => new ReadableStream<Uint8Array>({
+	const pending = repository.prepareReceive(linked.project.id, sourceId, offer(2, true), { readAsset: async () => ({ size: 3, stream: () => new ReadableStream({
 		pull(controller) { if (++pulls === 1) controller.enqueue(new Uint8Array([5, 6])); else ready(); }, cancel() { cancelled++; },
 	}, { highWaterMark: 0 }) }) });
 	const rejected = pending.then(() => 'published', (error: unknown) => error instanceof Error ? error.name : 'failure');
@@ -133,7 +133,7 @@ test('M10 forced takeover fences stale autosaves and prepared links even when th
 		await assert.rejects(repository.saveOwner(rename.present, linked.ownerDigest, rename, { writeFence: oldFence }), /fence/u);
 		await assert.rejects(repository.saveOwner(rename.present, linked.ownerDigest, rename), /fence/u);
 		const accepted = await other.saveOwner(rename.present, linked.ownerDigest, rename, { writeFence: newFence }); assert.equal(accepted.project.title, 'New writer');
-		assert.equal(await repository.readAsset(offer(2, true).revision.project.assets[0]!), null); assert.equal(factory.recordCount('kw-media-framescaper-editor-v2', 'staging'), 0);
+		assert.equal(await repository.readAsset(offer(2, true).revision.project.assets[0]), null); assert.equal(factory.recordCount('kw-media-framescaper-editor-v2', 'staging'), 0);
 	} finally { await other.close(); await repository.close(); }
 });
 
@@ -146,7 +146,7 @@ test('M10 catalog deletion withdraws the owner atomically while preserving origi
 		await assert.rejects(repository.deleteOwner(linked.project.id, linked.ownerDigest, { writeFence: fence }), /delete disk failure/u);
 		assert.deepEqual(await repository.loadOwner(linked.project.id), linked);
 		assert.equal(await repository.deleteOwner(linked.project.id, linked.ownerDigest, { writeFence: fence }), true);
-		assert.equal(await repository.loadOwner(linked.project.id), null); assert.deepEqual(await repository.listOwners(), []); assert.ok(await repository.readAsset(offer(1).revision.project.assets[0]!));
+		assert.equal(await repository.loadOwner(linked.project.id), null); assert.deepEqual(await repository.listOwners(), []); assert.ok(await repository.readAsset(offer(1).revision.project.assets[0]));
 		await assert.rejects(repository.saveOwner(linked.project, null, linked.history, { writeFence: fence }), /retired|fence/u);
 		await assert.rejects(repository.claimOwnerWriteFence(linked.project.id), /retired/u);
 	} finally { await repository.close(); }

@@ -28,9 +28,9 @@ const render = (effects: readonly MotionEffect[], options?: Parameters<typeof fr
 test('ordered registered color effects operate in local linear light and preserve premultiplied coverage', async () => {
 	const input = frame([effect('color-adjust', { brightness: 0.1 }), effect('color-adjust', { contrast: 0.5 }, 'contrast')]);
 	const result = await renderMotionCompositionFrame(input, { rasterizer: rasterizer() });
-	assert.ok(Math.abs(pixel(result, 11)[0]! - 0.275) < 1e-6); assert.equal(pixel(result, 11)[3], 0.5);
+	assert.ok(Math.abs(pixel(result, 11)[0] - 0.275) < 1e-6); assert.equal(pixel(result, 11)[3], 0.5);
 	const reverse = await render([effect('color-adjust', { contrast: 0.5 }), effect('color-adjust', { brightness: 0.1 }, 'bright')]);
-	assert.ok(Math.abs(pixel(reverse, 11)[0]! - 0.3) < 1e-6);
+	assert.ok(Math.abs(pixel(reverse, 11)[0] - 0.3) < 1e-6);
 	assert.deepEqual(new Set(result.consumedOperationIds), new Set(input.requiredOperationIds)); validateMotionSurface(result);
 });
 
@@ -38,8 +38,8 @@ test('Gaussian blur follows masks and spreads coverage beyond intrinsic source b
 	const mask: MotionMask = { id: 'half', path: motionRectanglePath({ x: 0, y: 0, width: 4, height: 8 }), opacity: motionScalar(1),
 		feather: motionVector([0, 0]), expansion: motionScalar(0), inverted: false, operation: 'add' };
 	const result = await render([effect('gaussian-blur', { sigma: 1 })], { masks: [mask] });
-	assert.ok(pixel(result, 7)[3]! > 0.02); assert.ok(pixel(result, 12)[3]! > 0.02); assert.ok(pixel(result, 15)[3]! < 0.005);
-	for (let i = 0; i < result.pixels.length; i += 4) assert.ok(Math.abs(result.pixels[i]! - result.pixels[i + 3]! * 0.5) < 1e-6);
+	assert.ok(pixel(result, 7)[3] > 0.02); assert.ok(pixel(result, 12)[3] > 0.02); assert.ok(pixel(result, 15)[3] < 0.005);
+	for (let i = 0; i < result.pixels.length; i += 4) assert.ok(Math.abs(result.pixels[i] - result.pixels[i + 3] * 0.5) < 1e-6);
 	validateMotionSurface(result);
 });
 
@@ -57,7 +57,7 @@ test('shadow, outline and glow retain expanded local origins and source-over alp
 	const outline = await render([effect('outline', { width: 2, color: 0xffffff, opacity: 1 })]);
 	assert.deepEqual(pixel(outline, 6), [0.5, 0.5, 0.5, 0.5]); assert.equal(pixel(outline, 5)[3], 0);
 	const glow = await render([effect('glow', { threshold: 0, sigma: 1, intensity: 1 })], { color: [1, 1, 1, 1] });
-	assert.ok(pixel(glow, 7)[3]! > 0.05); assert.deepEqual(pixel(glow, 11), [1, 1, 1, 1]);
+	assert.ok(pixel(glow, 7)[3] > 0.05); assert.deepEqual(pixel(glow, 11), [1, 1, 1, 1]);
 	for (const surface of [shadow, outline, glow]) validateMotionSurface(surface);
 });
 
@@ -71,7 +71,7 @@ test('pixelate averages premultiplied blocks and RGB split exposes bounded shift
 
 test('vignette and sharpen preserve alpha while handling transparent neighboring pixels', async () => {
 	const vignette = await render([effect('vignette', { amount: 1 })]); assert.equal(pixel(vignette, 8, 8)[3], 0.5);
-	assert.ok(pixel(vignette, 8, 8)[0]! < pixel(vignette, 11, 11)[0]!);
+	assert.ok(pixel(vignette, 8, 8)[0] < pixel(vignette, 11, 11)[0]);
 	const sharp = await render([effect('sharpen')]); assert.equal(pixel(sharp, 8, 8)[3], 0.5); validateMotionSurface(sharp);
 });
 
@@ -93,7 +93,7 @@ test('zero-strength registered filters preserve input coverage including source 
 
 test('effect stacks preserve borrowed source pixels and refuse cumulative local surface budgets before allocation', async () => {
 	const evaluated = frame([effect('gaussian-blur', { sigma: 1 }), effect('drop-shadow')]); const raster = rasterizer();
-	const local = await raster.rasterizeSource(evaluated.layers[0]!, evaluated); const saved = local.surface.pixels.slice();
+	const local = await raster.rasterizeSource(evaluated.layers[0], evaluated); const saved = local.surface.pixels.slice();
 	await applyMotionEffects(local, evaluated.layers[0]!.state.effects, raster); assert.deepEqual(local.surface.pixels, saved);
 	let allocations = 0;
 	await assert.rejects(renderMotionCompositionFrame(evaluated, { rasterizer: raster, maximumWorkingBytes: 1024, compositor: {

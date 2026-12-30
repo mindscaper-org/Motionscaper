@@ -22,7 +22,7 @@ test('Motionscaper authored title rejects changed saved opacity independently of
 		path: motionRectanglePath({ x: 0, y: 0, width: 140, height: 64 }), stroke: null,
 		fill: motionColor([decodeMotionChannel(74 / 255, 'srgb'), decodeMotionChannel(128 / 255, 'srgb'), 1, 1]),
 	}] } });
-	const project = (opacity = motionScalar(1)) => ({ ...base, compositions: [{ ...base.compositions[0]!, layers: [
+	const project = (opacity = motionScalar(1)) => ({ ...base, compositions: [{ ...base.compositions[0], layers: [
 		{ ...title, transform: { ...title.transform, position: motionVector([20, 20, 0]), opacity } },
 		{ ...card, transform: { ...card.transform, position: motionVector([10, 8, 0]) } },
 	] }] });

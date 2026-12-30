@@ -39,7 +39,7 @@ test('changing Repeater Copies validates the dense shape layer only once and pre
 				&& typeof target.id === 'string' && target.id.startsWith('form-shape-')) validations++;
 			return ownKeys(target);
 		});
-		await form.change(copy.motionscaperOperatorField_copies!, { value: '4' });
+		await form.change(copy.motionscaperOperatorField_copies, { value: '4' });
 		form.apply();
 		assert.equal(validations, shapes.length);
 		const edited = form.submissions.pop();
@@ -49,14 +49,14 @@ test('changing Repeater Copies validates the dense shape layer only once and pre
 		}));
 		assert.equal(JSON.stringify(publish(edited)), JSON.stringify(publish({ ...repeater, copies: motionScalar(4), startOpacity: opacity })));
 
-		await form.change(copy.motionscaperOperatorField_copies!, { value: '3.0' });
-		await form.change(copy.motionscaperOperatorEnabled!, { checked: false });
+		await form.change(copy.motionscaperOperatorField_copies, { value: '3.0' });
+		await form.change(copy.motionscaperOperatorEnabled, { checked: false });
 		validations = 0;
 		form.apply();
 		assert.equal(validations, 0);
 		assert.deepEqual(form.submissions.pop(), { ...layer.operators![0], enabled: false });
 
-		await form.change(copy.motionscaperOperatorField_copies!, { value: '' });
+		await form.change(copy.motionscaperOperatorField_copies, { value: '' });
 		form.apply();
 		assert.deepEqual(form.submissions, []);
 		assert.match(String(form.errors[0]), /enter a finite number/iu);
@@ -72,11 +72,11 @@ test('an animator applies newly enabled color and selector controls with an empt
 	assert.equal(layer.kind, 'text');
 	const form = await mount(layer);
 	try {
-		await form.change(copy.motionscaperAnimatorColor!, { checked: true });
-		await form.change(copy.motionscaperSelectorUnit!, { value: 'word' });
+		await form.change(copy.motionscaperAnimatorColor, { checked: true });
+		await form.change(copy.motionscaperSelectorUnit, { value: 'word' });
 		form.apply();
 		assert.deepEqual(form.submissions.pop(), { ...animator, color: motionColor([1, 1, 1, 1]), selector: { ...animator.selector, unit: 'word' } });
-		await form.change(copy.motionscaperAnimatorColor!, { checked: false });
+		await form.change(copy.motionscaperAnimatorColor, { checked: false });
 		form.apply();
 		assert.deepEqual(form.submissions.pop(), { ...animator, selector: { ...animator.selector, unit: 'word' } });
 		assert.deepEqual(form.errors, []);

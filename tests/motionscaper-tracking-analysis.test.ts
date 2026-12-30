@@ -21,8 +21,8 @@ test('Motion point, planar and stabilization analysis reuse bounded tracking pri
 		const settings = { ...createMotionTrackingSettings({ mode, firstFrame: 0, frameCount: 3, points: mode === 'point' ? [[14, 14]] : [[10, 10], [51, 10], [51, 51], [10, 51]] }), pyramidLevels: 1, quality: 0.01, minimumDistance: 3 };
 		const result = await analyzeMotionTracking({ id: mode, project: trackingProject(), compositionId: 'comp', layerId: 'source', settings, provider });
 		assert.equal(maximum, 1); assert.equal(reads, 3); assert.equal(result.samples.length, 3);
-		const final = result.samples[2]!; assert.equal(final.status, 'tracked');
-		final.points.forEach((point, index) => { assert.ok(Math.abs(point[0] - settings.points[index]![0] - 2) < 0.4, `${mode} x ${point[0]}`); assert.ok(Math.abs(point[1] - settings.points[index]![1] - 2) < 0.4, `${mode} y ${point[1]}`); });
+		const final = result.samples[2]; assert.equal(final.status, 'tracked');
+		final.points.forEach((point, index) => { assert.ok(Math.abs(point[0] - settings.points[index][0] - 2) < 0.4, `${mode} x ${point[0]}`); assert.ok(Math.abs(point[1] - settings.points[index][1] - 2) < 0.4, `${mode} y ${point[1]}`); });
 	}
 });
 test('Motion analysis rejects stale decoder custody and cancellation publishes no partial result', async () => {

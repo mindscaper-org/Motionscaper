@@ -105,8 +105,8 @@ test('native chooser records actual display, retained target, owner, focus and p
 	assert.equal(result.failure, null); assert.equal(result.stdout, 'MOTIONSCAPER_NATIVE_FILE_CHOOSER_SELECTED\n');
 	assert.deepEqual(result.records.map(value => value.stage), stages);
 	assert.ok(result.records.every(value => value.display === ':987' && value.targetWindow === 100));
-	assert.deepEqual(result.records[1]!.focusedWindow, { status: 'available', window: 100, revert: 1 });
-	assert.deepEqual(result.records[0]!.target!.ownerPid, { status: 'available', pid: 10 });
+	assert.deepEqual(result.records[1].focusedWindow, { status: 'available', window: 100, revert: 1 });
+	assert.deepEqual(result.records[0].target!.ownerPid, { status: 'available', pid: 10 });
 	assert.deepEqual(result.state.sleeps, [0.2, 0.2, 0.1, 0.6]);
 	assert.deepEqual(result.state.closed, [2, 1]);
 	assert.equal(result.records.at(-1)!.target, null); assert.deepEqual(result.records.at(-1)!.sameTitle.windows, []);
@@ -128,7 +128,7 @@ test('native chooser records persistent original target and divergent focus with
 });
 for (const mode of ['pid-absent', 'pid-invalid', 'pid-type', 'pid-trailing', 'pid-zero', 'pid-null']) test(`native chooser optional ${mode} stays unavailable without changing success`, async () => {
 	const result = await observe(mode); assert.equal(result.failure, null);
-	assert.equal(result.records[0]!.target!.ownerPid.status, 'unavailable');
+	assert.equal(result.records[0].target!.ownerPid.status, 'unavailable');
 });
 for (const mode of ['observer-error', 'observer-open-error', 'observer-close-error', 'observer-clock-error', 'writer-error']) test(`native chooser ${mode} cannot mask its original outcome or input sequence`, async () => {
 	const result = await observe(mode), ordinary = await observe('closed');

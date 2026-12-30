@@ -46,5 +46,5 @@ test('Darwin controller distinguishes a valid self-only census from observation 
 	const snapshot = await observe('self', 'snapshot'); assert.equal(snapshot.code, 0);
 	const value = JSON.parse(snapshot.stdout) as { processes: readonly { platform: string; pid: number }[]; visibilityGaps: number };
 	assert.equal(value.processes.length, 1); assert.equal(value.processes[0]?.platform, 'darwin');
-	assert.ok(value.processes[0]!.pid > 0); assert.equal(value.visibilityGaps, 0);
+	assert.ok(value.processes[0].pid > 0); assert.equal(value.visibilityGaps, 0);
 });

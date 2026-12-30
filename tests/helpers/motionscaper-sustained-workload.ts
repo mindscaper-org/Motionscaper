@@ -76,7 +76,7 @@ export async function qualifyMotionscaperSustainedWorkload(frameCounts: readonly
 			async write(chunk) { active++; maximumDestinationFlights = Math.max(maximumDestinationFlights, active); try { await new Promise<void>(resolve => setImmediate(resolve)); pngDigest.update(chunk); outputBytes += chunk.byteLength; sample(); const state = fontProviders.snapshot(); maximumFontProviders = Math.max(maximumFontProviders, state.providers); maximumFontBytes = Math.max(maximumFontBytes, state.fontBytes); } finally { active--; } },
 			close() { closed = true; }, abort() { throw new Error('Qualification unexpectedly aborted its destination.'); },
 		});
-		const revision = createMotionscaperRevision(project), composition = revision.project.compositions[0]!;
+		const revision = createMotionscaperRevision(project), composition = revision.project.compositions[0];
 		const png = createMotionPngSequenceSink({ plan: { identity: { projectId: revision.projectId, revisionDigest: revision.digest, compositionId: composition.id },
 			width: 64, height: 32, frameRate: { num: 30, den: 1 }, firstFrame: 0, frameCount: frames }, writable, encode: surface => Promise.resolve(encodeMotionPng(kit, surface)) });
 		try {

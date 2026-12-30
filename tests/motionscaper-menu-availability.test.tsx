@@ -164,7 +164,7 @@ async function mountMenu() {
 				else reactProps(button).onClick?.({});
 			});
 			const node = popup(); const queryAll = node.querySelectorAll.bind(node);
-			node.querySelectorAll = (selector: string) => {
+			node.querySelectorAll = (selector) => {
 				if (selector === DIRECT_MENU_ITEM_SELECTOR) return queryAll('[role="menuitem"]');
 				if (selector === DIRECT_ENABLED_MENU_ITEM_SELECTOR) return queryAll('[role="menuitem"]').filter(item => item.getAttribute('aria-disabled') !== 'true');
 				return queryAll(selector);

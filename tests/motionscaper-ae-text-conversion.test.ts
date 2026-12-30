@@ -12,7 +12,7 @@ const asset = normalizeMotionAsset({ id: 'retained-font', name: 'User supplied f
 	sha256: 'a'.repeat(64), storageKey: `motion-sha256:${'a'.repeat(64)}`, byteLength: 100, mimeType: 'font/otf' });
 if (asset.kind !== 'font') throw new Error('Expected font.');
 const bindings = [{ postScriptName: 'ExactPostScript-Regular', asset }];
-const source: MotionAeText = { text: 'Hello\r中文', font: bindings[0]!.postScriptName, fontSize: 40, fillColor: [0.5, 0.25, 0.75],
+const source: MotionAeText = { text: 'Hello\r中文', font: bindings[0].postScriptName, fontSize: 40, fillColor: [0.5, 0.25, 0.75],
 	applyFill: true, applyStroke: false, strokeColor: [0, 0, 0], strokeWidth: 0, tracking: 50, leading: 48, autoLeading: false, justification: 'center',
 	styleScope: 'uniform', styleSupport: 'basic', layout: { kind: 'box', orientation: 'horizontal', size: [320, 160], position: [-10, -30] } };
 const property = (value = source): Extract<MotionAeProperty, { kind: 'text' }> => ({ kind: 'text', matchName: 'ADBE Text Document', name: 'Source Text', value, keys: [], expression: null });
@@ -21,7 +21,7 @@ const reverse = { layoutPolicy: 'review-reflow', colorSpace: 'srgb', leading: 50
 test('Motion AE text imports explicitly bound static style and returns the independent box offset', () => {
 	const result = convertMotionAeTextDocument(property(), bindings, options);
 	assert.equal(result.status, 'editable'); assert.ok(result.document); assert.deepEqual(result.localOffset, [-10, -30]);
-	const run = result.document.runs[0]!;
+	const run = result.document.runs[0];
 	assert.equal(run.text, 'Hello\n中文'); assert.equal(run.fontAssetId, asset.id); assert.equal(run.fontSize.value, 40); assert.equal(run.tracking.value, 2);
 	assert.ok(Math.abs(run.color.value[0] - 0.21404114048223255) < 1e-14); assert.equal(run.color.value[3], 1);
 	assert.deepEqual(result.document.boxSize.value, [320, 160]); assert.equal(result.document.lineHeight.value, 1.25); assert.equal(result.document.align, 'center');
@@ -56,10 +56,10 @@ test('Motion AE text exports only explicit PostScript bindings and reports revie
 	assert.equal(result.property.value.font, source.font); assert.equal(result.property.value.text, source.text); assert.equal(result.property.value.tracking, 50);
 	assert.equal(result.property.value.leading, 50); assert.equal(result.property.value.autoLeading, false);
 	assert.deepEqual(result.property.value.layout, { kind: 'box', orientation: 'horizontal', size: [320, 160], position: [0, 0] });
-	for (let channel = 0; channel < 3; channel++) assert.ok(Math.abs(result.property.value.fillColor[channel]! - source.fillColor[channel]!) < 1e-14);
+	for (let channel = 0; channel < 3; channel++) assert.ok(Math.abs(result.property.value.fillColor[channel] - source.fillColor[channel]) < 1e-14);
 	assert.ok(result.messages.some(message => message.code === 'text-layout-reflow' && message.status === 'unsupported'));
 	assert.equal(exportMotionAeTextDocument(document, [], reverse).property, null);
-	const run = document.runs[0]!;
+	const run = document.runs[0];
 	for (const candidate of [
 		{ ...document, runs: [run, { ...run, fontSize: motionScalar(41) }] },
 		{ ...document, runs: [{ ...run, color: { ...run.color, value: [1, 1, 1, 0.5] as const } }] },
@@ -88,7 +88,7 @@ test('Motion AE optional text custody is closed and rejects ambiguous geometry',
 
 test('Motion AE Source Text retains hard line breaks in custody and maps them to reviewed Motion lines', () => {
 	const text = 'First\u0003second\rthird\r\nfourth\nfifth', input = property({ ...source, text });
-	const retained = normalizeMotionAeProperties([input], { properties: 0, keys: 0 })[0]!;
+	const retained = normalizeMotionAeProperties([input], { properties: 0, keys: 0 })[0];
 	assert.equal(retained.kind, 'text');
 	if (retained.kind !== 'text') throw new Error('Expected Source Text.');
 	assert.equal(retained.value.text, text);

@@ -9,12 +9,12 @@ import { prepareMotionscaperAeExport } from '../src/motionscaper/editor-ae-expor
 import { motionAeSceneProjectFixture } from './helpers/motionscaper-ae-scene-fixture.ts';
 import { shapeHostFixture } from './helpers/motionscaper-ae-shape-host-fixture.ts';
 function exchange() { return prepareMotionscaperAeExport(motionAeSceneProjectFixture(), { scene: { colorSpace: 'linear-rec709-d65' } }).exchange; }
-async function script(): Promise<string> {
+async function script() {
 	const root = new URL('../src/motionscaper/ae-bridge/', import.meta.url), entry = await readFile(new URL('Motionscaper-Import.jsx.txt', root), 'utf8'), parts: string[] = [];
-	for (const line of entry.split('\n')) { const include = /^#include "([A-Za-z0-9.-]+)"$/u.exec(line); if (include) parts.push(await readFile(new URL(include[1]!, root), 'utf8')); else if (!line.startsWith('#target ')) parts.push(line); } return parts.join('\n');
+	for (const line of entry.split('\n')) { const include = /^#include "([A-Za-z0-9.-]+)"$/u.exec(line); if (include) parts.push(await readFile(new URL(include[1], root), 'utf8')); else if (!line.startsWith('#target ')) parts.push(line); } return parts.join('\n');
 }
 test('Motion AE host scene plan independently admits native camera and ambient SDK operations before mutation', () => {
-	const source = exchange(), plan = prepareMotionAeHostImport(JSON.stringify(source)), layers = plan.compositions[0]!.layers;
+	const source = exchange(), plan = prepareMotionAeHostImport(JSON.stringify(source)), layers = plan.compositions[0].layers;
 	assert.deepEqual(layers.map(layer => layer.scene?.kind), ['camera', 'ambient']);
 	for (const scene of [undefined, { autoOrient: 'point-of-interest' }, { autoOrient: 'none', arbitrary: true }, { autoOrient: 'none', lightType: 'point' }]) {
 		const forged = { ...source, compositions: source.compositions.map(comp => ({ ...comp, layers: comp.layers.map((layer, index) => index ? layer : { ...layer, scene }) })) };
@@ -26,8 +26,8 @@ test('Motion AE generated importer creates native scene layers and verifies valu
 	assert.match(fixture.alerts.at(-1)!, /Exchange imported/u);
 	const comp = fixture.items.find((item): item is InstanceType<typeof fixture.Composition> => item instanceof fixture.Composition)!;
 	assert.deepEqual(comp.authored.map(layer => layer.kind), ['camera', 'ambient']); assert.ok(comp.authored.every(layer => layer.autoOrient === 'none'));
-	assert.equal(comp.authored[0]!.property('ADBE Camera Options Group').property('ADBE Camera Zoom')!.value, 100);
-	assert.equal(comp.authored[1]!.property('ADBE Light Options Group').property('ADBE Light Intensity')!.value, 75);
+	assert.equal(comp.authored[0].property('ADBE Camera Options Group').property('ADBE Camera Zoom')!.value, 100);
+	assert.equal(comp.authored[1].property('ADBE Light Options Group').property('ADBE Light Intensity')!.value, 75);
 	assert.ok(comp.authored.every(layer => layer.threeDLayer === false && layer.audioEnabled === true));
 	const failed = shapeHostFixture(JSON.stringify(exchange())); failed.sceneFailure.mode = 'clamp'; vm.runInNewContext(await script(), failed.sandbox, { timeout: 2000 });
 	assert.deepEqual(failed.items, [failed.existing]); assert.match(failed.alerts.at(-1)!, /changed|clamp|value/iu);
@@ -39,7 +39,7 @@ test('Motion AE scene keys are applied and verified, while forged DOF or orienta
 	const fixture = shapeHostFixture(JSON.stringify({ ...source, compositions: source.compositions.map(comp => ({ ...comp, layers: comp.layers.map(layer => ({ ...layer, properties: layer.properties.map(keyed) })) })) }));
 	vm.runInNewContext(compiled, fixture.sandbox, { timeout: 2000 }); assert.match(fixture.alerts.at(-1)!, /Exchange imported/u);
 	const comp = fixture.items.find((item): item is InstanceType<typeof fixture.Composition> => item instanceof fixture.Composition)!;
-	assert.deepEqual(Array.from(comp.authored[0]!.property('ADBE Camera Options Group').property('ADBE Camera Zoom')!.keys.values()), [100, 150]);
+	assert.deepEqual(Array.from(comp.authored[0].property('ADBE Camera Options Group').property('ADBE Camera Zoom')!.keys.values()), [100, 150]);
 	for (const target of ['ADBE Camera Depth of Field', 'ADBE Rotate X']) {
 		const change = (property: MotionAeProperty): MotionAeProperty => property.kind === 'group' ? { ...property, children: property.children.map(change) } : property.kind === 'numeric' && property.matchName === target ? { ...property, value: [1] } : property;
 		const failed = shapeHostFixture(JSON.stringify({ ...source, compositions: source.compositions.map(comp => ({ ...comp, layers: comp.layers.map(layer => ({ ...layer, properties: layer.properties.map(change) })) })) }));

@@ -33,7 +33,7 @@ function capture(owned: ProductVideoVisualPreviewSession | null, mediaLayers: Op
 	};
 	return { options, reports, states, errors, canvas };
 }
-function assertMediaOmission(reports: readonly unknown[]): void {
+function assertMediaOmission(reports: readonly unknown[]) {
 	assert.equal(reports.length, 1);
 	assert.deepEqual(resolveVideoPreviewRenderIssue(reports[0]), {
 		requestedEffectCount: 1, omittedEffectIds: [], requestedCompositionCount: 1,
@@ -66,7 +66,7 @@ test('a missing canvas reports current media instead of claiming CPU presentatio
 });
 
 test('mixed media, visual and active adjustment omissions retain unique authored identities and bypass state', () => {
-	const layers = media(); layers[0]!.entries[0]!.effects = [];
+	const layers = media(); layers[0].entries[0].effects = [];
 	const frame: ProductVideoVisualPreviewFrame = { ...empty, layers: [
 		{ trackId: 'media', trackIndex: 0, entries: [{ clipId: 'clip-media', effects: [pixelate], renderDescription: { stale: true } }] },
 		{ trackId: 'visual', trackIndex: 1, blendMode: 'screen', entries: [{ clipId: 'clip-visual', renderDescription: { canonical: true }, effects: [
@@ -87,7 +87,7 @@ test('mixed media, visual and active adjustment omissions retain unique authored
 		effects: { requested: ['visual-effect', 'adjustment-effect'] },
 		composition: { requested: [{ clipId: 'clip-media', blendMode: 'multiply' }, { clipId: 'clip-visual', blendMode: 'screen' }] },
 	});
-	assert.deepEqual(layers[0]!.entries[0]!.effects, []);
+	assert.deepEqual(layers[0].entries[0].effects, []);
 });
 
 test('adjustment-only effects targeting ordinary media survive an unsupported CPU path', () => {
@@ -110,7 +110,7 @@ test('asynchronous refusal snapshots the requested frame before mutable media po
 			return { frame: empty, layers: [], renderedEffectIds: [] };
 		} }, layers);
 		renderProductVideoCpuPreview(value.options);
-		layers[0]!.entries[0]!.clipId = 'next-frame'; layers[0]!.entries[0]!.effects = [];
+		layers[0].entries[0].clipId = 'next-frame'; layers[0].entries[0].effects = [];
 		release(); await idle(); assertMediaOmission(value.reports); assert.deepEqual(value.states, ['fallback']);
 		assert.deepEqual(value.errors, rejects ? ['Exact renderer unavailable'] : []);
 	}

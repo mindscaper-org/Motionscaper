@@ -24,12 +24,12 @@ test('the native Motionscaper reader consumes renderer float frames with matchin
 		const chunks: Uint8Array[] = [];
 		const writer = await createMotionNativeFrameWriter({ identity: { projectId: 'p', compositionId: 'c', revisionDigest: 'a'.repeat(64) },
 			width: 2, height: 1, frameRate: { num: 30000, den: 1001 }, firstFrame: 123, frameCount: 1 },
-		new WritableStream<Uint8Array>({ write(chunk) { chunks.push(chunk.slice()); } }));
+		new WritableStream({ write(chunk) { chunks.push(chunk.slice()); } }));
 		const frame = createMotionSurface(2, 1); frame.pixels.set([0.1234567, 0.0123456, 0.0034567, 0.2345678, 0, 0, 0, 0]);
 		await writer.write(0, frame); await writer.finish();
 		const path = join(temporary, 'frame.pack'); const bytes = Buffer.concat(chunks); await writeFile(path, bytes);
 		const run = spawnSync(binary, [path], { encoding: 'utf8' }); assert.equal(run.status, 0, run.stderr);
-		assert.equal(run.stdout.trim(), `${Math.round(65535 * encodeMotionChannel(frame.pixels[0]! / frame.pixels[3]!, 'rec709'))} ${Math.round(frame.pixels[3]! * 65535)}`);
+		assert.equal(run.stdout.trim(), `${Math.round(65535 * encodeMotionChannel(frame.pixels[0] / frame.pixels[3], 'rec709'))} ${Math.round(frame.pixels[3] * 65535)}`);
 		bytes[bytes.length - 40] ^= 1; await writeFile(path, bytes);
 		const corrupted = spawnSync(binary, [path], { encoding: 'utf8' }); assert.equal(corrupted.status, 1); assert.match(corrupted.stderr, /pixel digest/u);
 		bytes.writeFloatLE(Number.NaN, bytes.length - 64);

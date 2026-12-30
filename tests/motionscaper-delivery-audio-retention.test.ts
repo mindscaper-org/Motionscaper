@@ -36,9 +36,9 @@ test('production delivery audio releases historical windows while preserving seq
 test('production delivery retains all simultaneous source windows and reuses them without an arbitrary per-asset cap', async () => {
 	const { revision, bodies } = createMotionMaximumIndexFixture(); let reads = 0;
 	const provider = createMotionMediaProvider({ loadAsset: () => Promise.resolve(bodies.get('sound')!) });
-	const composition = revision.project.compositions[0]!;
+	const composition = revision.project.compositions[0];
 	const project = { ...revision.project, compositions: [{ ...composition,
-		audio: Array.from({ length: 8 }, (_, index) => ({ ...composition.audio[0]!, id: `voice-${index}`, sourceStart: { num: index, den: 1 } })),
+		audio: Array.from({ length: 8 }, (_, index) => ({ ...composition.audio[0], id: `voice-${index}`, sourceStart: { num: index, den: 1 } })),
 	}] };
 	const mixer = createMotionscaperDeliveryAudioMixer({ project, provider: { ...provider, async read(input, signal) { reads++; return provider.read(input, signal); } } });
 	try {

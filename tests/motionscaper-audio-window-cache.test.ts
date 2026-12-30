@@ -42,9 +42,9 @@ test('repeated and alternating native-window hits preserve exact PCM and MRU evi
 	assert.deepEqual(input.reads.map(read => read.asset.id), ['a', 'b', 'c', 'b']);
 	assert.ok(input.reads.every(read => read.startSample === 1024 && read.sampleCount === 4096));
 	assert.equal(cache.size, 2); assert.equal(cache.byteLength, 65536);
-	for (let index = 0; index < first.channels[0]!.length; index++) {
-		assert.equal(first.channels[0]![index], (1024 + index) / 16384);
-		assert.equal(first.channels[1]![index], -(1024 + index) / 16384);
+	for (let index = 0; index < first.channels[0].length; index++) {
+		assert.equal(first.channels[0][index], (1024 + index) / 16384);
+		assert.equal(first.channels[1][index], -(1024 + index) / 16384);
 	}
 });
 
@@ -95,7 +95,7 @@ test('cached reads still enforce format metadata, geometry, cancellation and pro
 	await cache.describe(a, active);
 	await assert.rejects(cache.describe({ ...a, sampleRate: 16000 }, active), /metadata/u);
 	await assert.rejects(cache.describe({ ...a, channels: 1 }, active), /metadata/u);
-	const first = await cache.read(a, format, 1, active); input.buffers[0]!.fill(Number.NaN);
+	const first = await cache.read(a, format, 1, active); input.buffers[0].fill(Number.NaN);
 	assert.equal(await cache.read(a, format, 2, active), first); assert.ok(first.channels.every(channel => channel.every(Number.isFinite)));
 	await assert.rejects(cache.read(a, format, Number.NaN, active), /read budget/u);
 	await assert.rejects(cache.read(a, { ...format, sampleCount: 0 }, 1, active), /read budget/u);

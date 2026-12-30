@@ -30,10 +30,10 @@ interface SigningProof {
 }
 const invokeBefore: (context: Context, dependencies: Dependencies) => Promise<unknown> = beforePack;
 const invokeAfter: (context: Context, dependencies: Dependencies) => Promise<void> = afterPack;
-const digest = (bytes: Uint8Array | string): string => createHash('sha256').update(bytes).digest('hex');
+const digest = (bytes: Uint8Array | string) => createHash('sha256').update(bytes).digest('hex');
 const SIGNATURE = Buffer.from('CONTROLLED-SIGNATURE');
 const environment = { SCAPE_MAC_SIGNING: 'true', CSC_NAME: 'Developer ID Application: Controlled Test (ABCDEFGHIJ)', CSC_KEYCHAIN: '/controlled/keychain', APPLE_TEAM_ID: 'ABCDEFGHIJ' };
-const json = async (path: string): Promise<unknown> => JSON.parse(await readFile(path, 'utf8')) as unknown;
+const json = async (path: string) => JSON.parse(await readFile(path, 'utf8')) as unknown;
 
 /** Synthetic headers only: these fixtures are neither compiled nor credentialed signing evidence. */
 function controlledBinary(platform: Platform): Buffer {
@@ -83,12 +83,12 @@ async function fixture(t: TestContext, platform: Platform = 'darwin', helper = t
 	return { root, stage, resources, original, receipt, binary, payload, context, calls, dependencies, helper: join(stage, helperPath),
 		payloadPath: join(stage, 'app/desktop/native-payload.json'), stagePath: join(stage, 'stage-manifest.json'), target };
 }
-async function packageResources(f: Awaited<ReturnType<typeof fixture>>): Promise<void> {
+async function packageResources(f: Awaited<ReturnType<typeof fixture>>) {
 	await mkdir(f.resources, { recursive: true }); await createPackage(join(f.stage, 'app'), join(f.resources, 'app.asar'));
 	await cp(join(f.stage, 'renderer'), join(f.resources, 'renderer'), { recursive: true });
 	await cp(join(f.stage, 'runtime'), join(f.resources, 'runtime'), { recursive: true });
 }
-function signing(value: unknown): SigningProof {
+function signing(value: unknown) {
 	assert.ok(value && typeof value === 'object'); const proof: unknown = Reflect.get(value, 'signing');
 	assert.ok(proof && typeof proof === 'object', 'signed payload must retain its compile-to-signing derivation'); return proof as SigningProof;
 }
@@ -117,7 +117,7 @@ for (const failure of ['tool', 'team', 'content', 'stage drift'] as const) test(
 		if (failure === 'tool' && args[0] === '--force') throw new Error('controlled signing tool failure');
 		if (failure === 'team' && args[0] === '--verify') throw new Error('controlled wrong Team ID');
 		await original(command, args); const path = args.at(-1); assert.ok(path);
-		if (failure === 'content' && args[0] === '--force') { const bytes = await readFile(path); bytes[16] = bytes[16]! ^ 1; await writeFile(path, bytes); }
+		if (failure === 'content' && args[0] === '--force') { const bytes = await readFile(path); bytes[16] = bytes[16] ^ 1; await writeFile(path, bytes); }
 		if (failure === 'stage drift' && args[0] === '--verify') await writeFile(join(f.stage, 'renderer/index.html'), 'changed during signing');
 	};
 	await assert.rejects(invokeBefore(f.context, f.dependencies), /failure|Team|content|changed|inventory|digest/u);
@@ -168,7 +168,7 @@ for (const platform of ['darwin', 'linux', 'win32'] as const) test(`Motion ${pla
 });
 
 interface CompileTuple { target: nativeContract.MotionNativePayloadTarget; byteLength: number; sha256: string; receiptSha256: string }
-function assertCompile(payload: nativeContract.MotionNativePayloadManifest, expected: CompileTuple): void {
+function assertCompile(payload: nativeContract.MotionNativePayloadManifest, expected: CompileTuple) {
 	nativeContract.assertMotionscaperNativeCompileProvenance(payload, expected);
 }
 function signedWire(f: Awaited<ReturnType<typeof fixture>>) {
@@ -211,7 +211,7 @@ test('signed native payload proof is closed and bound to its exact helper and or
 });
 
 interface ReleaseVerification { resourcesRoot: string; payload: unknown; originalPath: string; compile: CompileTuple }
-async function verifyRelease(input: ReleaseVerification, dependencies: Dependencies): Promise<void> {
+async function verifyRelease(input: ReleaseVerification, dependencies: Dependencies) {
 	await signingOwner.verifyMotionNativeReleaseSigning(input, dependencies);
 }
 function releaseInput(f: Awaited<ReturnType<typeof fixture>>, payload: unknown): ReleaseVerification {
@@ -229,7 +229,7 @@ test('native target qualifier independently verifies the packaged derivative wit
 });
 
 test('native target qualifier rejects a self-consistent forged signed proof with different executable content', async t => {
-	const f = await fixture(t), wire = signedWire(f), forged = Buffer.concat([f.binary, SIGNATURE]); forged[16] = forged[16]! ^ 1;
+	const f = await fixture(t), wire = signedWire(f), forged = Buffer.concat([f.binary, SIGNATURE]); forged[16] = forged[16] ^ 1;
 	wire.helper.sha256 = digest(forged); wire.signing.signed.sha256 = digest(forged);
 	await chmod(f.helper, 0o755); await writeFile(f.helper, forged); await chmod(f.helper, 0o555);
 	await writeFile(f.payloadPath, JSON.stringify(wire)); await packageResources(f);

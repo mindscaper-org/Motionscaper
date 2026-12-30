@@ -130,7 +130,7 @@ test('Motion preview releases the owned provider when a later source read fails 
 	assert.equal(seen.snapshot().deleted, 1);
 	let complete!: (value: Uint8Array) => void, started!: () => void;
 	const reading = new Promise<void>(resolve => { started = resolve; });
-	await session.setProject({ ...value, revision: 2 }, () => { started(); return new Promise<Uint8Array>(resolve => { complete = resolve; }); }, signal);
+	await session.setProject({ ...value, revision: 2 }, () => { started(); return new Promise(resolve => { complete = resolve; }); }, signal);
 	const pending = session.render({ compositionId: 'main', time: { num: 0, den: 1 }, generation: 3 }, signal);
 	await reading; session.dispose(); complete(bytes);
 	await assert.rejects(pending, { name: 'AbortError' });

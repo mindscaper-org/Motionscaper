@@ -19,7 +19,7 @@ for (const [family, version] of [['framescaper', 3], ['motionscaper', 1], ['soun
 		let saved: Blob | undefined;
 		const controller = createFramescaperSuccessorController(environment, { locale: 'en', copy: COPY, fileService: {
 			...createAudioEditorFileService({ bridge: null, document: null }),
-			prepareSave: async () => ({ mode: 'blob' as const, target: {}, fileName: 'opaque.fscape' }),
+			prepareSave: async () => ({ mode: 'blob', target: {}, fileName: 'opaque.fscape' }),
 			saveFile: async (request: unknown) => { assert.ok(request && typeof request === 'object'); const blob: unknown = Reflect.get(request, 'blob'); assert.ok(blob instanceof Blob); saved = blob; return { method: 'blob', fileName: 'opaque.fscape', size: blob.size }; },
 		} });
 		try {
@@ -66,7 +66,7 @@ test('M10 byte-source opaque import detaches custody before the selected read ca
 	const environment = await createFramescaperSuccessorEnvironment({ line: 'successor', storeOptions: { indexedDB: createInstrumentedIndexedDB() as unknown as IDBFactory, preferOpfs: false } });
 	let saved: Blob | undefined;
 	const controller = createFramescaperSuccessorController(environment, { locale: 'en', copy: COPY, fileService: {
-		...createAudioEditorFileService({ bridge: null, document: null }), prepareSave: async () => ({ mode: 'blob' as const, target: {}, fileName: 'retained.fscape' }),
+		...createAudioEditorFileService({ bridge: null, document: null }), prepareSave: async () => ({ mode: 'blob', target: {}, fileName: 'retained.fscape' }),
 		saveFile: async (request: unknown) => { assert.ok(request && typeof request === 'object'); const blob: unknown = Reflect.get(request, 'blob'); assert.ok(blob instanceof Blob); saved = blob; return { method: 'blob', fileName: 'retained.fscape', size: blob.size }; },
 	} });
 	try {

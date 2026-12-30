@@ -6,10 +6,10 @@ import { nativeAepFixture, aepFile, aepList, aepComposition, aepLayer, aepSolid 
 test('native AEP reads real format fields and keeps duplicate names separate by item identity', () => {
 	const document = readNativeAep(nativeAepFixture());
 	assert.deepEqual(document.compositions.map(comp => [comp.id, comp.name]), [[1, 'Duplicate'], [2, 'Duplicate']]);
-	assert.deepEqual(document.compositions[0]!.frameRate, { num: 25, den: 1 }); assert.equal(document.compositions[0]!.durationFrames, 125);
-	assert.deepEqual(document.compositions[1]!.frameRate, { num: 30000, den: 1001 }); assert.equal(document.compositions[1]!.durationFrames, 150);
-	assert.equal(document.compositions[1]!.layers[0]!.sourceId, 1); assert.deepEqual(document.footage[0]!.color, [0.25, 0.5, 0.75, 1]);
-	assert.equal(document.compositions[0]!.layers[0]!.properties[0]!.name, 'ADBE Transform Group');
+	assert.deepEqual(document.compositions[0].frameRate, { num: 25, den: 1 }); assert.equal(document.compositions[0].durationFrames, 125);
+	assert.deepEqual(document.compositions[1].frameRate, { num: 30000, den: 1001 }); assert.equal(document.compositions[1].durationFrames, 150);
+	assert.equal(document.compositions[1].layers[0].sourceId, 1); assert.deepEqual(document.footage[0].color, [0.25, 0.5, 0.75, 1]);
+	assert.equal(document.compositions[0].layers[0].properties[0].name, 'ADBE Transform Group');
 });
 test('native AEP rejects duplicate item identities and empty projects instead of silently replacing compositions', () => {
 	assert.throws(() => readNativeAep(aepFile([aepList('Fold', [aepComposition(1, 'A', []), aepComposition(1, 'B', [])])])), /identit/iu);

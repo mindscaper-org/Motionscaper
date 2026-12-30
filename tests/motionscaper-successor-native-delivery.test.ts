@@ -26,7 +26,7 @@ for (const inputEncoding of ['srgb', 'rec709'] as const) await test(`successor n
 	const carrier = await openMotionNativeFrameReader(source, { projectId: plan.identity.projectId, revisionDigest: plan.identity.revisionDigest, compositionId: plan.identity.sequenceId });
 	const surface = await carrier.read(0);
 	const decode = inputEncoding === 'srgb' ? (value: number) => ((value + 0.055) / 1.055) ** 2.4 : (value: number) => ((value + 0.099) / 1.099) ** (1 / 0.45);
-	for (const [index, value] of [128, 64, 192].entries()) assert.ok(Math.abs(surface.pixels[index]! - decode(value / 255) * (128 / 255)) < 0.00001); assert.ok(Math.abs(surface.pixels[3]! - 128 / 255) < 0.00001);
+	for (const [index, value] of [128, 64, 192].entries()) assert.ok(Math.abs(surface.pixels[index] - decode(value / 255) * (128 / 255)) < 0.00001); assert.ok(Math.abs(surface.pixels[3] - 128 / 255) < 0.00001);
 	assert.deepEqual([...surface.pixels.slice(4)], [0, 0, 0, 0]);
 });
 await test('successor native IPC admits only its explicit sequence plan and rejects baseline or Motion identities', async () => {

@@ -36,7 +36,7 @@ const input = 'Note: including file: C:\\SDK\\alpha.h\n'
 	+ 'unrelated diagnostic\nNote: including file: D:\\project\\sub\\beta.h\n';
 const expected = (target: string) => `${target}: C:/SDK/alpha.h\n${target}: D:/project/sub/beta.h\n`;
 
-function commands(target: Target, root: string, tools?: Toolchain, work = join(root, 'work with spaces')): readonly NativeCommand[] {
+function commands(target: Target, root: string, tools?: Toolchain, work = join(root, 'work with spaces')) {
 	const executables = tools?.executables ?? Object.fromEntries(roles.map(role => [role, {
 		path: role === 'shell' ? 'C:/Program Files/Git/bin/bash.exe' : join(root, 'tools', `${role}.exe`),
 	}]));
@@ -49,7 +49,7 @@ function commands(target: Target, root: string, tools?: Toolchain, work = join(r
 	}) as unknown as readonly NativeCommand[];
 }
 
-function phase(plan: readonly NativeCommand[], name: string): NativeCommand {
+function phase(plan: readonly NativeCommand[], name: string) {
 	const command = plan.find(candidate => candidate.phase === name);
 	assert.ok(command, `Missing ${name}`);
 	return command;
@@ -156,7 +156,7 @@ test('Motion Windows executes both planned make transports with all four depende
 	mkdirSync(dirname(makefile), { recursive: true });
 	writeFileSync(makefile, fixture);
 	writeFileSync(join(paths.ffmpegBuild, 'include-lines.txt'), input);
-	const run = (command: NativeCommand, args: readonly string[] = command.args) => {
+	const run = (command: NativeCommand, args = command.args) => {
 		const result = spawnSync(command.executable, [...args], {
 			cwd: command.cwd, env: { ...command.environment, LC_ALL: 'C' }, windowsHide: true,
 			encoding: 'utf8', timeout: 10000, maxBuffer: 65536,

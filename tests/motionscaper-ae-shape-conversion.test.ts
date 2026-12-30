@@ -28,9 +28,9 @@ const exportRoot = () => { const report: MotionAeReportEntry[] = []; const root 
 test('Motion AE shape paints stay ordered and editable without flattening fill/stroke blending', () => {
 	const root = exportRoot(); assert.equal(root.children.length, 2);
 	const { result, report } = convert(root); assert.ok(result); assert.equal(result.shapes.length, 2);
-	assert.deepEqual(result.shapes[0]!.path, path); assert.deepEqual(result.shapes[0]!.fill, shape.fill); assert.equal(result.shapes[0]!.stroke, null);
-	assert.deepEqual(result.shapes[1]!.path, path); assert.equal(result.shapes[1]!.fill, null); const stroke = result.shapes[1]!.stroke!; assert.deepEqual({ ...stroke, color: shape.stroke.color }, shape.stroke);
-	stroke.color.value.forEach((value, index) => assert.ok(Math.abs(value - shape.stroke.color.value[index]!) < 1e-14));
+	assert.deepEqual(result.shapes[0].path, path); assert.deepEqual(result.shapes[0].fill, shape.fill); assert.equal(result.shapes[0].stroke, null);
+	assert.deepEqual(result.shapes[1].path, path); assert.equal(result.shapes[1].fill, null); const stroke = result.shapes[1].stroke!; assert.deepEqual({ ...stroke, color: shape.stroke.color }, shape.stroke);
+	stroke.color.value.forEach((value, index) => assert.ok(Math.abs(value - shape.stroke.color.value[index]) < 1e-14));
 	assert.ok(report.every(entry => entry.status === 'editable')); assert.ok(report.some(entry => /reference/iu.test(entry.message)));
 });
 test('Motion AE shape path keys retain topology and exact layer start mapping', () => {
@@ -38,28 +38,28 @@ test('Motion AE shape path keys retain topology and exact layer start mapping', 
 	const animated = motionPropertyOfKind({ ...path, keyframes: [{ position: { num: 0, den: 1 }, value: path.value }, { position: { num: 24, den: 1 }, value: next }], segments: ['linear'] }, 'path');
 	const authored = { ...layer, startFrame: { num: 12, den: 1 }, shapes: [{ ...shape, path: animated, stroke: null }] };
 	const root = exportMotionAeShapes(authored, rate, []); assert.ok(root); const { result } = convert(root); assert.ok(result);
-	assert.deepEqual(result.shapes[0]!.path.keyframes.map(key => key.position), [{ num: 12, den: 1 }, { num: 36, den: 1 }]);
-	assert.deepEqual(result.shapes[0]!.path.segments, ['linear']);
+	assert.deepEqual(result.shapes[0].path.keyframes.map(key => key.position), [{ num: 12, den: 1 }, { num: 36, den: 1 }]);
+	assert.deepEqual(result.shapes[0].path.segments, ['linear']);
 });
 test('Motion AE static similarity group transforms apply to base/key vertices, handles and stroke width', () => {
-	const root = exportRoot(), original = root.children[0]!; if (original.kind !== 'group') throw new Error('Expected group.');
+	const root = exportRoot(), original = root.children[0]; if (original.kind !== 'group') throw new Error('Expected group.');
 	const transform = group('ADBE Vector Transform Group', [num('ADBE Vector Anchor', [1, 2]), num('ADBE Vector Position', [10, 20]), num('ADBE Vector Scale', [200, 200]),
 		num('ADBE Vector Rotation', [90]), num('ADBE Vector Skew', [0]), num('ADBE Vector Skew Axis', [0]), num('ADBE Vector Group Opacity', [100])]);
 	const modified = { ...original, children: original.children.map(child => child.matchName === transform.matchName ? transform : child) };
 	const { result, report } = convert({ ...root, children: [modified] }); assert.ok(result);
-	const first = result.shapes[0]!.path.value.vertices[0]!; assert.deepEqual(first.point, [10, 20]);
-	assert.ok(Math.abs(first.outTangent[0]) < 1e-12); assert.equal(first.outTangent[1], 4); assert.equal(result.shapes[0]!.stroke!.width.value, 6);
+	const first = result.shapes[0].path.value.vertices[0]; assert.deepEqual(first.point, [10, 20]);
+	assert.ok(Math.abs(first.outTangent[0]) < 1e-12); assert.equal(first.outTangent[1], 4); assert.equal(result.shapes[0].stroke!.width.value, 6);
 	assert.ok(report.some(entry => entry.code === 'shape-group-transform'));
 });
 test('Motion AE shapes refuse unknown operators, unqualified styles, nested/ambiguous paths and missing switches atomically', () => {
-	const root = exportRoot(), first = root.children[0]!; if (first.kind !== 'group') throw new Error('Expected group.');
+	const root = exportRoot(), first = root.children[0]; if (first.kind !== 'group') throw new Error('Expected group.');
 	for (const candidate of [
 		{ ...root, children: [first, group('ADBE Vector Filter - Repeater', [], true)] },
 		{ ...root, children: [{ ...first, enabled: undefined }] },
 		{ ...root, children: [{ ...first, vectorStyle: undefined }] },
 		{ ...root, children: [{ ...first, children: [...first.children, num('unknown-authoring', [1])] }] },
 	]) { const { result, report } = convert(candidate); assert.equal(result, null); assert.ok(report.some(entry => entry.status === 'unsupported')); }
-	const muted = { ...root, children: [{ ...first, enabled: false }, root.children[1]!] }; const output = convert(muted); assert.equal(output.result!.shapes.length, 1);
+	const muted = { ...root, children: [{ ...first, enabled: false }, root.children[1]] }; const output = convert(muted); assert.equal(output.result!.shapes.length, 1);
 	assert.ok(output.report.some(entry => entry.code === 'shape-disabled'));
 });
 test('Motion AE shape export refuses gradients, active operators and animated RGB rather than omitting them', () => {
@@ -102,7 +102,7 @@ test('Motion AE shape opacity and stroke width retain authored hold/linear keys'
 	assert.deepEqual(converted.shapes[0]!.stroke!.color.curves[3], curve); assert.deepEqual(converted.shapes[0]!.stroke!.width, width);
 });
 test('Motion AE shape transforms refuse nonuniform scale, group opacity and skew', () => {
-	const root = exportRoot(), original = root.children[0]!; if (original.kind !== 'group') throw new Error('Expected group.');
+	const root = exportRoot(), original = root.children[0]; if (original.kind !== 'group') throw new Error('Expected group.');
 	for (const change of [num('ADBE Vector Scale', [100, 200]), num('ADBE Vector Group Opacity', [50]), num('ADBE Vector Skew', [1])]) {
 		const modified = { ...original, children: original.children.map(child => child.kind === 'group' && child.matchName === 'ADBE Vector Transform Group' ? { ...child, children: child.children.map(property => property.matchName === change.matchName ? change : property) } : child) };
 		const result = convert({ ...root, children: [modified] }); assert.equal(result.result, null); assert.ok(result.report.some(entry => entry.status === 'unsupported'));
@@ -111,7 +111,7 @@ test('Motion AE shape transforms refuse nonuniform scale, group opacity and skew
 
 test('Motion AE path direction requires captured forward semantics when a raw popup is present', () => {
 	const root = exportRoot();
-	const direction = (meaning: 'forward' | 'reversed' | 'unavailable', animated = false): MotionAeProperty => {
+	const direction = (meaning: 'forward' | 'reversed' | 'unavailable', animated = false) => {
 		const walk = (item: MotionAeProperty): MotionAeProperty => item.kind !== 'group' ? item : { ...item,
 			...(item.matchName === 'ADBE Vector Shape - Group' ? { vectorStyle: { blendMode: 'unavailable' as const, pathDirection: meaning } } : {}),
 			children: [...item.children.map(walk), ...(item.matchName === 'ADBE Vector Shape - Group' ? [{ ...num('ADBE Vector Shape Direction', [618]), ...(animated ? { expression: { enabled: true, source: '618', disposition: 'unsupported' as const } } : {}) }] : [])] };
@@ -123,7 +123,7 @@ test('Motion AE path direction requires captured forward semantics when a raw po
 
 test('Motion AE neutral modern stroke taper/wave controls preserve paint while active or animated controls refuse', () => {
 	const root = exportRoot();
-	const modified = (amount: number): MotionAeProperty => {
+	const modified = (amount: number) => {
 		const walk = (item: MotionAeProperty): MotionAeProperty => item.kind !== 'group' ? item : { ...item, children: [...item.children.map(walk),
 			...(item.matchName === 'ADBE Vector Graphic - Stroke' ? [group('ADBE Vector Stroke Taper', [num('ADBE Vector Taper Start Length', [0]), num('ADBE Vector Taper End Length', [0])]), group('ADBE Vector Stroke Wave', [num('ADBE Vector Taper Wave Amount', [amount])])] : [])] };
 		return walk(root);

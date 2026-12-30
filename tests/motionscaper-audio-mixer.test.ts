@@ -29,7 +29,7 @@ test('M05 audio mixing preserves gain, exact fractional sample starts, stereo ma
 	const source = provider((index) => index / 16000); const mixer = createMotionAudioMixer({ project: { ...project, revision: 7 }, provider: source.value });
 	const block = await mixer.mixBlock({ ...request, startSample: r(201, 2), channels: 2 });
 	assert.equal(block.revision, 7); assert.equal(block.revisionDigest, mixer.revision.digest); assert.deepEqual(block.startSample, r(201, 2));
-	for (let index = 0; index < 16; index++) { assert.ok(Math.abs(block.interleaved[index * 2]! - (100.5 + index) / 16000) < 1e-6); assert.equal(block.interleaved[index * 2], block.interleaved[index * 2 + 1]); }
+	for (let index = 0; index < 16; index++) { assert.ok(Math.abs(block.interleaved[index * 2] - (100.5 + index) / 16000) < 1e-6); assert.equal(block.interleaved[index * 2], block.interleaved[index * 2 + 1]); }
 	const repeat = await mixer.mixBlock({ ...request, startSample: r(201, 2), channels: 2 }); assert.deepEqual(repeat.interleaved, block.interleaved); assert.equal(source.reads.length, 1); mixer.dispose();
 });
 
@@ -38,7 +38,7 @@ test('M05 nested reverse and animated time remap use the composition evaluator a
 	const nested = { ...createMotionLayer({ id: 'nested', name: 'Nested', durationFrames: 300, content: { kind: 'precomp', compositionId: 'child' } }), sourceStart: r(1), timeScale: r(-1) };
 	const mixer = createMotionAudioMixer({ project: { ...project, compositions: [{ ...base.compositions[0]!, layers: [nested] }, { ...project.compositions[0]!, id: 'child', audio: [{ ...placement, gain: motionScalar(0.5) }] }] }, provider: source.value });
 	const block = await mixer.mixBlock(request);
-	for (let index = 0; index < 16; index++) assert.ok(Math.abs(block.interleaved[index]! - (7900 - index) / 32000) < 1e-6); mixer.dispose();
+	for (let index = 0; index < 16; index++) assert.ok(Math.abs(block.interleaved[index] - (7900 - index) / 32000) < 1e-6); mixer.dispose();
 	const remap = { ...nested, timeRemap: { ...motionScalar(0), curve: { anchors: [{ position: r(0), value: 1 }, { position: r(30), value: 0 }], segments: [{ kind: 'linear' as const }] } } };
 	const mapped = createMotionAudioMixer({ project: { ...project, compositions: [{ ...base.compositions[0]!, layers: [remap] }, { ...project.compositions[0]!, id: 'child', audio: [{ ...placement, gain: motionScalar(0.5) }] }] }, provider: source.value });
 	const result = await mapped.mixBlock(request); assert.deepEqual(result.interleaved, block.interleaved); mapped.dispose();

@@ -91,8 +91,8 @@ test('M10 owner batch admits only bounded distinct plain-data transitions and re
 	const { repository, current, actions } = await fixture(); let calls = 0;
 	try {
 		await assert.rejects(repository.prepareTransitions(current.project.id, []), /requires 1/u);
-		await assert.rejects(repository.prepareTransitions(current.project.id, [actions[0]!, actions[0]!]), /duplicate|unique/u);
-		await assert.rejects(repository.prepareTransitions(current.project.id, Array.from({ length: 16385 }, () => actions[0]!)), /budget|16384|many|limit/u);
+		await assert.rejects(repository.prepareTransitions(current.project.id, [actions[0], actions[0]]), /duplicate|unique/u);
+		await assert.rejects(repository.prepareTransitions(current.project.id, Array.from({ length: 16385 }, () => actions[0])), /budget|16384|many|limit/u);
 		const bad = Object.defineProperty({ sourceId: ids[0] }, 'transition', { enumerable: true, get() { calls++; return { type: 'resume' }; } });
 		await assert.rejects(repository.prepareTransitions(current.project.id, [bad as { sourceId: string; transition: FramescaperCompositionLinkOwnerTransition }]), /accessor|data|field/u); assert.equal(calls, 0);
 		await assert.rejects(repository.prepareTransitions(current.project.id, [{ sourceId: ids[0], transition: { type: 'restore', offer: offer(ids[0], 99) } }]), /not retained/u);

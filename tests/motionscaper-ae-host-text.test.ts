@@ -6,7 +6,7 @@ import vm from 'node:vm';
 import { readMotionAeImportText } from '../src/common/editor/motion-ae-host-import-text.ts';
 import { captureMotionAeTextStyle, applyMotionAeHostText, verifyMotionAeHostFont } from '../src/common/editor/motion-ae-host-text.ts';
 import { motionAeTextFixture } from './helpers/motionscaper-ae-text-fixture.ts';
-function source() { const roots = motionAeTextFixture().compositions[0]!.layers[0]!.properties; return readMotionAeImportText(roots, [], { properties: 0, keys: 0 })!; }
+function source() { const roots = motionAeTextFixture().compositions[0].layers[0].properties; return readMotionAeImportText(roots, [], { properties: 0, keys: 0 })!; }
 const enums = { horizontal: 'horizontal', verticalRight: 'vertical-right', verticalLeft: 'vertical-left', left: 'left', center: 'center', right: 'right',
 	metricKern: 'metric', baseline: 'baseline', normalCaps: 'caps', normalBaseline: 'normal-baseline', leftToRight: 'ltr', defaultDigits: 'digits',
 	romanLeading: 'roman', boxNone: 'none', boxTop: 'top', boxAscent: 'ascent' };
@@ -22,8 +22,8 @@ function fixture() {
 }
 test('Motion AE text plan admits only bounded static reviewed paragraph text before any host mutation', () => {
 	const text = source(); assert.equal(text.font, 'ExactFace-Regular'); assert.equal(text.layout.kind, 'box');
-	const roots = motionAeTextFixture().compositions[0]!.layers[0]!.properties, group = roots[1]!; if (group.kind !== 'group') throw new Error('Expected group.');
-	const property = group.children[0]!; if (property.kind !== 'text') throw new Error('Expected text.');
+	const roots = motionAeTextFixture().compositions[0].layers[0].properties, group = roots[1]; if (group.kind !== 'group') throw new Error('Expected group.');
+	const property = group.children[0]; if (property.kind !== 'text') throw new Error('Expected text.');
 	for (const change of [{ styleScope: 'mixed' }, { styleSupport: 'unavailable' }, { applyStroke: true }, { fontSize: 2000 }, { layout: { kind: 'point', orientation: 'horizontal' } }]) {
 		assert.throws(() => readMotionAeImportText([{ ...group, children: [{ ...property, value: { ...property.value, ...change } }] }], [], { properties: 0, keys: 0 }), /text|font|paragraph/iu);
 	}

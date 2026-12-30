@@ -7,7 +7,7 @@ import { rolldown, type OutputChunk } from 'rolldown';
 import { ModuleKind, ScriptTarget, transpileModule } from 'typescript';
 import { chunkGroupsForBuild } from '../scripts/lib/build-chunk-groups.mjs';
 
-async function generate(modules: Readonly<Record<string, string>>, main: string): Promise<OutputChunk[]> {
+async function generate(modules: Readonly<Record<string, string>>, main: string) {
 	const bundle = await rolldown({
 		input: main, preserveEntrySignatures: 'allow-extension',
 		plugins: [{
@@ -25,12 +25,12 @@ async function generate(modules: Readonly<Record<string, string>>, main: string)
 	} finally { await bundle.close(); }
 }
 
-function reached(chunks: readonly OutputChunk[], entry: string): Set<string> {
+function reached(chunks: readonly OutputChunk[], entry: string) {
 	const root = chunks.find(chunk => chunk.facadeModuleId === entry)
 		?? chunks.find(chunk => Object.hasOwn(chunk.modules, entry));
 	assert.ok(root);
 	const modules = new Set<string>(), visited = new Set<string>();
-	const visit = (chunk: OutputChunk): void => {
+	const visit = (chunk: OutputChunk) => {
 		if (visited.has(chunk.fileName)) return;
 		visited.add(chunk.fileName);
 		for (const id of Object.keys(chunk.modules)) modules.add(id);
@@ -110,7 +110,7 @@ test('eager successor inspection keeps the actual archive ZIP imports behind arc
 	const reader = '/fixture/archive-reader.js';
 	const source = await readFile(resolve(import.meta.dirname, '../src/framescaper/editor-project-successor-archive.ts'), 'utf8');
 	const compiled = transpileModule(source, { compilerOptions: { target: ScriptTarget.ESNext, module: ModuleKind.ESNext } }).outputText;
-	const archive = compiled.replace(/(?:from\s*|import\()(['"])([^'"]+)\1/gu, (match: string, quote: string, specifier: string) => {
+	const archive = compiled.replace(/(?:from\s*|import\()(['"])([^'"]+)\1/gu, (match, quote: string, specifier: string) => {
 		const replacement = specifier === '@zip.js/zip.js/index-native.js' ? zip
 			: specifier.endsWith('/scape-project-input.ts') ? input : shared;
 		return match.replace(`${quote}${specifier}${quote}`, `${quote}${replacement}${quote}`);

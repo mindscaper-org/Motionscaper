@@ -98,7 +98,7 @@ test('Motion quit keeps the barrier held and logs both failures when displaying 
 		quit: () => { quits++; }, reportFailure: () => { reports++; throw reportingError; } });
 	const complete = owner.beforeQuit(quitEvent()); await complete;
 	assert.equal(quits, 0); assert.equal(reports, 1); assert.equal(logs.length, 1);
-	const logged = logs[0]![0]; assert.ok(logged instanceof AggregateError);
+	const logged = logs[0][0]; assert.ok(logged instanceof AggregateError);
 	const cleanup = logged.errors[0] as unknown; assert.ok(cleanup instanceof AggregateError);
 	assert.deepEqual(cleanup.errors, [cleanupError]); assert.equal(logged.errors[1], reportingError);
 	const repeated = quitEvent(); assert.equal(owner.beforeQuit(repeated), complete); await complete;

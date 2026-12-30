@@ -45,9 +45,9 @@ test('consecutive same-size preview uploads retain geometry and private storage 
 		assert.deepEqual(f.paints.map(({ x, y }) => [x, y]), [[0, 0], [0, 0]]);
 		assert.equal(f.allocated.length, 1, 'One upload image suffices for consecutive same-size frames.');
 		assert.deepEqual(f.writes(), { width: 1, height: 0 }, 'Only changed canvas dimensions may reset its backing store.');
-		assert.equal(f.paints[0]!.image, f.paints[1]!.image);
-		assert.notEqual(f.paints[1]!.image.data.buffer, first.rgba.buffer);
-		assert.notEqual(f.paints[1]!.image.data.buffer, second.rgba.buffer);
+		assert.equal(f.paints[0].image, f.paints[1].image);
+		assert.notEqual(f.paints[1].image.data.buffer, first.rgba.buffer);
+		assert.notEqual(f.paints[1].image.data.buffer, second.rgba.buffer);
 		assert.deepEqual(Array.from(backing), original, 'Reusing upload storage must not overwrite an earlier frame or its backing array.');
 		assert.deepEqual(Array.from(second.rgba), secondOriginal);
 	} finally { f.close(); }
@@ -72,7 +72,7 @@ test('invalid and late preview frames refuse before resetting the canvas or chan
 	try {
 		const frame: Frame = { width: 2, height: 1, rgba: new Uint8ClampedArray(8).fill(42) };
 		f.upload.paint(f.canvas, f.context, frame);
-		const writes = f.writes(), image = f.allocated[0]!, pixels = Array.from(image.data);
+		const writes = f.writes(), image = f.allocated[0], pixels = Array.from(image.data);
 		const invalid: Frame[] = [
 			{ ...frame, width: 0 }, { ...frame, height: -1 }, { ...frame, width: 1.5 },
 			{ ...frame, height: Number.NaN }, { ...frame, width: Number.MAX_SAFE_INTEGER },

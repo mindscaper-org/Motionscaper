@@ -14,7 +14,7 @@ function fixture() {
 	const executables = Object.fromEntries(['ar', 'c', 'cmake', 'cxx', 'make', 'ninja', 'pkgConfig', 'ranlib', 'shell', 'nasm']
 		.map(role => [role, { path: `/tools/${role}`, sha256: digest('1') }]));
 	const body = { schemaVersion: 1, targetId: target, hostRuntime: target, executables, environment: { PATH: '/tools' } };
-	const identitySha256 = fingerprintFramescaperMediaHostToolchainReceipt(body) as string;
+	const identitySha256 = fingerprintFramescaperMediaHostToolchainReceipt(body);
 	const receipt = { ...body, identitySha256 }, bytes = Buffer.from(`${JSON.stringify(receipt, null, '\t')}\n`);
 	const encoded = deflateSync(bytes).toString('base64');
 	const admitted = readMotionReferenceToolchainAudit(encoded, target, identitySha256);
@@ -27,7 +27,7 @@ function fixture() {
 		dependencyRecipeSha256: digest('7'), nativeToolchainIdentity: identitySha256 };
 	const audit: MotionReferenceBuildAudit = { schemaVersion: 1, target, sourceRevision: expected.sourceRevision,
 		repositoryRoot: '/source', directory: '/owned', sourceFiles, decoder,
-		prefixAuthority: { path: '/authority.json', byteLength: 1000, sha256: digest('8'), nativeWorkRoot: '/native', prefix: installRoots[0]!,
+		prefixAuthority: { path: '/authority.json', byteLength: 1000, sha256: digest('8'), nativeWorkRoot: '/native', prefix: installRoots[0],
 			nativeBuildReceiptSha256: expected.nativeBuildReceiptSha256, nativeHelperSha256: expected.nativeHelperSha256,
 			nativeSourceManifestSha256: expected.nativeSourceManifestSha256, dependencyRecipeSha256: expected.dependencyRecipeSha256 },
 		toolchain: { identitySha256, receiptSha256: hashMotionReferenceAudit(bytes), receiptDeflateBase64: encoded,
@@ -87,7 +87,7 @@ test('reference toolchain retains native x64 NASM and refuses missing or foreign
 		const body = { schemaVersion: 1, targetId: target, hostRuntime: target === 'mac-arm64' ? 'darwin-arm64' : windows ? `win32-${target.slice(4)}` : target,
 			executables, environment: { PATH: windows ? 'C:\\tools' : '/tools' } };
 		const encode = (value: typeof body) => {
-			const identity = fingerprintFramescaperMediaHostToolchainReceipt(value) as string;
+			const identity = fingerprintFramescaperMediaHostToolchainReceipt(value);
 			return { identity, encoded: deflateSync(Buffer.from(`${JSON.stringify({ ...value, identitySha256: identity }, null, '\t')}\n`)).toString('base64') };
 		};
 		const accepted = encode(body);

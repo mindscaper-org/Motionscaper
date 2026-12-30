@@ -40,7 +40,7 @@ function installedOwner(options: WindowsConfiguration, signed: string[]): Contro
 		},
 	};
 }
-function extraFilesTransformer(owner: ControlledOwner, appOutDir: string): FileTransformer | null {
+function extraFilesTransformer(owner: ControlledOwner, appOutDir: string) {
 	const factory: unknown = Reflect.get(WinPackager.prototype, 'createTransformerForExtraFiles');
 	assert.equal(typeof factory, 'function');
 	return (factory as (this: ControlledOwner, context: { appOutDir: string }) => FileTransformer | null).call(owner, { appOutDir });

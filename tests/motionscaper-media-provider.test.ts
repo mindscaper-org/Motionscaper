@@ -37,7 +37,7 @@ test('retained media provider refuses altered bodies and cancels queued reads wi
 	const altered = new Uint8Array(bytes); altered[45] ^= 1;
 	const corrupted = createMotionMediaProvider({ loadAsset: () => Promise.resolve(altered) });
 	try { await assert.rejects(corrupted.describe(imported.asset), /digest/u); } finally { corrupted.dispose(); }
-	const provider = createMotionMediaProvider({ loadAsset: () => new Promise<Uint8Array>(() => undefined) });
+	const provider = createMotionMediaProvider({ loadAsset: () => new Promise(() => undefined) });
 	const cancelled = new AbortController();
 	const reading = provider.describe(imported.asset, cancelled.signal); cancelled.abort();
 	await assert.rejects(reading, { name: 'AbortError' });
@@ -70,7 +70,7 @@ for (const name of Object.keys(MOTION_RETAINED_VIDEO_FIXTURES) as MotionRetained
 				assert.ok(packet.data.byteLength > 0); assert.equal(packet.timestamp, (index - 1) * 1024 / 48000);
 				assert.equal(packet.duration, (index === audioPackets.length - 1 ? 896 : 1024) / 48000);
 			});
-			assert.equal(audioPackets[0]!.timestamp, -metadata.audio.primingSamples / 48000);
+			assert.equal(audioPackets[0].timestamp, -metadata.audio.primingSamples / 48000);
 		} else { assert.equal(audio, null); assert.ok(Math.abs(await input.computeDuration() - metadata.frameCount / metadata.frameRate) < 1e-9); }
 	} finally { input.dispose(); }
 	bytes[0] ^= 1; assert.notEqual(createHash('sha256').update(bytes).digest('hex'), metadata.sha256);

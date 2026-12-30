@@ -37,7 +37,7 @@ test('timeline layer drag follows its owning pointer and lets Escape cancel the 
 			copy={motionscaperCopy('en')} onSelect={() => undefined} onMove={delta => moves.push(delta)} />));
 		const bar = dom.one('button');
 		const pointer = async (handler: 'onPointerDown' | 'onPointerMove' | 'onPointerUp' | 'onPointerCancel' | 'onLostPointerCapture', pointerId: number, clientX: number, pointerType = 'touch', button = 0) => {
-			await act(async () => { reactProps(bar)[handler]!({ button, pointerId, clientX, pointerType, currentTarget }); });
+			await act(async () => { reactProps(bar)[handler]({ button, pointerId, clientX, pointerType, currentTarget }); });
 		};
 		await pointer('onPointerDown', 10, 10);
 		await pointer('onPointerMove', 10, 30);
@@ -65,7 +65,7 @@ test('timeline layer drag follows its owning pointer and lets Escape cancel the 
 		await pointer('onPointerMove', 1, 30, 'mouse');
 		await pointer('onPointerUp', 1, 30, 'mouse');
 		let keyboardHandled = false;
-		await act(async () => { reactProps(bar).onKeyDown!({ key: 'ArrowLeft', shiftKey: true, preventDefault() { keyboardHandled = true; } }); });
+		await act(async () => { reactProps(bar).onKeyDown({ key: 'ArrowLeft', shiftKey: true, preventDefault() { keyboardHandled = true; } }); });
 		assert.equal(keyboardHandled, true);
 		assert.deepEqual(moves, [12, 6, -10]);
 
@@ -75,11 +75,11 @@ test('timeline layer drag follows its owning pointer and lets Escape cancel the 
 		let prevented = false, propagationStopped = false;
 		const escape = { key: 'Escape', preventDefault() { prevented = true; }, stopPropagation() { propagationStopped = true; },
 			currentTarget: { hasPointerCapture: (id: number) => id === 1, releasePointerCapture: (id: number) => released.push(id) } };
-		await act(async () => { reactProps(bar).onKeyDown!(escape); });
+		await act(async () => { reactProps(bar).onKeyDown(escape); });
 		await pointer('onPointerUp', 1, 30, 'mouse');
 		assert.deepEqual({ prevented, propagationStopped, released, moves }, { prevented: true, propagationStopped: true, released: [1], moves: [12, 6, -10] });
 		prevented = false; propagationStopped = false;
-		await act(async () => { reactProps(bar).onKeyDown!(escape); });
+		await act(async () => { reactProps(bar).onKeyDown(escape); });
 		assert.equal(prevented, false);
 		assert.equal(propagationStopped, false);
 	} finally { await dispose(); }
@@ -88,7 +88,7 @@ test('timeline layer drag follows its owning pointer and lets Escape cancel the 
 test('switching compositions discards a pending timeline drag even when both layers share an ID', async () => {
 	const { dom, root, dispose } = timelineTestDom();
 	const base = createMotionscaperProject({ id: 'timeline', title: 'First', compositionId: 'first', durationFrames: 60 });
-	const composition = base.compositions[0]!;
+	const composition = base.compositions[0];
 	const layer = createMotionLayer({ id: 'shared', name: 'Plate', durationFrames: 60, content: { kind: 'null' } });
 	const initial = normalizeMotionscaperProject({ ...base, compositions: [{ ...composition, layers: [layer] },
 		{ ...composition, id: 'second', name: 'Second', layers: [layer] }] });
@@ -102,21 +102,21 @@ test('switching compositions discards a pending timeline drag even when both lay
 	const currentTarget = { parentElement: { getBoundingClientRect: () => ({ width: 100 }) }, setPointerCapture() {} };
 	const pointer = async (handler: 'onPointerDown' | 'onPointerMove' | 'onPointerUp', clientX: number) => {
 		const bar = dom.one('[aria-label="Plate timing"]');
-		await act(async () => { reactProps(bar)[handler]!({ button: 0, pointerId: 10, clientX, currentTarget }); });
+		await act(async () => { reactProps(bar)[handler]({ button: 0, pointerId: 10, clientX, currentTarget }); });
 	};
 	try {
 		await act(async () => root.render(<Timeline />));
 		await pointer('onPointerDown', 10);
 		await pointer('onPointerMove', 30);
-		await act(async () => { reactProps(dom.one('[data-motion-composition]')).onChange!({ currentTarget: { value: 'second' } }); });
+		await act(async () => { reactProps(dom.one('[data-motion-composition]')).onChange({ currentTarget: { value: 'second' } }); });
 		await pointer('onPointerUp', 30);
-		assert.deepEqual(authored.compositions.map(value => value.layers[0]!.inFrame.num), [0, 0]);
+		assert.deepEqual(authored.compositions.map(value => value.layers[0].inFrame.num), [0, 0]);
 		assert.equal(authored.revision, 0);
 
 		await pointer('onPointerDown', 10);
 		await pointer('onPointerMove', 30);
 		await pointer('onPointerUp', 30);
 		assert.equal(authored.revision, 1);
-		assert.deepEqual(authored.compositions.map(value => value.layers[0]!.inFrame.num), [0, 12]);
+		assert.deepEqual(authored.compositions.map(value => value.layers[0].inFrame.num), [0, 12]);
 	} finally { await dispose(); }
 });

@@ -30,9 +30,9 @@ test('M08 prepared amplitude uses native PCM RMS with source-edge silence and de
 	const revision = fixture(); const pcm = provider(); const preparation = createMotionExpressionAudioPreparation({ project: revision.project, provider: pcm.result });
 	const evaluator = createMotionSceneEvaluator(revision.project, { revisionDigest: revision.digest });
 	const at = (time: number) => preparation.evaluate((options) => evaluator.evaluate({ compositionId: 'main', time: r(time * 4, 4) }, options));
-	assert.ok(Math.abs((await at(0)).layers[0]!.state.transform.position[0] - Math.SQRT1_2) < 1e-12);
-	assert.equal((await at(0.5)).layers[0]!.state.transform.position[0], 1); const before = pcm.reads.length;
-	assert.equal((await at(0.5)).layers[0]!.state.transform.position[0], 1); assert.equal(pcm.reads.length, before);
+	assert.ok(Math.abs((await at(0)).layers[0].state.transform.position[0] - Math.SQRT1_2) < 1e-12);
+	assert.equal((await at(0.5)).layers[0].state.transform.position[0], 1); const before = pcm.reads.length;
+	assert.equal((await at(0.5)).layers[0].state.transform.position[0], 1); assert.equal(pcm.reads.length, before);
 	assert.ok(pcm.reads.every(({ count }) => count <= 4096)); assert.equal(preparation.revision.digest, revision.digest); preparation.dispose();
 });
 
@@ -40,14 +40,14 @@ test('M08 fractional native sample windows and stereo mean-square channels retai
 	const revision = fixture('[audioAmplitude("sound", 0.0000625, 0.000125), audioAmplitude("sound", 0, 0.000125), 0]', 2); const pcm = provider(2);
 	const preparation = createMotionExpressionAudioPreparation({ project: revision.project, provider: pcm.result }); const evaluator = createMotionSceneEvaluator(revision.project, { revisionDigest: revision.digest });
 	const frame = await preparation.evaluate((options) => evaluator.evaluate({ compositionId: 'main', time: r(0) }, options));
-	assert.deepEqual(frame.layers[0]!.state.transform.position, [1, Math.SQRT1_2, 0]); assert.equal(pcm.reads.length, 1); assert.ok(pcm.reads[0]!.count <= 4096); preparation.dispose();
+	assert.deepEqual(frame.layers[0].state.transform.position, [1, Math.SQRT1_2, 0]); assert.equal(pcm.reads.length, 1); assert.ok(pcm.reads[0].count <= 4096); preparation.dispose();
 });
 
 test('M08 dependent amplitude samples replay against immutable prepared windows and stay bounded', async () => {
 	const revision = fixture('[audioAmplitude("sound", audioAmplitude("sound", 0.25, 0.01), 0.01), 0, 0]'); const pcm = provider();
 	const preparation = createMotionExpressionAudioPreparation({ project: revision.project, provider: pcm.result }); const evaluator = createMotionSceneEvaluator(revision.project, { revisionDigest: revision.digest });
 	const frame = await preparation.evaluate((options) => evaluator.evaluate({ compositionId: 'main', time: r(0) }, options));
-	assert.ok(Math.abs(frame.layers[0]!.state.transform.position[0] - Math.SQRT1_2) < 1e-12); assert.equal(pcm.reads.length, 2);
+	assert.ok(Math.abs(frame.layers[0].state.transform.position[0] - Math.SQRT1_2) < 1e-12); assert.equal(pcm.reads.length, 2);
 	const limited = createMotionExpressionAudioPreparation({ project: revision.project, provider: pcm.result, maximumRequests: 1 });
 	await assert.rejects(limited.evaluate((options) => evaluator.evaluate({ compositionId: 'main', time: r(0) }, options)), /budget/iu); limited.dispose(); preparation.dispose();
 });
@@ -79,7 +79,7 @@ test('M08 retained WAV decoding produces the same audio-driven value as direct n
 		const evaluator = createMotionSceneEvaluator(revision.project, { revisionDigest: revision.digest });
 		const frame = await preparation.evaluate((options) => evaluator.evaluate({ compositionId: 'main', time: r(1) }, options));
 		let energy = 0; for (let index = 1440; index < 2400; index++) energy += ((index % 127 - 63) / 128) ** 2;
-		assert.equal(frame.layers[0]!.state.transform.position[0], Math.sqrt(energy / 960));
+		assert.equal(frame.layers[0].state.transform.position[0], Math.sqrt(energy / 960));
 	} finally { preparation.dispose(); media.dispose(); }
 });
 
@@ -87,7 +87,7 @@ test('M08 in-flight amplitude cancellation preserves sole-read admission and per
 	const revision = fixture(); let started!: () => void; const began = new Promise<void>((resolve) => { started = resolve; }); let wait = true;
 	const pcm = provider(); const blocking: MotionAudioSampleProvider = { ...pcm.result, read(request, signal) {
 		if (!wait) return pcm.result.read(request, signal); started();
-		return new Promise<Float32Array>((_resolve, reject) => { signal!.addEventListener('abort', () => reject(new DOMException('Cancelled', 'AbortError')), { once: true }); });
+		return new Promise((_resolve, reject) => { signal!.addEventListener('abort', () => reject(new DOMException('Cancelled', 'AbortError')), { once: true }); });
 	} };
 	const preparation = createMotionExpressionAudioPreparation({ project: revision.project, provider: blocking }); const evaluator = createMotionSceneEvaluator(revision.project, { revisionDigest: revision.digest });
 	const controller = new AbortController(); const read = () => preparation.evaluate((options) => evaluator.evaluate({ compositionId: 'main', time: r(0) }, options), controller.signal);
@@ -106,7 +106,7 @@ test('M08 adjacent amplitude windows reuse bounded native energy blocks without 
 		async read({ startSample, sampleCount }) { return Float32Array.from({ length: sampleCount }, (_, index) => index + startSample === 0 ? 1e30 : 1e-20); },
 	};
 	const analysis = createMotionExpressionAudioPreparation({ project: tiny.project, provider: decoder }); const scene = createMotionSceneEvaluator(tiny.project, { revisionDigest: tiny.digest });
-	try { const frame = await analysis.evaluate((options) => scene.evaluate({ compositionId: 'main', time: r(0) }, options)); assert.equal(frame.layers[0]!.state.transform.position[0], new Float32Array([1e-20])[0]); }
+	try { const frame = await analysis.evaluate((options) => scene.evaluate({ compositionId: 'main', time: r(0) }, options)); assert.equal(frame.layers[0].state.transform.position[0], new Float32Array([1e-20])[0]); }
 	finally { analysis.dispose(); }
 });
 

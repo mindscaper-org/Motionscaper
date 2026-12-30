@@ -30,8 +30,8 @@ test('Motion editable-copy archive and report clicks cross a real task with exac
 	await Promise.resolve();
 	assert.equal(completed, false); assert.deepEqual(f.clicked.map(value => value.name), ['Project.fscape']);
 	assert.equal(f.channels.length, 1); assert.equal(f.revoked.length, 0);
-	f.channels[0]!.port1.onmessage!(); await pending;
-	assert.equal(f.channels[0]!.closed, 2);
+	f.channels[0].port1.onmessage!(); await pending;
+	assert.equal(f.channels[0].closed, 2);
 	assert.deepEqual(f.clicked.map(value => value.name), ['Project.fscape', 'Project.fscape.conversion-report.json']);
 	for (const [index, click] of f.clicked.entries()) assert.deepEqual(new Uint8Array(await f.blobs.get(click.url)!.arrayBuffer()), [archive, report][index]);
 	assert.equal(f.peak(), 2); assert.deepEqual([...f.timers.values()].map(value => value.delay), [60000]);
@@ -42,7 +42,7 @@ test('Motion download task failure closes both ports and preserves the original 
 	const error = new Error('native MessagePort refused post'), f = fixture(error);
 	await f.saver.saveArchive(Uint8Array.of(1), 'Project.fscape', 'application/zip');
 	await assert.rejects(Promise.resolve(f.saver.saveCompanion(Uint8Array.of(2), 'report.json', 'application/json')), value => value === error);
-	assert.equal(f.channels[0]!.closed, 2); assert.equal(f.clicked.length, 1); assert.equal(f.blobs.size, 1);
+	assert.equal(f.channels[0].closed, 2); assert.equal(f.clicked.length, 1); assert.equal(f.blobs.size, 1);
 	f.runTimer(60000); assert.equal(f.blobs.size, 0);
 });
 

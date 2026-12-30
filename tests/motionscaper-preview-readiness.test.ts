@@ -74,7 +74,7 @@ async function mountedPreview(immediate = false) {
 	return {
 		dom, workers, render, paints: () => paints,
 		frame: () => dom.one('[data-motion-preview-frame]'),
-		play: () => dom.one('.motionscaper-preview-controls').querySelectorAll('button')[0]!,
+		play: () => dom.one('.motionscaper-preview-controls').querySelectorAll('button')[0],
 		status: () => dom.one('[role="status"]').textContent,
 		async paint() { await act(async () => workers.at(-1)!.paint()); },
 		async fail() { await act(async () => workers.at(-1)!.fail()); },
@@ -83,7 +83,7 @@ async function mountedPreview(immediate = false) {
 			assert.ok(button);
 			await act(async () => { reactProps(button).onClick?.({}); });
 		},
-		async seek(value: string) { await act(async () => { reactProps(dom.one('[data-motion-preview-frame]')).onChange!({ currentTarget: { value } }); }); },
+		async seek(value: string) { await act(async () => { reactProps(dom.one('[data-motion-preview-frame]')).onChange({ currentTarget: { value } }); }); },
 		async close() {
 			await act(async () => root.unmount());
 			if (priorContext) Object.defineProperty(ReactTestElement.prototype, 'getContext', priorContext);
@@ -124,7 +124,7 @@ test('Motion preview clears first-frame readiness when replacing an already pain
 	try {
 		await preview.paint();
 		await preview.render(project(1));
-		assert.equal(preview.workers[0]!.terminated, true);
+		assert.equal(preview.workers[0].terminated, true);
 		assert.equal(preview.frame().hasAttribute('disabled'), true);
 		assert.equal(preview.play().hasAttribute('disabled'), true);
 		assert.equal(preview.status(), copy.motionscaperWorking);

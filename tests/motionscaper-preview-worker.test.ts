@@ -24,7 +24,7 @@ const text = createMotionLayer({ id: 'text', name: 'Text', durationFrames: 300, 
 	runs: [{ text: 'A', fontAssetId: 'font', fontSize: motionScalar(12), color: motionColor([1, 1, 1, 1]), tracking: motionScalar(0) }],
 	align: 'left', lineHeight: motionScalar(1), boxSize: motionVector([16, 16]),
 } } });
-const project = { ...base, assets: [font], compositions: [{ ...base.compositions[0]!, layers: [text] }] };
+const project = { ...base, assets: [font], compositions: [{ ...base.compositions[0], layers: [text] }] };
 const request = (generation = 1) => ({ compositionId: 'main', time: { num: 0, den: 1 }, generation });
 
 function transport(maximumAssetBytes = 64 * 1024 * 1024) {
@@ -45,7 +45,7 @@ function transport(maximumAssetBytes = 64 * 1024 * 1024) {
 test('M05 preview pixels always use the display sRGB transfer even when the delivery contract is Rec.709', async () => {
 	const session = createMotionPreviewRenderSession({ backend: 'host-cpu', maximumAssetBytes: 1024, maximumWorkingBytes: 1024 * 1024, loadRuntime: () => runtime });
 	const solid = createMotionLayer({ id: 'gray', name: 'Gray', durationFrames: 300, content: { kind: 'solid', color: motionColor([0.5, 0.5, 0.5, 1]), size: motionVector([16, 16]) } });
-	await session.setProject({ ...base, compositions: [{ ...base.compositions[0]!, color: { ...base.compositions[0]!.color, outputSpace: 'rec709' }, layers: [solid] }] }, () => Promise.reject(new Error('No asset expected')), signal());
+	await session.setProject({ ...base, compositions: [{ ...base.compositions[0], color: { ...base.compositions[0].color, outputSpace: 'rec709' }, layers: [solid] }] }, () => Promise.reject(new Error('No asset expected')), signal());
 	const frame = await session.render(request(), signal());
 	assert.deepEqual([...frame.rgba.slice(0, 4)], [188, 188, 188, 255]); session.dispose();
 });
@@ -63,7 +63,7 @@ test('a preview expression error identifies the authored layer and property acro
 	const invalid = { ...text, name: 'Title card', transform: { ...text.transform, opacity: { ...text.transform.opacity,
 		expression: { source: 'frame < 20 ? 1 : 1 / 0', enabled: true, references: [] },
 	} } };
-	const value = { ...project, compositions: [{ ...project.compositions[0]!, layers: [invalid] }] };
+	const value = { ...project, compositions: [{ ...project.compositions[0], layers: [invalid] }] };
 	const backend = transport();
 	try {
 		await backend.setProject(value, () => Promise.resolve(bytes), signal());
@@ -96,7 +96,7 @@ test('M05 worker asks the host for exact-source-time footage pixels without tran
 	const footage: MotionAsset = { id: 'video', kind: 'footage', name: 'Video', sha256, byteLength: 100_000_000, storageKey: `motion-sha256:${sha256}`, mimeType: 'video/mp4',
 		width: 16, height: 16, hasAlpha: true, hasAudio: false, frameRate: { num: 30, den: 1 }, duration: { num: 2, den: 1 } };
 	const video = createMotionLayer({ id: 'video', name: 'Video', durationFrames: 300, content: { kind: 'footage', assetId: 'video', audioEnabled: false, audioGain: motionScalar(1) } });
-	await backend.setProject({ ...base, assets: [footage], compositions: [{ ...base.compositions[0]!, layers: [video] }] }, () => Promise.reject(new Error('Do not request the whole media file')), signal(), (asset, time) => {
+	await backend.setProject({ ...base, assets: [footage], compositions: [{ ...base.compositions[0], layers: [video] }] }, () => Promise.reject(new Error('Do not request the whole media file')), signal(), (asset, time) => {
 		assert.equal(asset.id, 'video'); assert.deepEqual(time, { num: 1, den: 2 }); return Promise.resolve(createMotionSurface(16, 16, [1, 0, 0, 0.5]));
 	});
 	const result = await backend.render({ ...request(), time: { num: 1, den: 2 } }, signal());

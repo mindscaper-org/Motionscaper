@@ -46,7 +46,7 @@ test('Motion lazy raster dependencies cannot import the preview worker registrat
 		assert.ok(raster?.isDynamicEntry, 'CanvasKit must remain lazy');
 		assert.notEqual(raster.fileName, entry.fileName);
 		const visited = new Set<string>();
-		const visit = (chunk: OutputChunk): void => {
+		const visit = (chunk: OutputChunk) => {
 			assert.notEqual(chunk.fileName, entry.fileName, 'shared lazy dependencies must never execute the worker registration entry again');
 			if (visited.has(chunk.fileName)) return;
 			visited.add(chunk.fileName);

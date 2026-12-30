@@ -26,7 +26,7 @@ function normalize(directory: string) {
 	return spawnSync(cmake, [`-DFFMPEG_PKG_CONFIG_ROOT=${directory}`, '-P', helper], { encoding: 'utf8', timeout: 5000 });
 }
 
-function commands(target: string): readonly Command[] {
+function commands(target: string) {
 	const roles = ['ar', 'c', 'cmake', 'cxx', 'make', 'msbuild', 'nasm', 'ninja', 'pkgConfig', 'ranlib', 'rc', 'shell'];
 	return createFramescaperMediaHostBuildCommands({
 		target: { id: target, cmakePreset: target }, hostRoot: join(root, 'host'),

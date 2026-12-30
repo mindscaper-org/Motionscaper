@@ -8,7 +8,7 @@ type ClockFault = 'sink-suspension' | 'running-quantum' | 'none';
 class ClockNode {
 	readonly gain = { value: 1, setValueAtTime() {} };
 	connect(target: unknown): unknown { return target; }
-	disconnect(): void {}
+	disconnect() {}
 }
 
 /** Run the maintained capture processor against a backend whose suspend/resume
@@ -34,9 +34,9 @@ export class MotionNativeClockContext {
 	constructor(readonly fault: ClockFault) {}
 
 	get currentTime(): number { return this.frame / this.sampleRate; }
-	createGain(): ClockNode { return new ClockNode(); }
+	createGain() { return new ClockNode(); }
 
-	async suspend(): Promise<void> {
+	async suspend() {
 		this.suspendCalls++;
 		if (this.state === 'running' && this.frame > 0) {
 			if (this.fault === 'sink-suspension') this.frame += 128;
@@ -45,23 +45,23 @@ export class MotionNativeClockContext {
 		this.state = 'suspended';
 	}
 
-	async resume(): Promise<void> {
+	async resume() {
 		this.state = 'running';
 		this.scheduleQuantum();
 	}
 
-	async close(): Promise<void> {
+	async close() {
 		this.closeCalls++;
 		this.state = 'closed';
 		this.onClose();
 	}
 
-	restore(): void {
+	restore() {
 		if (this.previousFrame) Object.defineProperty(globalThis, 'currentFrame', this.previousFrame);
 		else Reflect.deleteProperty(globalThis, 'currentFrame');
 	}
 
-	private scheduleQuantum(): void {
+	private scheduleQuantum() {
 		if (this.scheduled) return;
 		this.scheduled = true;
 		setImmediate(() => {
@@ -91,7 +91,7 @@ export class MotionNativeCaptureNode extends ClockNode {
 	readonly port = {
 		onmessage: null as ((event: { data: Message }) => void) | null,
 		start() {},
-		postMessage: (data: Message): void => { this.processor.port.onmessage?.({ data }); },
+		postMessage: (data: Message) => { this.processor.port.onmessage?.({ data }); },
 	};
 	onprocessorerror: (() => void) | null = null;
 
@@ -106,6 +106,6 @@ export class MotionNativeCaptureNode extends ClockNode {
 	}
 }
 
-export function motionNativeClockSample(frame: number, channel: number): number {
+export function motionNativeClockSample(frame: number, channel: number) {
 	return frame < 0 || frame % 97 === 48 ? 0 : Math.fround((frame % 97 - 48) / (channel === 0 ? 128 : -256));
 }

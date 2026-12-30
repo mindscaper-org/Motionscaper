@@ -39,7 +39,7 @@ test('M10 URL-free linked filmstrip retains exact Frame timing and authored opac
 	const output = () => { let pixels = new Uint8Array(); return { drawable: { getContext: () => ({ getImageData: () => ({ data: new Uint8ClampedArray(pixels) }) }) }, write(value: Uint8Array) { pixels = value.slice(); }, dispose() {} }; };
 	const full = await createFramescaperSuccessorTimelineFilmstrip({ ...fixture(), frames, createOutput: output });
 	const faded = await createFramescaperSuccessorTimelineFilmstrip({ ...fixture(0.25), frames, createOutput: output });
-	assert.ok(full && faded); assert.equal(full.length, 2); assert.equal(full[0]!.pixels[3], 255); assert.ok(full[0]!.pixels[0]! > faded[0]!.pixels[0]!); assert.equal(full[1]!.pixels[0], 0);
+	assert.ok(full && faded); assert.equal(full.length, 2); assert.equal(full[0].pixels[3], 255); assert.ok(full[0].pixels[0] > faded[0].pixels[0]); assert.equal(full[1].pixels[0], 0);
 	await assert.rejects(createFramescaperSuccessorTimelineFilmstrip({ ...fixture(), frames: [{ ...frames[0]!, sourceId: 'wrong' }], createOutput: output }), /source|authority/u);
 });
 test('M10 generated filmstrip request keeps exact timeline samples with no synthetic source URL', () => {
@@ -74,7 +74,7 @@ test('a linked filmstrip rejoins a full batch in order without scanning the resu
 	};
 	const result = await createFramescaperSuccessorTimelineFilmstrip({ ...fixture(), frames, createOutput: output });
 	assert.ok(result);
-	assert.deepEqual(result.map(frame => [frame.key, frame.timelineSample, frame.pixels[0]! > 100]),
+	assert.deepEqual(result.map(frame => [frame.key, frame.timelineSample, frame.pixels[0] > 100]),
 		frames.map(frame => [frame.key, frame.timelineSample, frame.timelineSample === 0]));
 	assert.equal(comparisons, 0);
 });
@@ -108,14 +108,14 @@ test('M10 mixed image and linked filmstrip cells retain request order without re
 	let pixels = new Uint8Array(); const result = await createFramescaperSuccessorTimelineFilmstrip({ ...options, project, store: assetStore([image]),
 		createOutput: () => ({ drawable: { getContext: () => ({ getImageData: () => ({ data: new Uint8ClampedArray(pixels) }) }) }, write(value) { pixels = value.slice(); }, dispose() {} }),
 		frames: [{ key: 'image', clipId: 'image-clip', sourceId: image.source.id, timelineSample: 0, sourceUrl: 'product-image:image' }, { key: 'linked', clipId: 'clip', sourceId: 'linked', timelineSample: 0, sourceAuthority: 'product-generated' }],
-	}); assert.ok(result); assert.deepEqual(result.map(frame => frame.key), ['image', 'linked']); assert.equal(result[0]!.pixels[0], 37); assert.ok(result[1]!.pixels[0]! > 100);
+	}); assert.ok(result); assert.deepEqual(result.map(frame => frame.key), ['image', 'linked']); assert.equal(result[0].pixels[0], 37); assert.ok(result[1].pixels[0] > 100);
 });
 
 test('M10 generated thumbnails refuse borrowed URLs, excessive batches and cancellation before native acquisition', async () => {
 	const options = fixture(); let acquisitions = 0;
 	const acquire = async () => { acquisitions++; return options.acquire(); };
 	await assert.rejects(createFramescaperSuccessorTimelineFilmstrip({ ...options, acquire, frames: [{ key: 'bad', clipId: 'clip', sourceId: 'linked', timelineSample: 0, sourceUrl: 'blob:forged' }], decodeSource: async () => { throw new Error('URL decoder was invoked'); } }), /URL-free composition authority/u);
-	await assert.rejects(createFramescaperSuccessorTimelineFilmstrip({ ...options, acquire, width: 4096, height: 4096, frames: [0, 1].map(key => ({ key: String(key), clipId: 'clip', sourceId: 'linked', timelineSample: key, sourceAuthority: 'product-generated' as const })) }), /budget/u);
+	await assert.rejects(createFramescaperSuccessorTimelineFilmstrip({ ...options, acquire, width: 4096, height: 4096, frames: [0, 1].map(key => ({ key: String(key), clipId: 'clip', sourceId: 'linked', timelineSample: key, sourceAuthority: 'product-generated' })) }), /budget/u);
 	const abort = new AbortController(); abort.abort(); await assert.rejects(createFramescaperSuccessorSourceFrame({ ...options, acquire, sourceId: 'linked', sourceFrame: 0, signal: abort.signal }), (error: unknown) => error instanceof Error && error.name === 'AbortError');
 	assert.equal(acquisitions, 0);
 });

@@ -9,7 +9,7 @@ import { compileMotionscaperProject } from '../src/motionscaper/editor-project-e
 import { motionColor, motionScalar, motionVector } from '../src/common/editor/motion-property.ts';
 import { motionTransformMatrix } from '../src/common/editor/motion-transform.ts';
 
-const close = (a: ArrayLike<number>, b: readonly number[]) => b.forEach((value, index) => assert.ok(Math.abs(a[index]! - value) < 1e-6, `${index}: ${a[index]} != ${value}`));
+const close = (a: ArrayLike<number>, b: readonly number[]) => b.forEach((value, index) => assert.ok(Math.abs(a[index] - value) < 1e-6, `${index}: ${a[index]} != ${value}`));
 
 test('M04 source-over blends premultiplied floats in linear light and converts output explicitly', () => {
 	const below = createMotionSurface(1, 1, [0, 0, 1, 1]);
@@ -46,7 +46,7 @@ test('M04 composition rendering follows layer order, isolates precompositions an
 	const project = createMotionscaperProject({ id: 'project', title: 'Motion', compositionId: 'main', width: 2, height: 2 });
 	const solid = createMotionLayer({ id: 'solid', name: 'Solid', durationFrames: 300, content: { kind: 'solid', size: motionVector([2, 2]), color: motionColor([1, 0, 0, 1]) } });
 	const pre = createMotionLayer({ id: 'pre', name: 'Pre', durationFrames: 300, content: { kind: 'precomp', compositionId: 'child' } });
-	const child = { ...project.compositions[0]!, id: 'child', layers: [solid] };
+	const child = { ...project.compositions[0], id: 'child', layers: [solid] };
 	const frame = compileMotionscaperProject({ ...project, compositions: [{ ...project.compositions[0], background: [0, 0, 1, 1], layers: [{ ...pre, transform: { ...pre.transform, opacity: motionScalar(0.5) } }] }, child] }).evaluate({ compositionId: 'main', time: 0 });
 	let rasterizations = 0;
 	const rendered = await renderMotionCompositionFrame(frame, { rasterizer: { rasterize(layer, target) {
@@ -74,7 +74,7 @@ test('M04 nested working surfaces are bounded before any target or source alloca
 	const project = createMotionscaperProject({ id: 'project', title: 'Bounded', compositionId: 'main', width: 8, height: 8 });
 	const pre = (id: string) => createMotionLayer({ id: 'nested', name: 'Nested', durationFrames: 300, content: { kind: 'precomp', compositionId: id } });
 	const solid = createMotionLayer({ id: 'solid', name: 'Solid', durationFrames: 300, content: { kind: 'solid', size: motionVector([8, 8]), color: motionColor([1, 0, 0, 1]) } });
-	const compositions = [{ ...project.compositions[0]!, layers: [pre('one')] }, { ...project.compositions[0]!, id: 'one', layers: [pre('two')] }, { ...project.compositions[0]!, id: 'two', layers: [solid] }];
+	const compositions = [{ ...project.compositions[0], layers: [pre('one')] }, { ...project.compositions[0], id: 'one', layers: [pre('two')] }, { ...project.compositions[0], id: 'two', layers: [solid] }];
 	const frame = compileMotionscaperProject({ ...project, compositions }).evaluate({ compositionId: 'main', time: 0 });
 	let allocations = 0;
 	await assert.rejects(renderMotionCompositionFrame(frame, { maximumWorkingBytes: 4096,

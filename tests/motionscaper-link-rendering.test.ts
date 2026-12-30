@@ -72,6 +72,6 @@ test('M10 an accepted image composition renders from receiver-owned original byt
 				const body = await reopened.readAsset(entry); if (!body) throw new Error('Retained source is missing.'); return new Uint8Array(await new Response(body.stream()).arrayBuffer());
 			} }), async release() {},
 		}) });
-		const [red, green, blue, alpha] = result.surface.pixels; assert.equal(red, alpha); assert.equal(green, 0); assert.equal(blue, 0); assert.ok(alpha! > 0.49 && alpha! < 0.51);
+		const [red, green, blue, alpha] = result.surface.pixels; assert.equal(red, alpha); assert.equal(green, 0); assert.equal(blue, 0); assert.ok(alpha > 0.49 && alpha < 0.51);
 	} finally { await reopened.close(); }
 });

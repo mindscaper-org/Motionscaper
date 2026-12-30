@@ -103,7 +103,7 @@ test('M05 real PNG encoding preserves straight sRGB colors and transparent pixel
 		assert.ok(rgba instanceof Uint8Array);
 		const expected = motionSurfaceToRgba8(surface, 'srgb');
 		assert.deepEqual([...rgba.subarray(0, 4)], [0, 0, 0, 0]);
-		assert.ok([...rgba].every((value, index) => Math.abs(value - expected[index]!) <= 1));
+		assert.ok([...rgba].every((value, index) => Math.abs(value - expected[index]) <= 1));
 	} finally { decoded.delete(); }
 });
 

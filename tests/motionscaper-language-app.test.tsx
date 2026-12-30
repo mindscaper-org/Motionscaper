@@ -57,7 +57,7 @@ test('real App and Motion Bootstrap publish persisted locale in place without re
 		assert.equal(probe().props.copy.videoEffectGaussianBlur, 'Gaussian Blur');
 		const identity = probe().identity;
 		await act(async () => { probe().edit('dirty project / undo history / native binding'); });
-		pending = new Promise<string>((accept, refuse) => { resolve = accept; reject = refuse; });
+		pending = new Promise((accept, refuse) => { resolve = accept; reject = refuse; });
 		let changing!: Promise<void>;
 		await act(async () => { changing = probe().props.onLocaleChange('de'); await Promise.resolve(); });
 		assert.equal(probe().props.locale, 'en'); assert.equal(probe().identity, identity);
@@ -67,7 +67,7 @@ test('real App and Motion Bootstrap publish persisted locale in place without re
 		assert.equal(probe().props.copy.videoEffectGaussianBlur, 'Gaußscher Weichzeichner');
 		assert.equal(Reflect.get(doc.documentElement, 'lang'), 'de'); assert.equal(Reflect.get(doc.documentElement, 'dir'), 'ltr');
 		assert.equal(probe().identity, identity); assert.equal(probe().value, 'dirty project / undo history / native binding');
-		pending = new Promise<string>((accept, refuse) => { resolve = accept; reject = refuse; });
+		pending = new Promise((accept, refuse) => { resolve = accept; reject = refuse; });
 		await act(async () => { changing = probe().props.onLocaleChange('ar'); await Promise.resolve(); });
 		await act(async () => { reject(new Error('disk full')); await assert.rejects(changing, /disk full/u); });
 		assert.equal(probe().props.locale, 'de'); assert.equal(probe().identity, identity);

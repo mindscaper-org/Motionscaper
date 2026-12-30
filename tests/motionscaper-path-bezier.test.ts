@@ -10,11 +10,11 @@ const r = (num: number, den = 1) => ({ num, den });
 const path = (x: number) => ({ closed: false, vertices: [{ point: [x, 0], inTangent: [0, 0], outTangent: [1, 0] }, { point: [x + 10, 0], inTangent: [-1, 0], outTangent: [0, 0] }] });
 const candidate = { kind: 'path', value: path(0), keyframes: [{ position: r(0), value: path(0) }, { position: r(30), value: path(100) }], segments: [{ kind: 'bezier', control1: { position: r(10), value: 0 }, control2: { position: r(20), value: 0 } }], expression: null };
 const property = () => normalizeMotionProperty(candidate) as MotionPathProperty;
-function point(value: unknown): number { return (value as { vertices: { point: number[] }[] }).vertices[0]!.point[0]!; }
+function point(value: unknown) { return (value as { vertices: { point: number[] }[] }).vertices[0].point[0]; }
 
 test('M06 path temporal Bezier evaluates exact frame time against normalized morph progress and rejects unordered handles', () => {
 	const evaluate = compileMotionProperty(property()); assert.ok(Math.abs(point(evaluate(r(15))) - 12.5) < 1e-10);
-	assert.deepEqual(evaluate(r(30)), property().keyframes[1]!.value);
+	assert.deepEqual(evaluate(r(30)), property().keyframes[1].value);
 	assert.throws(() => normalizeMotionProperty({ ...candidate, segments: [{ ...candidate.segments[0], control1: { position: r(25), value: 0 }, control2: { position: r(5), value: 1 } }] }), /control positions/iu);
 });
 
@@ -33,7 +33,7 @@ test('M06 moving and pasting path keys retimes temporal controls with exact fram
 	assert.deepEqual(pasted.segments[0], { kind: 'bezier', control1: { position: r(32), value: 0 }, control2: { position: r(40), value: 0 } });
 	const layer = createMotionLayer({ id: 'shape', name: 'Shape', durationFrames: 300, content: { kind: 'null' } });
 	const withMask = { ...layer, masks: [{ id: 'mask', path: original, opacity: { kind: 'scalar' as const, value: 1, curve: null, expression: null }, feather: { kind: 'vector2' as const, value: [0, 0] as const, curves: [null, null] as const, expression: null }, expansion: { kind: 'scalar' as const, value: 0, curve: null, expression: null }, inverted: false, operation: 'add' as const }] };
-	assert.deepEqual(retimeMotionLayer(withMask, r(4, 5)).masks[0]!.path.segments[0], { kind: 'bezier', control1: { position: r(8), value: 0 }, control2: { position: r(16), value: 0 } });
+	assert.deepEqual(retimeMotionLayer(withMask, r(4, 5)).masks[0].path.segments[0], { kind: 'bezier', control1: { position: r(8), value: 0 }, control2: { position: r(16), value: 0 } });
 });
 
 test('M06 path key insertion refuses returning progress loops that equal endpoint paths cannot represent', () => {

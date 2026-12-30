@@ -27,7 +27,7 @@ test('imported audio is retained as one recoverable undo step and survives save,
 		await session.save(); await session.open(edited.id); assert.equal(session.getSnapshot().dirty, false);
 		await reopened.importArchive((await session.saveCopy()).blob);
 		const imported = reopened.getSnapshot().project!; assert.equal(imported.compositions[0]?.audio.length, 2);
-		const body = await other.readAsset(imported.assets[0]!); assert.ok(body);
+		const body = await other.readAsset(imported.assets[0]); assert.ok(body);
 		assert.deepEqual(new Uint8Array(await new Response(body.stream()).arrayBuffer()), bytes);
 		const revision = session.getSnapshot().project?.revision;
 		await assert.rejects(session.importMedia(new Blob(['invalid']), 'Invalid.wav'));

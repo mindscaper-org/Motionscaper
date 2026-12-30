@@ -20,7 +20,7 @@ function documentOwner(events: string[], failQuery = false, failCleanup = false)
 	};
 }
 
-async function inDocument<Value>(document: unknown, run: () => Promise<Value>): Promise<Value> {
+async function inDocument<Value>(document: unknown, run: () => Promise<Value>) {
 	const previous = Object.getOwnPropertyDescriptor(globalThis, 'document');
 	Object.defineProperty(globalThis, 'document', { configurable: true, value: document });
 	try { return await run(); }

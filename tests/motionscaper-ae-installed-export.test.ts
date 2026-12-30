@@ -10,17 +10,17 @@ import { withMotionAeHostGlobals } from './helpers/motionscaper-ae-host-globals.
 import { parseMotionAeExchange } from '../src/common/editor/motion-ae-exchange.ts';
 import { runMotionAeInstalledExport } from '../src/common/editor/motion-ae-installed-export.ts';
 
-async function script(sampled = false, rendered = false, gaussian = false): Promise<string> {
+async function script(sampled = false, rendered = false, gaussian = false) {
 	const root = new URL('../src/motionscaper/ae-bridge/', import.meta.url);
 	const entry = await readFile(new URL(gaussian ? 'Motionscaper-Export-Gaussian.jsx.txt' : rendered ? 'Motionscaper-Export-Rendered.jsx.txt' : sampled ? 'Motionscaper-Export-Sampled.jsx.txt' : 'Motionscaper-Export.jsx.txt', root), 'utf8'), parts: string[] = [];
 	for (const line of entry.split('\n')) {
 		const include = /^#include "([A-Za-z0-9.-]+)"$/.exec(line);
-		if (include) parts.push(await readFile(new URL(include[1]!, root), 'utf8')); else if (!line.startsWith('#target ')) parts.push(line);
+		if (include) parts.push(await readFile(new URL(include[1], root), 'utf8')); else if (!line.startsWith('#target ')) parts.push(line);
 	}
 	return parts.join('\n');
 }
 function host(writeFailure = false, evaluate = false, confirmed = true, includeMask = false, includeScene = false) {
-	const files = new Map<string, string>([['/source/Original.aep', 'original-project-bytes'], ['/source/Clip.mp4', 'original-media-bytes']]);
+	const files = new Map([['/source/Original.aep', 'original-project-bytes'], ['/source/Clip.mp4', 'original-media-bytes']]);
 	const folders = new Set(['/destination']), alerts: string[] = [], preExpression: boolean[] = [];
 	class HostFile {
 		readonly alias = false; encoding = ''; fsName: string; constructor(path: string) { this.fsName = path; } get name() { return this.fsName.split('/').at(-1)!; }
@@ -86,7 +86,7 @@ function host(writeFailure = false, evaluate = false, confirmed = true, includeM
 test('readable AE exporter artifact preserves source files and captures authored values without evaluating expression source', async () => {
 	execFileSync(process.execPath, ['scripts/build-motionscaper-ae-bridge.mjs', '--check'], { cwd: new URL('../', import.meta.url) });
 	const fixture = host(); vm.runInNewContext(await script(), fixture.sandbox, { timeout: 5000 });
-	assert.match(fixture.alerts[0]!, /Exchange written/u); assert.deepEqual(fixture.preExpression, [true]);
+	assert.match(fixture.alerts[0], /Exchange written/u); assert.deepEqual(fixture.preExpression, [true]);
 	const manifest = [...fixture.files].find(([path]) => path.endsWith('/motionae.json')); assert.ok(manifest);
 	const exchange = parseMotionAeExchange(manifest[1]); assert.equal(exchange.producer.version, 'synthetic-host-not-AE');
 	assert.equal(exchange.compositions[0]!.layers[0]!.properties[0]!.kind, 'group'); assert.ok(exchange.report.some((entry) => entry.code === 'expression'));
@@ -95,32 +95,32 @@ test('readable AE exporter artifact preserves source files and captures authored
 });
 test('readable AE exporter captures mask mode, inversion, feather and motion-blur authority', async () => {
 	const fixture = host(false, false, true, true); vm.runInNewContext(await script(), fixture.sandbox, { timeout: 5000 });
-	assert.match(fixture.alerts[0]!, /Exchange written/u);
+	assert.match(fixture.alerts[0], /Exchange written/u);
 	const exchange = parseMotionAeExchange([...fixture.files].find(([path]) => path.endsWith('/motionae.json'))![1]);
-	const group = exchange.compositions[0]!.layers[0]!.properties[1]!; assert.equal(group.kind, 'group'); if (group.kind !== 'group') throw new Error('Expected masks');
-	const mask = group.children[0]!; assert.equal(mask.kind, 'group'); if (mask.kind !== 'group') throw new Error('Expected mask');
+	const group = exchange.compositions[0].layers[0].properties[1]; assert.equal(group.kind, 'group'); if (group.kind !== 'group') throw new Error('Expected masks');
+	const mask = group.children[0]; assert.equal(mask.kind, 'group'); if (mask.kind !== 'group') throw new Error('Expected mask');
 	assert.deepEqual(mask.mask, { mode: 'subtract', inverted: true, rotoBezier: false, featherFalloff: 'smooth', motionBlur: 'off' });
 });
 test('readable AE exporter removes only its newly created package after a manifest write failure', async () => {
 	const fixture = host(true); vm.runInNewContext(await script(), fixture.sandbox, { timeout: 5000 });
-	assert.match(fixture.alerts[0]!, /did not complete/u); assert.equal(fixture.files.size, 2); assert.deepEqual([...fixture.folders], ['/destination']);
+	assert.match(fixture.alerts[0], /did not complete/u); assert.equal(fixture.files.size, 2); assert.deepEqual([...fixture.folders], ['/destination']);
 });
 
 test('the AE export source publishes authored content and rolls back only its own failed package', () => {
 	const fixture = host(false, false, true, true);
 	withMotionAeHostGlobals(fixture.sandbox, runMotionAeInstalledExport);
-	assert.match(fixture.alerts[0]!, /Exchange written/u);
+	assert.match(fixture.alerts[0], /Exchange written/u);
 	const manifest = [...fixture.files].find(([path]) => path.endsWith('/motionae.json'));
 	assert.ok(manifest);
 	const exchange = parseMotionAeExchange(manifest[1]);
-	assert.equal(exchange.compositions[0]!.layers[0]!.name, 'Clip layer');
+	assert.equal(exchange.compositions[0].layers[0].name, 'Clip layer');
 	assert.deepEqual(fixture.preExpression, [true]);
 	assert.equal(fixture.files.get('/source/Original.aep'), 'original-project-bytes');
 	assert.equal(fixture.files.get('/source/Clip.mp4'), 'original-media-bytes');
 
 	const failed = host(true);
 	withMotionAeHostGlobals(failed.sandbox, runMotionAeInstalledExport);
-	assert.match(failed.alerts[0]!, /did not complete/u);
+	assert.match(failed.alerts[0], /did not complete/u);
 	assert.deepEqual([...failed.files], [['/source/Original.aep', 'original-project-bytes'], ['/source/Clip.mp4', 'original-media-bytes']]);
 	assert.deepEqual([...failed.folders], ['/destination']);
 });
@@ -128,25 +128,25 @@ test('sampled JSX requires explicit confirmation and retains original expression
 	const cancelled = host(false, true, false); vm.runInNewContext(await script(true), cancelled.sandbox, { timeout: 5000 });
 	assert.deepEqual(cancelled.preExpression, []); assert.deepEqual([...cancelled.folders], ['/destination']);
 	const fixture = host(false, true); vm.runInNewContext(await script(true), fixture.sandbox, { timeout: 5000 });
-	assert.match(fixture.alerts[0]!, /Exchange written/u); assert.equal(fixture.preExpression.filter((value) => !value).length, 25);
+	assert.match(fixture.alerts[0], /Exchange written/u); assert.equal(fixture.preExpression.filter((value) => !value).length, 25);
 	const manifest = [...fixture.files].find(([path]) => path.endsWith('/motionae.json'))!;
-	const exchange = parseMotionAeExchange(manifest[1]), group = exchange.compositions[0]!.layers[0]!.properties[0]!;
+	const exchange = parseMotionAeExchange(manifest[1]), group = exchange.compositions[0].layers[0].properties[0];
 	assert.equal(group.kind, 'group'); if (group.kind !== 'group') throw new Error('Expected transform group');
-	const position = group.children[0]!; assert.equal(position.kind, 'numeric'); if (position.kind !== 'numeric') throw new Error('Expected position');
+	const position = group.children[0]; assert.equal(position.kind, 'numeric'); if (position.kind !== 'numeric') throw new Error('Expected position');
 	assert.deepEqual(position.keys, []); assert.equal(position.expression?.source, 'throw new Error("do not execute")');
 	assert.equal(position.expression?.disposition, 'sampled'); assert.deepEqual(position.samples?.values.at(-1), [33, 32]);
 	assert.equal(fixture.files.get('/source/Original.aep'), 'original-project-bytes');
 });
 test('failed native expression evaluation preserves authored custody and reports the sampling failure', async () => {
 	const fixture = host(); vm.runInNewContext(await script(true), fixture.sandbox, { timeout: 5000 });
-	assert.match(fixture.alerts[0]!, /Exchange written/u);
+	assert.match(fixture.alerts[0], /Exchange written/u);
 	const exchange = parseMotionAeExchange([...fixture.files].find(([path]) => path.endsWith('/motionae.json'))![1]);
 	assert.ok(exchange.report.some((entry) => entry.code === 'sampling-failed' && entry.status === 'unsupported'));
 	assert.ok(exchange.report.some((entry) => entry.code === 'expression' && entry.status === 'unsupported'));
 });
 test('rendered JSX retains full original exchange and copies every full-composition frame before publishing', async () => {
 	const fixture = host(); vm.runInNewContext(await script(false, true), fixture.sandbox, { timeout: 5000 });
-	assert.match(fixture.alerts[0]!, /Exchange written/u);
+	assert.match(fixture.alerts[0], /Exchange written/u);
 	const exchange = parseMotionAeExchange([...fixture.files].find(([path]) => path.endsWith('/motionae.json'))![1]);
 	assert.equal(exchange.footage.length, 25); assert.equal(exchange.report.filter(entry => entry.code === 'composition-render-frame').length, 24);
 	assert.equal(exchange.compositions[0]!.layers[0]!.properties[0]!.kind, 'group'); assert.equal(fixture.project.renderQueue.numItems, 0);
@@ -157,14 +157,14 @@ test('rendered JSX retains full original exchange and copies every full-composit
 test('rendered JSX requires confirmation and refuses to mutate an existing AE render queue', async () => {
 	const cancelled = host(false, false, false); vm.runInNewContext(await script(false, true), cancelled.sandbox, { timeout: 5000 }); assert.equal(cancelled.files.size, 2);
 	const fixture = host(); fixture.project.renderQueue.numItems = 1; vm.runInNewContext(await script(false, true), fixture.sandbox, { timeout: 5000 });
-	assert.match(fixture.alerts[0]!, /empty render queue/u); assert.equal(fixture.project.renderQueue.numItems, 1); assert.equal(fixture.files.size, 2);
+	assert.match(fixture.alerts[0], /empty render queue/u); assert.equal(fixture.project.renderQueue.numItems, 1); assert.equal(fixture.files.size, 2);
 	assert.deepEqual([...fixture.folders], ['/destination']);
 });
 
 test('Motion AE installed exporter captures SDK scene names read-only without assuming popup integers', async () => {
 	const fixture = host(false, false, true, false, true); vm.runInNewContext(await script(), fixture.sandbox, { timeout: 5000 });
-	assert.match(fixture.alerts[0]!, /Exchange written/u);
-	const exchange = parseMotionAeExchange([...fixture.files].find(([path]) => path.endsWith('/motionae.json'))![1]), layers = exchange.compositions[0]!.layers;
+	assert.match(fixture.alerts[0], /Exchange written/u);
+	const exchange = parseMotionAeExchange([...fixture.files].find(([path]) => path.endsWith('/motionae.json'))![1]), layers = exchange.compositions[0].layers;
 	assert.deepEqual(layers.map(layer => layer.scene), [{ autoOrient: 'none' }, { autoOrient: 'none', lightType: 'ambient' }]);
 	assert.ok(layers.every(layer => layer.threeD && layer.blendMode === 'normal')); assert.equal(fixture.project.numItems, 2);
 	assert.equal(fixture.files.get('/source/Original.aep'), 'original-project-bytes');
@@ -175,10 +175,10 @@ test('Motion AE exporter captures named layer blends and exact AV switches witho
 	Object.assign(fixture.layer, { preserveTransparency: true, collapseTransformation: false });
 	vm.runInNewContext(await script(), fixture.sandbox, { timeout: 2000 });
 	const exchange = parseMotionAeExchange([...fixture.files].find(([path]) => path.endsWith('/motionae.json'))![1]);
-	assert.equal(exchange.compositions[0]!.layers[0]!.blendMode, 'multiply'); assert.deepEqual(exchange.compositions[0]!.layers[0]!.compositing, { preserveTransparency: true, collapseTransformation: false });
+	assert.equal(exchange.compositions[0].layers[0].blendMode, 'multiply'); assert.deepEqual(exchange.compositions[0].layers[0].compositing, { preserveTransparency: true, collapseTransformation: false });
 	assert.equal(fixture.layer.blendingMode, 'native-multiply'); assert.equal(Reflect.get(fixture.layer, 'preserveTransparency'), true);
 	const legacy = host(); vm.runInNewContext(await script(), legacy.sandbox, { timeout: 2000 });
-	assert.equal(Object.hasOwn(parseMotionAeExchange([...legacy.files].find(([path]) => path.endsWith('/motionae.json'))![1]).compositions[0]!.layers[0]!, 'compositing'), false);
+	assert.equal(Object.hasOwn(parseMotionAeExchange([...legacy.files].find(([path]) => path.endsWith('/motionae.json'))![1]).compositions[0].layers[0], 'compositing'), false);
 });
 
 test('Motion AE generated reviewed Gaussian exporter retains exact profile, effect values and switches without source writes', async () => {
@@ -186,16 +186,16 @@ test('Motion AE generated reviewed Gaussian exporter retains exact profile, effe
 	fixture.files.set('/reviewed-profile.json', JSON.stringify(profile));
 	Reflect.set(fixture.sandbox.app, 'version', profile.host.version); Reflect.set(fixture.sandbox.app, 'buildNumber', profile.host.buildNumber); Reflect.set(fixture.sandbox.app, 'isoLanguage', profile.host.locale);
 	const bind = (property: typeof controls.root) => { Object.defineProperty(property, 'propertyType', { value: property.kind === 'scalar' ? 'property' : 'group' }); Object.defineProperty(property, 'propertyValueType', { value: 'oneD' }); for (const child of property.children) bind(child); }; bind(controls.root);
-	controls.root.children[0]!.value = 6;
+	controls.root.children[0].value = 6;
 	const before = fixture.layer.property;
 	Reflect.set(fixture.layer, 'property', (name: string) => name === 'ADBE Effect Parade' ? { name: 'Effects', matchName: name, propertyType: 'group', numProperties: 1, property: () => controls.root } : before(name));
 	Reflect.set(fixture.layer, 'effectsActive', true); Reflect.set(fixture.layer, 'preserveTransparency', false); Reflect.set(fixture.layer, 'collapseTransformation', false);
 	vm.runInNewContext(await script(false, false, true), fixture.sandbox, { timeout: 5000 });
 	assert.match(fixture.alerts.at(-1)!, /Exchange written/u);
-	const exchange = parseMotionAeExchange([...fixture.files].find(([path]) => path.endsWith('/motionae.json'))![1]), layer = exchange.compositions[0]!.layers[0]!;
+	const exchange = parseMotionAeExchange([...fixture.files].find(([path]) => path.endsWith('/motionae.json'))![1]), layer = exchange.compositions[0].layers[0];
 	assert.deepEqual(exchange.gaussianProfile, profile); assert.equal(layer.effectsActive, true);
 	const effect = layer.properties.find(property => property.matchName === 'ADBE Effect Parade'); assert.equal(effect?.kind, 'group'); if (effect?.kind !== 'group') throw new Error('Missing effect custody');
-	const gaussian = effect.children[0]!; assert.equal(gaussian.kind, 'group'); if (gaussian.kind !== 'group') throw new Error('Missing Gaussian'); assert.equal(gaussian.enabled, true);
+	const gaussian = effect.children[0]; assert.equal(gaussian.kind, 'group'); if (gaussian.kind !== 'group') throw new Error('Missing Gaussian'); assert.equal(gaussian.enabled, true);
 	assert.equal(gaussian.children[0]!.kind, 'numeric'); assert.deepEqual(controls.writes, []);
 	assert.equal(fixture.files.get('/source/Original.aep'), 'original-project-bytes'); assert.equal(fixture.files.get('/source/Clip.mp4'), 'original-media-bytes'); assert.equal(fixture.project.numItems, 2);
 });
@@ -206,8 +206,8 @@ test('generated AE exporter captures Position separation state and never samples
 		const position = transform.property();
 		Object.assign(position, { isSeparationLeader: true, dimensionsSeparated: separated });
 		vm.runInNewContext(await script(sampled), fixture.sandbox, { timeout: 5000 });
-		assert.match(fixture.alerts[0]!, /Exchange written/u);
-		const exchange = parseMotionAeExchange([...fixture.files].find(([path]) => path.endsWith('/motionae.json'))![1]), group = exchange.compositions[0]!.layers[0]!.properties[0]!;
+		assert.match(fixture.alerts[0], /Exchange written/u);
+		const exchange = parseMotionAeExchange([...fixture.files].find(([path]) => path.endsWith('/motionae.json'))![1]), group = exchange.compositions[0].layers[0].properties[0];
 		if (group.kind !== 'group' || group.children[0]?.kind !== 'numeric') throw new Error('Expected Position custody.');
 		assert.equal(group.children[0].dimensionsSeparated, separated);
 		assert.equal(group.children[0].samples !== undefined, sampled && !separated);

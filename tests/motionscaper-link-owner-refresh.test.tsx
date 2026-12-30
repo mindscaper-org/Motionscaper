@@ -20,10 +20,10 @@ test('Motion link dialog coalesces pending owner reads while retaining the lates
 		await f.open();
 		for (let index = 0; index < 5; index++) await act(async () => f.publishEquivalent());
 		assert.equal(f.reads.length, 1, 'one unresolved owner read owns the storage slot');
-		await act(async () => f.reads[0]!.resolve(f.paused));
+		await act(async () => f.reads[0].resolve(f.paused));
 		assert.equal(f.reads.length, 2, 'all superseding notifications coalesce into one current read');
 		assert.equal(f.code(), null, 'an obsolete response cannot publish while the latest refresh is pending');
-		await act(async () => f.reads[1]!.resolve(f.paused));
+		await act(async () => f.reads[1].resolve(f.paused));
 		assert.equal(f.code(), f.firstDigest);
 		assert.equal(f.resume().disabled, false);
 	} finally { await f.close(); }
@@ -32,17 +32,17 @@ test('Motion link dialog coalesces pending owner reads while retaining the lates
 test('Motion link dialog adopts the real Resume receipt without waiting for an obsolete read', async () => {
 	const f = await fixture();
 	try {
-		await f.open(); await act(async () => f.reads[0]!.resolve(f.paused));
+		await f.open(); await act(async () => f.reads[0].resolve(f.paused));
 		await act(async () => f.publishEquivalent());
 		assert.equal(f.reads.length, 2);
 		await act(async () => { reactProps(f.resume()).onClick({}); });
 		assert.equal(f.transitions.length, 1);
 		let resumed!: FramescaperCompositionLinkOwnerReceipt;
-		await act(async () => { resumed = await f.transitions[0]!; });
-		assert.notEqual(resumed.project.compositionLinks[0]!.acceptedDigest, f.firstDigest);
-		assert.equal(f.code(), resumed.project.compositionLinks[0]!.acceptedDigest);
-		await act(async () => f.reads[1]!.resolve(f.paused));
-		assert.equal(f.code(), resumed.project.compositionLinks[0]!.acceptedDigest);
+		await act(async () => { resumed = await f.transitions[0]; });
+		assert.notEqual(resumed.project.compositionLinks[0].acceptedDigest, f.firstDigest);
+		assert.equal(f.code(), resumed.project.compositionLinks[0].acceptedDigest);
+		await act(async () => f.reads[1].resolve(f.paused));
+		assert.equal(f.code(), resumed.project.compositionLinks[0].acceptedDigest);
 		assert.equal(f.reads.length, 2, 'the committed action receipt supersedes queued background refreshes');
 	} finally { await f.close(); }
 });
@@ -50,11 +50,11 @@ test('Motion link dialog adopts the real Resume receipt without waiting for an o
 test('Motion link dialog never displays the previous owner while a new owner read is pending', async () => {
 	const f = await fixture();
 	try {
-		await f.open(); await act(async () => f.reads[0]!.resolve(f.paused));
+		await f.open(); await act(async () => f.reads[0].resolve(f.paused));
 		assert.equal(f.code(), f.firstDigest);
 		await act(async () => f.changeOwner());
 		assert.equal(f.code(), null, 'the old owner and its action buttons retire synchronously with the new scope');
-		await act(async () => f.reads[1]!.resolve(null));
+		await act(async () => f.reads[1].resolve(null));
 		assert.equal(f.code(), null);
 	} finally { await f.close(); }
 });
@@ -81,13 +81,13 @@ test('Motion owner refresh ignores obsolete errors and recovers after the curren
 	};
 	const oldCleanup = reader.refresh(scope, 'owner', load);
 	reader.refresh(scope, 'owner', load); oldCleanup();
-	reads[0]!.reject(new Error('obsolete read failure')); await reads[0]!.promise.catch(() => undefined);
+	reads[0].reject(new Error('obsolete read failure')); await reads[0].promise.catch(() => undefined);
 	assert.equal(reads.length, 2); assert.deepEqual(errors, []);
 	const current = new Error('current read failure');
-	reads[1]!.reject(current); await reads[1]!.promise.catch(() => undefined);
+	reads[1].reject(current); await reads[1].promise.catch(() => undefined);
 	assert.deepEqual(errors, [current]);
 	reader.refresh(scope, 'owner', load);
-	reads[2]!.resolve(null); await reads[2]!.promise;
+	reads[2].resolve(null); await reads[2].promise;
 	assert.deepEqual(errors, [current]);
 });
 
@@ -141,7 +141,7 @@ async function fixture() {
 	const body = dom.container.ownerDocument.body;
 	const closeDialog = async () => { await act(async () => disposeFramescaperCompositionLinks(controller)); };
 	return {
-		reads, transitions, paused, firstDigest: first.project.compositionLinks[0]!.acceptedDigest,
+		reads, transitions, paused, firstDigest: first.project.compositionLinks[0].acceptedDigest,
 		open: async () => { await act(async () => openFramescaperCompositionLinksDialog(controller, viewContext)); },
 		publishEquivalent() { snapshot = { ...snapshot, project: structuredClone(snapshot.project) }; emit(); },
 		changeOwner() { assert.ok(snapshot.project); snapshot = { ...snapshot, project: { ...snapshot.project, id: 'different-receiver' } }; emit(); },

@@ -8,7 +8,7 @@ import { createMotionscaperProject } from '../src/motionscaper/editor-project.ts
 
 const project = createMotionscaperProject({ id: 'runtime-progress', title: 'Runtime progress', compositionId: 'main', width: 16, height: 16 });
 const frame: MotionPreviewFrame = { width: 16, height: 16, rgba: new Uint8ClampedArray(1024), time: { num: 0, den: 1 }, compositionId: 'main', revision: 0, generation: 1, backend: 'worker-cpu' };
-async function reactions(): Promise<void> { for (let index = 0; index < 6; index++) await Promise.resolve(); }
+async function reactions() { for (let index = 0; index < 6; index++) await Promise.resolve(); }
 
 test('Motion worker publishes coalesced completed work only for the active render', async context => {
 	const target = new EventTarget(); const messages: MotionPreviewWorkerResponse[] = []; let now = 0;

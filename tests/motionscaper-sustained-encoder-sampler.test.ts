@@ -29,7 +29,7 @@ function fixture(context: TestContext, change: (path: string, original: string) 
 			[`/proc/${secondHelper.pid}/stat`]: stat(secondHelper), [`/proc/${secondHelper.pid}/cmdline`]: command };
 		if (typeof path === 'string' && path.startsWith('/proc/')) {
 			assert.ok(Object.hasOwn(values, path), `Unexpected process read: ${path}`);
-			return Promise.resolve().then(() => change(path, values[path]!));
+			return Promise.resolve().then(() => change(path, values[path]));
 		}
 		return read(path, 'utf8');
 	});
@@ -44,8 +44,8 @@ test('Motion encoder sample proves nonleader-thread fork ownership and real memo
 	const reads: string[] = []; fixture(context, (path, text) => { reads.push(path); return text; });
 	const retained: number[] = [];
 	const result = await sampleMotionSustainedEncoder({ owner, helperPath, retainProcesses: values => retained.push(...values.map(value => value.pid)) });
-	assert.equal(result.length, 1); assert.deepEqual(result[0]!.identity, helper); assert.deepEqual(result[0]!.parentTaskIds, [700003]);
-	assert.equal(result[0]!.rssBytes, 8192); assert.equal(result[0]!.pssBytes, 4096); assert.equal(result[0]!.command, command);
+	assert.equal(result.length, 1); assert.deepEqual(result[0].identity, helper); assert.deepEqual(result[0].parentTaskIds, [700003]);
+	assert.equal(result[0].rssBytes, 8192); assert.equal(result[0].pssBytes, 4096); assert.equal(result[0].command, command);
 	assert.ok(retained.includes(helper.pid)); assert.ok(reads.filter(path => path === `/proc/${helper.pid}/stat`).length >= 2);
 	assert.ok(reads.filter(path => path === `/proc/${owner.pid}/stat`).length >= 2);
 });
@@ -83,7 +83,7 @@ for (const cleared of [true, false]) for (const [ceiling, memory] of [
 	let reads = 0, commands = 0;
 	fixture(context, (path, original) => {
 		if (path === `/proc/${helper.pid}/stat` && ++reads === 2) return stat(helper, 'Z');
-		if (path.endsWith('/smaps_rollup')) return memory!;
+		if (path.endsWith('/smaps_rollup')) return memory;
 		return path.endsWith('/cmdline') && ++commands === 2 && cleared ? '' : original;
 	});
 	await assert.rejects(sampleMotionSustainedEncoder({ owner, helperPath, retainProcesses: () => undefined }), /memory ceiling exceeded/u);
@@ -197,9 +197,9 @@ test('Motion encoder sampler observes a real short child forked by a nonleader t
 		const closed = new Promise<void>((resolve, reject) => { worker!.once('error', reject); worker!.once('exit', code => code === 0 ? resolve() : reject(new Error(`Worker exited ${code}`))); });
 		await closed; const result = await sampler.stop();
 		assert.ok(result.observations.length >= 3); assert.equal(result.attemptedPeriodMs, 25);
-		assert.ok(result.observations.every(row => row.helpers[0]!.parentTaskIds.some(tid => tid !== actualOwner.pid)));
-		assert.ok(result.observations.every(row => row.helpers[0]!.rssBytes > 0 && row.helpers[0]!.pssBytes > 0));
-		assert.ok(result.observations.every((row, index, all) => !index || row.monotonicMs > all[index - 1]!.monotonicMs));
+		assert.ok(result.observations.every(row => row.helpers[0].parentTaskIds.some(tid => tid !== actualOwner.pid)));
+		assert.ok(result.observations.every(row => row.helpers[0].rssBytes > 0 && row.helpers[0].pssBytes > 0));
+		assert.ok(result.observations.every((row, index, all) => !index || row.monotonicMs > all[index - 1].monotonicMs));
 	} finally { await sampler.stop().catch(() => undefined); await worker?.terminate(); await fs.promises.rm(directory, { recursive: true, force: true }); }
 });
 test('Motion encoder sample discards an actual same-identity zombie after independently timed proc reads', async context => {
@@ -226,7 +226,7 @@ test('Motion encoder sample discards an actual same-identity zombie after indepe
 			if (path === commandPath && ++commands === 2) {
 				await until(async () => postStatConsumed && postExecutableConsumed);
 				await fs.promises.writeFile(exitPath, 'exit');
-				await until(async () => (await read(statPath, 'utf8')).split(') ')[1]!.startsWith('Z '));
+				await until(async () => (await read(statPath, 'utf8')).split(') ')[1].startsWith('Z '));
 				assert.deepEqual(await readMotionProcessIdentity(pid), initial); terminalRead = true;
 			}
 			return read(path, 'utf8');

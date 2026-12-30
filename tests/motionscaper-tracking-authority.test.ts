@@ -16,11 +16,11 @@ test('Motion tracking binds raw source, settings and origin revision without mak
 	assert.equal(motionTrackingFreshness(renamed, tracked).status, 'fresh');
 	assert.throws(() => admitMotionTrackingResult(renamed, tracked, 'new'), /revision/iu);
 	assert.deepEqual(admitMotionTrackingResult(renamed, tracked, 'persisted'), tracked);
-	const source = project.compositions[0]!.layers.find(layer => layer.id === 'source')!;
-	assert.deepEqual(motionTrackingSourceTime(project.compositions[0]!, source, 3), { num: 1, den: 8 });
+	const source = project.compositions[0].layers.find(layer => layer.id === 'source')!;
+	assert.deepEqual(motionTrackingSourceTime(project.compositions[0], source, 3), { num: 1, den: 8 });
 });
 test('Motion tracking marks changed footage and source timing stale and refuses tampered settings or samples', () => {
-	const project = trackingProject(); const tracked = result(); const source = project.compositions[0]!.layers.find(layer => layer.id === 'source')!;
+	const project = trackingProject(); const tracked = result(); const source = project.compositions[0].layers.find(layer => layer.id === 'source')!;
 	const retimed = applyMotionscaperCommands(project, [{ type: 'layer/replace', compositionId: 'comp', layer: { ...source, sourceStart: { num: 1, den: 24 } } }]);
 	assert.equal(motionTrackingFreshness(retimed, tracked).status, 'stale');
 	assert.throws(() => admitMotionTrackingResult(retimed, tracked, 'persisted'), /reanalyze/iu);

@@ -6,15 +6,15 @@ import { translateMotionAeScalarExpression } from '../src/common/editor/motion-a
 import { parseMotionExpression } from '../src/common/editor/motion-expression-parser.ts';
 import { evaluateMotionExpression } from '../src/common/editor/motion-expression-evaluator.ts';
 
-function motion(source: string, time: number, value: number): number {
+function motion(source: string, time: number, value: number) {
 	const result = evaluateMotionExpression(parseMotionExpression(source), { time, localTime: time - .5, frame: time * 30, frameRate: 30, value, index: 7, seed: 'expression-reference' });
 	if (typeof result !== 'number') throw new Error('Expected scalar Motion result'); return result;
 }
-function javascript(source: string, time: number, value: number): number {
+function javascript(source: string, time: number, value: number) {
 	const result: unknown = new Script(source).runInNewContext({ time, value }, { timeout: 100 });
 	if (typeof result !== 'number') throw new Error('Expected scalar JavaScript result'); return result;
 }
-function near(actual: number, expected: number): void {
+function near(actual: number, expected: number) {
 	assert.ok(Math.abs(actual - expected) <= 1e-12 * Math.max(1, Math.abs(expected)), `${actual} must match ${expected}`);
 }
 

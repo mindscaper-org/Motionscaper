@@ -23,16 +23,16 @@ function options() { let serial = 0; return { projectId: 'new-project', allocate
 test('AE conversion creates independent Motion identities with layer order, parent links and explicit units intact', () => {
 	const source = fixture(), result = convertMotionscaperAeExchange(source, options());
 	assert.equal(result.project.id, 'new-project'); assert.equal(result.project.title, 'Café.aep'); assert.equal(result.exchange.source.name, 'Cafe\u0301.aep');
-	const comp = result.project.compositions[0]!, front = comp.layers[0]!, back = comp.layers[1]!;
+	const comp = result.project.compositions[0], front = comp.layers[0], back = comp.layers[1];
 	assert.equal(comp.durationFrames, 48); assert.equal(front.name, 'front'); assert.equal(back.name, 'back'); assert.equal(front.parentId, back.id);
 	assert.deepEqual(front.transform.position.value, [32, 40, 0]); assert.deepEqual(front.transform.scale.value, [0.5, 1.5, 1]);
 	assert.deepEqual(front.inFrame, { num: 24, den: 1 }); assert.deepEqual(front.startFrame, { num: 0, den: 1 });
 	assert.deepEqual(front.sourceStart, { num: -1, den: 1 }); assert.equal(front.kind, 'image');
-	assert.notEqual(front.id, source.compositions[0]!.layers[0]!.id); assert.equal(source.compositions[0]!.layers[0]!.startTime, 1);
+	assert.notEqual(front.id, source.compositions[0].layers[0].id); assert.equal(source.compositions[0].layers[0].startTime, 1);
 	assert.equal(result.requiresAcknowledgement, true); assert.ok(result.report.some((entry) => entry.code === 'qualification'));
 });
 test('AE conversion retains unsupported layers as named nulls and reports missing media without inventing content', () => {
-	const source = fixture(), comp = source.compositions[0]!;
+	const source = fixture(), comp = source.compositions[0];
 	const altered = { ...source, compositions: [{ ...comp, layers: [{ ...layer('shape'), kind: 'shape' as const, sourceId: null, properties: [] }, layer('missing')] }] };
 	const result = convertMotionscaperAeExchange(altered, { ...options(), bindings: [] });
 	assert.deepEqual(result.project.compositions[0]!.layers.map((entry) => entry.kind), ['null', 'null']);
@@ -49,27 +49,27 @@ test('AE conversion refuses animated or sequence footage represented by a single
 	const source = fixture(); assert.throws(() => convertMotionscaperAeExchange({ ...source, footage: source.footage.map(item => ({ ...item, still: false, duration: 2, frameRate: 24 })) }, options()), /media.*binding/iu);
 });
 test('AE conversion admits complete retained samples and reports partial sample ranges before property mapping', () => {
-	const source = fixture(), comp = source.compositions[0]!, original = layer('sampled');
+	const source = fixture(), comp = source.compositions[0], original = layer('sampled');
 	const group = original.properties[0]!; if (group.kind !== 'group') throw new Error('Expected group');
 	const position = group.children[0]!; if (position.kind !== 'numeric') throw new Error('Expected position');
 	const exchange = (frameRate: number): MotionAeExchange => ({ ...source, compositions: [{ ...comp, layers: [{ ...original, properties: [{ ...group, children: [
 		{ ...position, samples: { frameRate, firstFrame: 0, values: [[1, 2], [3, 4], [5, 6]] } },
 	] }] }] }], report: [{ scopeId: original.id, propertyPath: '0:ADBE Transform Group/0:ADBE Position', status: 'sampled', code: 'frame-sampling', message: 'Explicit AE samples' }] });
 	const complete = convertMotionscaperAeExchange(exchange(1), options());
-	assert.deepEqual(complete.project.compositions[0]!.layers[0]!.transform.position.value, [1, 2, 0]);
+	assert.deepEqual(complete.project.compositions[0].layers[0].transform.position.value, [1, 2, 0]);
 	const partial = convertMotionscaperAeExchange(exchange(24), options());
-	assert.deepEqual(partial.project.compositions[0]!.layers[0]!.transform.position.value, [0, 0, 0]);
+	assert.deepEqual(partial.project.compositions[0].layers[0].transform.position.value, [0, 0, 0]);
 	assert.ok(partial.report.some((entry) => entry.status === 'unsupported' && /do not cover/u.test(entry.message)));
 });
 
 test('AE conversion recognizes the official spaced rotation match name', () => {
-	const source = fixture(), comp = source.compositions[0]!, original = layer('rotated');
+	const source = fixture(), comp = source.compositions[0], original = layer('rotated');
 	const result = convertMotionscaperAeExchange({ ...source, compositions: [{ ...comp, layers: [{ ...original,
 		properties: [{ kind: 'group', name: 'Transform', matchName: 'ADBE Transform Group', children: [
 			{ kind: 'numeric', name: 'Rotation', matchName: 'ADBE Rotate Z', value: [37], spatial: false, keys: [], expression: null },
 		] }],
 	}] }] }, options());
-	assert.deepEqual(result.project.compositions[0]!.layers[0]!.transform.rotation.value, [0, 0, 37]);
+	assert.deepEqual(result.project.compositions[0].layers[0].transform.rotation.value, [0, 0, 37]);
 });
 
 test('AE conversion keeps NTSC frame rates exact without extending whole-frame compositions', () => {
@@ -77,18 +77,18 @@ test('AE conversion keeps NTSC frame rates exact without extending whole-frame c
 		const frameRate = numerator / 1001, duration = 240 / frameRate, source = fixture();
 		const original = { ...layer('clock'), inPoint: 0, outPoint: duration, startTime: 0 };
 		const result = convertMotionscaperAeExchange({ ...source, compositions: [{ ...source.compositions[0]!, frameRate, duration, layers: [original] }] }, options());
-		const comp = result.project.compositions[0]!;
+		const comp = result.project.compositions[0];
 		assert.deepEqual(comp.frameRate, { num: numerator, den: 1001 });
 		assert.equal(comp.durationFrames, 240);
-		assert.deepEqual(comp.layers[0]!.outFrame, { num: 240, den: 1 });
+		assert.deepEqual(comp.layers[0].outFrame, { num: 240, den: 1 });
 		assert.ok(!result.report.some(entry => entry.code === 'duration-rounding'));
 	}
 });
 
 test('AE conversion keeps genuinely fractional durations rounded outward at a custom rate', () => {
 	const source = fixture(), frameRate = 27.1234567;
-	const result = convertMotionscaperAeExchange({ ...source, compositions: [{ ...source.compositions[0]!, frameRate, duration: 240.25 / frameRate, layers: [] }] }, options());
-	assert.equal(result.project.compositions[0]!.durationFrames, 241);
+	const result = convertMotionscaperAeExchange({ ...source, compositions: [{ ...source.compositions[0], frameRate, duration: 240.25 / frameRate, layers: [] }] }, options());
+	assert.equal(result.project.compositions[0].durationFrames, 241);
 	assert.ok(result.report.some(entry => entry.code === 'duration-rounding'));
 	assert.ok(result.report.some(entry => entry.code === 'clock-quantization'));
 });

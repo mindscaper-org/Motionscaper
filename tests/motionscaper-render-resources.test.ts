@@ -25,7 +25,7 @@ test('render resources refuse oversized or missing assets before reading and can
 	}), /64 MiB/u); assert.equal(calls, 0);
 	await assert.rejects(loadMotionscaperAssetBytes(asset, { readAsset: () => Promise.resolve(null) }), /unavailable/u);
 	await assert.rejects(loadMotionscaperAssetBytes(asset, { readAsset: () => Promise.resolve({ size: 4,
-		stream: () => new ReadableStream<Uint8Array>({ start(controller) { controller.enqueue(Uint8Array.of(1)); controller.close(); } }),
+		stream: () => new ReadableStream({ start(controller) { controller.enqueue(Uint8Array.of(1)); controller.close(); } }),
 	}) }), /truncated/u);
 	const aborted = new AbortController(); aborted.abort();
 	await assert.rejects(loadMotionscaperAssetBytes(asset, { readAsset: () => Promise.resolve(null) }, aborted.signal), { name: 'AbortError' });

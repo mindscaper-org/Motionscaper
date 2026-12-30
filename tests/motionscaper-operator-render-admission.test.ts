@@ -22,7 +22,7 @@ test('backends without shape operators refuse before allocation and invalid para
 		operators: layer.kind === 'shapes' ? layer.operators!.map((operator) => ({ ...operator, enabled })) : [] }] }] }).evaluate({ compositionId: 'main', time: 0 });
 	const frame = evaluate(true); let allocations = 0;
 	await assert.rejects(renderMotionCompositionFrame(frame, { rasterizer: { ...raster, supportedSourceOperations: [] }, compositor: { begin() { allocations++; throw new Error('Must not allocate.'); } } }), /shape-operator/u);
-	const own = frame.layers[0]!; if (own.state.kind !== 'shapes') throw new Error('Unexpected fixture.');
+	const own = frame.layers[0]; if (own.state.kind !== 'shapes') throw new Error('Unexpected fixture.');
 	await assert.rejects(raster.rasterizeSource({ ...own, state: { ...own.state, operators: [{ id: 'trim', enabled: true, kind: 'trim-paths', start: 0, end: 2, offset: 0, mode: 'individual' }] } }, frame), /unit range/u);
 	assert.equal(allocations, 0);
 	const result = await renderMotionCompositionFrame(evaluate(false), { rasterizer: raster }); assert.equal(result.pixels[(8 * 32 + 8) * 4 + 3], 1);
@@ -36,6 +36,6 @@ test('a backend without shaped text animation refuses before font loading and in
 		align: 'left', lineHeight: motionScalar(1.2), boxSize: motionVector([32, 32]), animators: [createMotionTextAnimator('animate')] } } });
 	const frame = compileMotionscaperProject({ ...project, assets: [font], compositions: [{ ...project.compositions[0], layers: [layer] }] }).evaluate({ compositionId: 'main', time: 0 });
 	await assert.rejects(renderMotionCompositionFrame(frame, { rasterizer: { ...raster, supportedSourceOperations: [] } }), /text-animator/u);
-	const own = frame.layers[0]!; if (own.state.kind !== 'text') throw new Error('Unexpected fixture.');
-	await assert.rejects(raster.rasterizeSource({ ...own, state: { ...own.state, document: { ...own.state.document, animators: [{ ...own.state.document.animators![0]!, opacity: 2 }] } } }, frame), /opacity.*range/u);
+	const own = frame.layers[0]; if (own.state.kind !== 'text') throw new Error('Unexpected fixture.');
+	await assert.rejects(raster.rasterizeSource({ ...own, state: { ...own.state, document: { ...own.state.document, animators: [{ ...own.state.document.animators![0], opacity: 2 }] } } }, frame), /opacity.*range/u);
 });

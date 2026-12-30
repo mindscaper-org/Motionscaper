@@ -45,10 +45,10 @@ test('successor companion chunks keep the native grid, stereo identity and short
 	}, async release() { releases++; } }) });
 	assert.ok(pcm); assert.equal(pcm.sampleRate, 8000); assert.equal(pcm.frameCount, 4534); assert.equal(pcm.channelCount, 2); assert.equal(pcm.chunkFrames, 4096);
 	try {
-		const tail = await pcm.readStorageChunk(1); assert.equal(tail[0]!.length, 438); assert.deepEqual(tail[0], tail[1]);
-		assert.ok(Math.abs(tail[0]![0]! - 4096 / 16000) < 1e-6);
-		const head = await pcm.readStorageChunk(0); assert.equal(head[0]!.length, 4096); assert.equal(head[0]![0], 0); assert.ok(Math.abs(tail[0]![437]! - 4533 / 16000) < 1e-6);
-		head[0]!.fill(0); assert.ok((await pcm.readStorageChunk(0))[0]![4000]! > 0);
+		const tail = await pcm.readStorageChunk(1); assert.equal(tail[0].length, 438); assert.deepEqual(tail[0], tail[1]);
+		assert.ok(Math.abs(tail[0][0] - 4096 / 16000) < 1e-6);
+		const head = await pcm.readStorageChunk(0); assert.equal(head[0].length, 4096); assert.equal(head[0][0], 0); assert.ok(Math.abs(tail[0][437] - 4533 / 16000) < 1e-6);
+		head[0].fill(0); assert.ok((await pcm.readStorageChunk(0))[0][4000] > 0);
 		await assert.rejects(pcm.readStorageChunk(2), /extent|range/u);
 	} finally { await pcm.dispose(); }
 	assert.equal(releases, 1); await assert.rejects(pcm.readStorageChunk(0), isRetiredSourceReadError);
@@ -58,7 +58,7 @@ test('successor silent companion is still renderable and cancelled engine reads 
 	const pcm = createFramescaperCompositionPcmSource({ project, source, acquire: async () => { acquired++; return { provider: { describe: () => Promise.reject(new Error('Silent scene must not decode media')), read: () => Promise.reject(new Error('Silent scene must not decode media')) }, async release() {} }; } });
 	assert.ok(pcm); const abort = new AbortController(); abort.abort();
 	await assert.rejects(pcm.readStorageChunk(0, { signal: abort.signal }), { name: 'AbortError' }); assert.equal(acquired, 0);
-	assert.equal((await pcm.readStorageChunk(0))[0]!.every(value => value === 0), true); await pcm.dispose();
+	assert.equal((await pcm.readStorageChunk(0))[0].every(value => value === 0), true); await pcm.dispose();
 });
 
 test('successor Motion PCM keeps the caller watchdog for acquisitions without read deadlines', { timeout: 2_000 }, async context => {
@@ -85,7 +85,7 @@ test('successor Motion PCM keeps the caller watchdog for acquisitions without re
 		assert.equal(messages.length, 1);
 		const failure = messages[0] as { type: string; error: { name: string } };
 		assert.equal(failure.type, 'storage-error'); assert.equal(failure.error.name, 'TimeoutError');
-		assert.equal(signals.length, 1); assert.equal(signals[0]!.aborted, true);
-		const reason: unknown = signals[0]!.reason; assert.ok(reason instanceof DOMException); assert.equal(reason.name, 'TimeoutError');
+		assert.equal(signals.length, 1); assert.equal(signals[0].aborted, true);
+		const reason: unknown = signals[0].reason; assert.ok(reason instanceof DOMException); assert.equal(reason.name, 'TimeoutError');
 	} finally { release(); await pcm.dispose(); }
 });

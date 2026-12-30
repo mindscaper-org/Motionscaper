@@ -28,7 +28,7 @@ async function archive(path: string, mode = 'valid', frames: 300 | 1200 = 300): 
 		for (let i = 0; i < frames; i++) {
 			const name = `frames/frame${String(i + 1 + (mode === 'order' && i === 150 ? 1 : 0)).padStart(12, '0')}.png`;
 			const header = motionTarFileHeader(name, image.length); if (mode === 'header' && i === 150) header[100] = 0;
-			const body = Buffer.from(image); if (mode === 'png' && i === 100) body[body.length - 1]! ^= 1;
+			const body = Buffer.from(image); if (mode === 'png' && i === 100) body[body.length - 1] ^= 1;
 			await file.write(header); await file.write(body); await file.write(motionTarPadding(body.length));
 		}
 		const metadata = Buffer.from(JSON.stringify({ format: 'motionscaper-png-sequence', version: 1,

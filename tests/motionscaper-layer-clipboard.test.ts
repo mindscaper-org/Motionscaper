@@ -18,51 +18,51 @@ const createId = (kind: string, sourceId: string) => `pasted-${kind}-${sourceId}
 
 test('M06 portable layer clipboard closes selected dependencies and nested assets without unrelated project authority', () => {
 	const child = { ...layer('child'), parentId: 'parent' };
-	const nested = { ...source.compositions[0]!, id: 'nested', layers: [createMotionLayer({ id: 'image', name: 'Image', durationFrames: 300, content: { kind: 'image', assetId: asset.id } })] };
+	const nested = { ...source.compositions[0], id: 'nested', layers: [createMotionLayer({ id: 'image', name: 'Image', durationFrames: 300, content: { kind: 'image', assetId: asset.id } })] };
 	const precomp = createMotionLayer({ id: 'precomp', name: 'Precomp', durationFrames: 300, content: { kind: 'precomp', compositionId: 'nested' } });
 	const project = { ...source, assets: [asset, { ...asset, id: 'unused', sha256: 'b'.repeat(64), storageKey: `motion-sha256:${'b'.repeat(64)}` }], compositions: [{ ...source.compositions[0]!, layers: [child, layer('parent'), precomp, layer('unused')] }, nested] };
 	assert.throws(() => copyMotionscaperLayers({ project, compositionId: 'main', layerIds: ['child', 'precomp'] }), /depend/iu);
 	const clipboard = copyMotionscaperLayers({ project, compositionId: 'main', layerIds: ['child', 'precomp'], includeDependencies: true });
-	assert.deepEqual(clipboard.project.compositions[0]!.layers.map(({ id }) => id), ['child', 'parent', 'precomp']);
+	assert.deepEqual(clipboard.project.compositions[0].layers.map(({ id }) => id), ['child', 'parent', 'precomp']);
 	assert.equal(clipboard.project.compositions.length, 2); assert.deepEqual(clipboard.project.assets, [asset]); assert.equal(Object.isFrozen(clipboard.project), true);
 	const destination = createMotionscaperProject({ id: 'destination', title: 'Destination', compositionId: 'dest' });
 	const plan = pasteMotionscaperLayers({ project: destination, compositionId: 'dest', clipboard, index: 0, createId });
 	assert.deepEqual(plan.requiredAssets, [{ ...asset, id: createId('asset', asset.id) }]);
 	const history = createMotionscaperHistory(destination); const pasted = history.commit(plan.commands);
-	assert.equal(pasted.compositions[0]!.layers[0]!.parentId, createId('layer', 'parent'));
-	const pastedPrecomp = pasted.compositions[0]!.layers[2]!; assert.equal(pastedPrecomp.kind, 'precomp'); if (pastedPrecomp.kind !== 'precomp') throw new Error('Expected precomp');
+	assert.equal(pasted.compositions[0].layers[0].parentId, createId('layer', 'parent'));
+	const pastedPrecomp = pasted.compositions[0].layers[2]; assert.equal(pastedPrecomp.kind, 'precomp'); if (pastedPrecomp.kind !== 'precomp') throw new Error('Expected precomp');
 	assert.equal(pastedPrecomp.compositionId, createId('composition', 'nested'));
 	assert.deepEqual(pasted.compositions[1]!.layers[0]!.kind, 'image'); assert.equal(history.undo(), true); assert.deepEqual(history.snapshot().project.compositions, destination.compositions);
 });
 
 test('M06 cross-rate layer paste preserves animation seconds and exact Bezier handle positions', () => {
 	const animated = { ...layer('animated'), startFrame: r(30), inFrame: r(30), transform: { ...layer('animated').transform, position: { ...motionVector([0, 0, 0]), curves: [{ anchors: [{ position: r(0), value: 0 }, { position: r(30), value: 100 }], segments: [{ kind: 'bezier', control1: { position: r(10), value: 20 }, control2: { position: r(20), value: 70 } }] }, null, null] } } };
-	const project = { ...source, compositions: [{ ...source.compositions[0]!, layers: [animated] }] };
+	const project = { ...source, compositions: [{ ...source.compositions[0], layers: [animated] }] };
 	const clipboard = copyMotionscaperLayers({ project, compositionId: 'main', layerIds: ['animated'] });
 	const destination = createMotionscaperProject({ id: 'destination', title: 'Destination', compositionId: 'dest', frameRate: r(24) });
 	const h = createMotionscaperHistory(destination); const pasted = h.commit(pasteMotionscaperLayers({ project: destination, compositionId: 'dest', clipboard, index: 0, atFrame: r(48), createId }).commands);
-	const current = pasted.compositions[0]!.layers[0]!; assert.deepEqual(current.startFrame, r(48));
-	assert.deepEqual(current.transform.position.curves[0]!.anchors[1]!.position, r(24));
+	const current = pasted.compositions[0].layers[0]; assert.deepEqual(current.startFrame, r(48));
+	assert.deepEqual(current.transform.position.curves[0]!.anchors[1].position, r(24));
 	assert.deepEqual(current.transform.position.curves[0]!.segments[0], { kind: 'bezier', control1: { position: r(8), value: 20 }, control2: { position: r(16), value: 70 } });
 	const prior = compileMotionscaperProject(project).evaluate({ compositionId: 'main', time: r(3, 2) });
 	const after = compileMotionscaperProject(pasted).evaluate({ compositionId: 'dest', time: r(5, 2) });
-	assert.deepEqual(after.layers[0]!.worldMatrix, prior.layers[0]!.worldMatrix);
+	assert.deepEqual(after.layers[0].worldMatrix, prior.layers[0].worldMatrix);
 });
 
 test('same-clock clipboard paste offsets the visible layer without offsetting its local animation', () => {
 	const base = layer('animated');
 	const position = { ...base.transform.position, curves: [{ anchors: [{ position: r(0), value: 0 }, { position: r(9, 2), value: 1 }], segments: [{
-		kind: 'bezier' as const, control1: { position: r(3, 2), value: 1 }, control2: { position: r(3), value: 0 },
+		kind: 'bezier', control1: { position: r(3, 2), value: 1 }, control2: { position: r(3), value: 0 },
 	}] }, null, null] } as const;
 	const animated = { ...base, startFrame: r(6), inFrame: r(8), transform: { ...base.transform, position } };
-	const project = { ...source, compositions: [{ ...source.compositions[0]!, layers: [animated] }] };
+	const project = { ...source, compositions: [{ ...source.compositions[0], layers: [animated] }] };
 	const clipboard = copyMotionscaperLayers({ project, compositionId: 'main', layerIds: ['animated'] });
 	const pasted = createMotionscaperHistory(source).commit(pasteMotionscaperLayers({ project: source, compositionId: 'main', clipboard, index: 0, atFrame: r(17, 2), createId }).commands);
-	const [next] = pasted.compositions[0]!.layers;
-	assert.deepEqual(next!.startFrame, r(13, 2));
-	assert.deepEqual(next!.inFrame, r(17, 2));
-	assert.deepEqual(next!.outFrame, r(601, 2));
-	assert.deepEqual(next!.transform.position, position);
+	const [next] = pasted.compositions[0].layers;
+	assert.deepEqual(next.startFrame, r(13, 2));
+	assert.deepEqual(next.inFrame, r(17, 2));
+	assert.deepEqual(next.outFrame, r(601, 2));
+	assert.deepEqual(next.transform.position, position);
 });
 
 test('M06 paste reuses matching retained asset descriptors but preserves distinct metadata for equal digest bytes', () => {
@@ -71,14 +71,14 @@ test('M06 paste reuses matching retained asset descriptors but preserves distinc
 	const destination = { ...createMotionscaperProject({ id: 'destination', title: 'Destination', compositionId: 'dest' }), assets: [{ ...asset, id: 'retained', name: 'Other name' }] };
 	const plan = pasteMotionscaperLayers({ project: destination, compositionId: 'dest', clipboard, index: 0, createId });
 	assert.deepEqual(plan.requiredAssets, []); assert.equal(plan.commands.some(({ type }) => type === 'asset/add'), false);
-	const pasted = createMotionscaperHistory(destination).commit(plan.commands).compositions[0]!.layers[0]!; assert.equal(pasted.kind === 'image' && pasted.assetId, 'retained');
+	const pasted = createMotionscaperHistory(destination).commit(plan.commands).compositions[0].layers[0]; assert.equal(pasted.kind === 'image' && pasted.assetId, 'retained');
 	const changedMetadata = { ...destination, assets: [{ ...destination.assets[0]!, width: 4 }] };
 	const changed = pasteMotionscaperLayers({ project: changedMetadata, compositionId: 'dest', clipboard, index: 0, createId });
 	assert.equal(changed.commands.filter(({ type }) => type === 'asset/add').length, 1); assert.deepEqual(changed.requiredAssets, []);
 });
 
 test('M06 clipboard paste rejects malformed payloads, excess closure and identity collisions before one history publication', () => {
-	const project = { ...source, compositions: [{ ...source.compositions[0]!, layers: [layer('one')] }] };
+	const project = { ...source, compositions: [{ ...source.compositions[0], layers: [layer('one')] }] };
 	const clipboard = copyMotionscaperLayers({ project, compositionId: 'main', layerIds: ['one'] }); const h = createMotionscaperHistory(project); const before = h.snapshot();
 	const paste = (value: unknown, id = 'fresh') => pasteMotionscaperLayers({ project, compositionId: 'main', clipboard: value, index: 0, createId: () => id });
 	assert.throws(() => paste({ ...clipboard, filePath: '/private/source' }), /unknown|unsupported|field/iu);
@@ -90,7 +90,7 @@ const sound = { id: 'sound', name: 'Sound', kind: 'audio' as const, sha256: 'c'.
 const audioExpression = { source: 'audioAmplitude("sound", time) + ("sound" == "sound" ? 0 : 1)', enabled: false, references: [] };
 test('M08 clipboard retains expression-only audio assets and remaps only intrinsic asset literals in layers and nested audio', () => {
 	const animated = { ...layer('animated'), transform: { ...layer('animated').transform, opacity: { ...motionScalar(1), expression: audioExpression } } };
-	const nested = { ...source.compositions[0]!, id: 'nested', layers: [animated], audio: [{ id: 'placement', assetId: sound.id, startFrame: r(0), inFrame: r(0), outFrame: r(300), sourceStart: r(0), timeScale: r(1), enabled: true, gain: { ...motionScalar(1), expression: audioExpression } }] };
+	const nested = { ...source.compositions[0], id: 'nested', layers: [animated], audio: [{ id: 'placement', assetId: sound.id, startFrame: r(0), inFrame: r(0), outFrame: r(300), sourceStart: r(0), timeScale: r(1), enabled: true, gain: { ...motionScalar(1), expression: audioExpression } }] };
 	const precomp = createMotionLayer({ id: 'precomp', name: 'Precomp', durationFrames: 300, content: { kind: 'precomp', compositionId: 'nested' } });
 	const project = { ...source, assets: [sound], compositions: [{ ...source.compositions[0]!, layers: [animated, precomp] }, nested] };
 	const clipboard = copyMotionscaperLayers({ project, compositionId: 'main', layerIds: ['animated', 'precomp'] });
@@ -98,24 +98,24 @@ test('M08 clipboard retains expression-only audio assets and remaps only intrins
 	assert.deepEqual(copyMotionscaperLayers({ project, compositionId: 'main', layerIds: ['animated'] }).project.assets, [sound]);
 	const destination = createMotionscaperProject({ id: 'destination', title: 'Destination', compositionId: 'dest' });
 	const plan = pasteMotionscaperLayers({ project: destination, compositionId: 'dest', clipboard, index: 0, createId });
-	assert.equal(plan.requiredAssets[0]!.sha256, sound.sha256);
+	assert.equal(plan.requiredAssets[0].sha256, sound.sha256);
 	const pasted = createMotionscaperHistory(destination).commit(plan.commands);
 	const expected = 'audioAmplitude("pasted-asset-sound", time) + ("sound" == "sound" ? 0 : 1)';
-	assert.equal(pasted.compositions[0]!.layers[0]!.transform.opacity.expression!.source, expected);
-	assert.equal(pasted.compositions[1]!.layers[0]!.transform.opacity.expression!.source, expected);
-	assert.equal(pasted.compositions[1]!.audio[0]!.gain.expression!.source, expected);
+	assert.equal(pasted.compositions[0].layers[0].transform.opacity.expression!.source, expected);
+	assert.equal(pasted.compositions[1].layers[0].transform.opacity.expression!.source, expected);
+	assert.equal(pasted.compositions[1].audio[0].gain.expression!.source, expected);
 });
 test('M08 clipboard refuses unresolved audio source dependencies while malformed non-audio source remains editable', () => {
 	const fixture = (text: string, assets = [sound]) => ({ ...source, assets, compositions: [{ ...source.compositions[0]!, layers: [{ ...layer('one'), transform: { ...layer('one').transform, opacity: { ...motionScalar(1), expression: { ...audioExpression, source: text } } } }] }] });
 	const copy = (project: unknown) => copyMotionscaperLayers({ project, compositionId: 'main', layerIds: ['one'] });
 	assert.throws(() => copy(fixture('audioAmplitude("sound") +')), /expression|audio|syntax/iu);
 	assert.throws(() => copy(fixture('audioAmplitude("sound")', [])), /asset|missing/iu);
-	assert.equal(copy(fixture('value +', [])).project.compositions[0]!.layers[0]!.transform.opacity.expression!.source, 'value +');
+	assert.equal(copy(fixture('value +', [])).project.compositions[0].layers[0].transform.opacity.expression!.source, 'value +');
 });
 test('M07 clipboard refuses tracking custody across composition or project identity changes', () => {
 	const project = trackingProject(); const settings = createMotionTrackingSettings({ mode: 'point', firstFrame: 0, frameCount: 1, points: [[20, 20]] });
 	const result = createMotionTrackingResult({ id: 'track', binding: createMotionTrackingBinding(project, 'comp', 'source', settings), settings, samples: [{ frame: 0, status: 'tracked', points: [[20, 20]], confidence: 1, error: 0 }] });
-	const tracked = { ...project, compositions: [{ ...project.compositions[0]!, tracking: [result] }] };
+	const tracked = { ...project, compositions: [{ ...project.compositions[0], tracking: [result] }] };
 	assert.throws(() => copyMotionscaperLayers({ project: tracked, compositionId: 'comp', layerIds: ['source'] }), /tracking.*clipboard|clipboard.*tracking/iu);
 	assert.throws(() => pasteMotionscaperLayers({ project: source, compositionId: 'main', clipboard: { schemaVersion: 1, project: tracked }, index: 0, createId }), /tracking.*clipboard|clipboard.*tracking/iu);
 });
@@ -129,11 +129,11 @@ test('a clipboard selection excludes unrelated tracking without losing a tracked
 	const applied = history.commit(createMotionscaperTrackingCommands(analyzed, { compositionId: 'comp', type: 'apply-point', analysisId: result.id, targetLayerId: 'overlay', replaceAnimation: false }));
 	history.commit([{ type: 'layer/add', compositionId: 'comp', index: 0, layer: layer('independent') }]);
 	const project = history.snapshot().project;
-	assert.equal(applied.compositions[0]!.trackingApplications?.length, 1);
+	assert.equal(applied.compositions[0].trackingApplications?.length, 1);
 	const clipboard = copyMotionscaperLayers({ project, compositionId: 'comp', layerIds: ['independent'] });
-	assert.deepEqual(clipboard.project.compositions[0]!.layers.map(({ id }) => id), ['independent']);
-	assert.equal(clipboard.project.compositions[0]!.tracking, undefined);
-	assert.equal(clipboard.project.compositions[0]!.trackingApplications, undefined);
+	assert.deepEqual(clipboard.project.compositions[0].layers.map(({ id }) => id), ['independent']);
+	assert.equal(clipboard.project.compositions[0].tracking, undefined);
+	assert.equal(clipboard.project.compositions[0].trackingApplications, undefined);
 	assert.deepEqual(clipboard.project.assets, []);
 	assert.throws(() => copyMotionscaperLayers({ project, compositionId: 'comp', layerIds: ['overlay'] }), /tracking.*clipboard/iu);
 });
@@ -147,6 +147,6 @@ test('clipboard copies an editable layer from a native After Effects project wit
 	assert.deepEqual(clipboard.project.assets, []);
 	assert.equal(clipboard.project.nativeImport, undefined);
 	const pasted = createMotionscaperHistory(source).commit(pasteMotionscaperLayers({ project: source, compositionId: 'main', clipboard, index: 0, createId }).commands);
-	assert.deepEqual(pasted.compositions[0]!.layers, [{ ...layer('one'), id: createId('layer', 'one') }]);
+	assert.deepEqual(pasted.compositions[0].layers, [{ ...layer('one'), id: createId('layer', 'one') }]);
 	assert.deepEqual(project.assets, [original]);
 });

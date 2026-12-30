@@ -2,13 +2,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { renderMotionAeInstalledComposition, readMotionAePngHeader, type MotionAeOwnedRenderEntry } from '../src/common/editor/motion-ae-installed-render.ts';
-function png(width = 64, depth = 8, type = 6): string {
+function png(width = 64, depth = 8, type = 6) {
 	const bytes = Buffer.alloc(40); bytes.set([137, 80, 78, 71, 13, 10, 26, 10]); bytes.writeUInt32BE(13, 8); bytes.write('IHDR', 12); bytes.writeUInt32BE(width, 16); bytes.writeUInt32BE(64, 20); bytes[24] = depth; bytes[25] = type;
 	return bytes.toString('latin1');
 }
 const composition = { id: 'comp', name: 'Full scene', width: 64, height: 64, pixelAspect: 1, frameRate: 24, duration: 2 / 24 };
 function host(options: { count?: number; queueLength?: number; renderFailure?: boolean; moduleFailure?: boolean; cleanupFailure?: boolean; template?: string | null } = {}) {
-	const files = new Map<string, string>([['/source/Original.aep', 'original']]), folders = new Set(['/package/media']);
+	const files = new Map([['/source/Original.aep', 'original']]), folders = new Set(['/package/media']);
 	const owned: MotionAeOwnedRenderEntry[] = []; let removed = 0, renderCalls = 0;
 	class File {
 		encoding = ''; readonly fsName: string; constructor(path: string) { this.fsName = path; } get name() { return this.fsName.split('/').at(-1)!; } get exists() { return files.has(this.fsName); } get length() { return files.get(this.fsName)?.length ?? 0; }

@@ -13,7 +13,7 @@ class SyntheticSocket extends EventTarget {
 		super(); SyntheticSocket.latest = this; this.holdClose = SyntheticSocket.holdInitialClose;
 		queueMicrotask(() => this.dispatchEvent(new Event(SyntheticSocket.failOpen ? 'error' : 'open')));
 	}
-	send(data: string): void {
+	send(data: string) {
 		assert.equal(this.closed, false);
 		const request = JSON.parse(data) as Request; this.sent.push(request);
 		if (this.holdEnable && request.method === 'Runtime.enable') return;
@@ -21,18 +21,18 @@ class SyntheticSocket extends EventTarget {
 		queueMicrotask(() => this.message({ id: request.id, ...(request.sessionId ? { sessionId: request.sessionId } : {}), result: this.failEvaluation && request.method === 'Runtime.evaluate'
 			? { exceptionDetails: { text: 'Synthetic observation failure' } } : {} }));
 	}
-	message(value: unknown): void { this.dispatchEvent(new MessageEvent('message', { data: JSON.stringify(value) })); }
-	attach(): void {
+	message(value: unknown) { this.dispatchEvent(new MessageEvent('message', { data: JSON.stringify(value) })); }
+	attach() {
 		this.message({ method: 'Target.attachedToTarget', params: { sessionId: 'worker-session',
 			targetInfo: { targetId: 'worker-target', type: 'worker', url: 'http://127.0.0.1/motion-worker.js' } } });
 	}
-	remoteClose(): void {
+	remoteClose() {
 		if (this.closed) return;
 		this.closed = true; this.closeEvents++; this.dispatchEvent(new Event('close'));
 	}
-	close(): void { this.closeCalls++; if (!this.closed && !this.holdClose) queueMicrotask(() => this.remoteClose()); }
+	close() { this.closeCalls++; if (!this.closed && !this.holdClose) queueMicrotask(() => this.remoteClose()); }
 }
-function install(t: TestContext): void {
+function install(t: TestContext) {
 	const original = Object.getOwnPropertyDescriptor(globalThis, 'WebSocket'); assert.ok(original);
 	Object.defineProperty(globalThis, 'WebSocket', { configurable: true, writable: true, value: SyntheticSocket });
 	SyntheticSocket.failOpen = false; SyntheticSocket.holdInitialClose = false;
@@ -43,8 +43,8 @@ async function connect(t: TestContext) {
 	const observer = await MotionSustainedCdp.connect('ws://127.0.0.1:12345/devtools/browser/synthetic');
 	return { observer, socket: SyntheticSocket.latest };
 }
-async function microtasks(): Promise<void> { for (let index = 0; index < 24; index++) await Promise.resolve(); }
-async function bounded<T>(operation: Promise<T>): Promise<T> {
+async function microtasks() { for (let index = 0; index < 24; index++) await Promise.resolve(); }
+async function bounded<T>(operation: Promise<T>) {
 	let timer: NodeJS.Timeout | undefined;
 	try {
 		return await Promise.race([operation, new Promise<never>((_resolve, reject) => {

@@ -73,7 +73,7 @@ test('migration rejects damaged or mismatched archives before any publication', 
 
 test('typed composition link binds output, immutable revision and complete asset closure without local capabilities', () => {
 	const revision = createMotionscaperRevision(createMotionscaperProject({ id: 'motion-project', title: 'Composition', compositionId: 'composition' }));
-	const compositionId = revision.project.compositions[0]!.id;
+	const compositionId = revision.project.compositions[0].id;
 	const link = createFramescaperCompositionLink('linked-source', compositionId, revision);
 	assert.equal(link.acceptedDigest, revision.digest);
 	assert.equal(link.projectId, revision.projectId);
@@ -115,7 +115,7 @@ test('successor migration verifies and exports complete image bytes with unchang
 		const envelope = await readScapeArchiveEnvelope(entries, {}, undefined, ['framescaper-image-asset']);
 		assert.equal(envelope.manifest.project.schemaVersion, 2);
 		const body: Uint8Array[] = [];
-		await envelope.entryByName.get(descriptor.entry)!.getData!(new WritableStream<Uint8Array>({ write(chunk) { body.push(chunk); } }));
+		await envelope.entryByName.get(descriptor.entry)!.getData!(new WritableStream({ write(chunk) { body.push(chunk); } }));
 		assert.deepEqual(new Uint8Array(await new Blob(body.map((chunk) => new Uint8Array(chunk))).arrayBuffer()), fixture.bytes);
 	});
 	const damaged = fixture.bytes.slice(); damaged[damaged.length - 1] ^= 1;

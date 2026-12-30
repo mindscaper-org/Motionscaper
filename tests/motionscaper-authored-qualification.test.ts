@@ -13,15 +13,15 @@ function fixture() {
 	surface.pixels.set([.2, .1, .05, .5], (42 * 160 + 96) * 4);
 	const rgba = new Float32Array(surface.pixels.length * 2);
 	for (let frame = 0; frame < 2; frame++) for (let i = 0; i < surface.pixels.length; i += 4) {
-		const alpha = surface.pixels[i + 3]!; const at = frame * surface.pixels.length + i; rgba[at + 3] = alpha;
-		for (let channel = 0; channel < 3; channel++) rgba[at + channel] = alpha ? encodeMotionChannel(surface.pixels[i + channel]! / alpha, 'rec709') : 0;
+		const alpha = surface.pixels[i + 3]; const at = frame * surface.pixels.length + i; rgba[at + 3] = alpha;
+		for (let channel = 0; channel < 3; channel++) rgba[at + channel] = alpha ? encodeMotionChannel(surface.pixels[i + channel] / alpha, 'rec709') : 0;
 	}
 	const metadata: MotionNativeReference = { width: 160, height: 96, profile: 4, colorDepth: 12, alphaDepth: 12, colorPrimaries: 1, colorTransfer: 1, colorSpace: 1, frames: [{ num: 0, den: 15360 }, { num: 512, den: 15360 }], audio: null };
 	return { surface, decoded: { rgba, pcm: new Float32Array(), metadata } };
 }
 test('Motionscaper authored native oracle checks every fine-edge channel with the unchanged eight-code bound', () => {
 	const { surface, decoded } = fixture(); assert.ok(verifyMotionAuthoredNative([surface, surface], decoded).maximumRec709ColorError < 1 / 1023);
-	const at = surface.pixels.length + (42 * 160 + 96) * 4; decoded.rgba[at] = decoded.rgba[at]! + 9 / 1023;
+	const at = surface.pixels.length + (42 * 160 + 96) * 4; decoded.rgba[at] = decoded.rgba[at] + 9 / 1023;
 	assert.throws(() => verifyMotionAuthoredNative([surface, surface], decoded), /eight code/u);
 });
 test('Motionscaper authored native oracle refuses nonfinite/short output, wrong cadence, tags, audio and changed alpha', () => {
@@ -40,7 +40,7 @@ test('Motionscaper authored native oracle refuses nonfinite/short output, wrong 
 test('Motionscaper authored preview retains exact alpha/card/white-interior and one-code premultiplied checks', () => {
 	const { surface } = fixture(); const bytes = Array.from(motionSurfaceToRgba8(surface, 'srgb'));
 	assert.equal(verifyMotionAuthoredPreview(surface, bytes), 0);
-	const changed = bytes.slice(); changed[(42 * 160 + 96) * 4] = changed[(42 * 160 + 96) * 4]! + 3;
+	const changed = bytes.slice(); changed[(42 * 160 + 96) * 4] = changed[(42 * 160 + 96) * 4] + 3;
 	assert.throws(() => verifyMotionAuthoredPreview(surface, changed), /one 8-bit code/u);
 	for (const value of [NaN, -1, 256]) { const invalid = bytes.slice(); invalid[0] = value; assert.throws(() => verifyMotionAuthoredPreview(surface, invalid)); }
 	const absentText = bytes.map((value, index) => index % 4 === 3 ? value : 0); assert.throws(() => verifyMotionAuthoredPreview(surface, absentText));

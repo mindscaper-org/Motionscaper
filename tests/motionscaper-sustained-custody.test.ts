@@ -58,7 +58,7 @@ test('Motion custody bounds queued admissions while retaining the current in-fli
 	const custody = new MotionSustainedProcessCustody(); let release!: () => void; let started = 0;
 	const blocked = new Promise<void>(resolve => { release = resolve; });
 	const active = custody.observe(async () => { started++; await blocked; custody.retain([identity(0), identity(1)]); });
-	const failures: Promise<void>[] = [assert.rejects(active, /census queue admission exceeded/u)];
+	const failures = [assert.rejects(active, /census queue admission exceeded/u)];
 	await flush();
 	for (let count = 0; count < 64; count++) failures.push(assert.rejects(custody.observe(async () => { started++; }), /census queue admission exceeded/u));
 	await assert.rejects(custody.observe(async () => { started++; }), /census queue admission exceeded/u);

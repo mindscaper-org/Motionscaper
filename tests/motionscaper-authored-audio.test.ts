@@ -8,7 +8,7 @@ import { motionScalar } from '../src/common/editor/motion-property.ts';
 import type { MotionComposition } from '../src/common/editor/motion-composition.ts';
 
 const project = createMotionscaperProject({ id: 'project', title: 'Audio', compositionId: 'main' });
-const base = project.compositions[0]!;
+const base = project.compositions[0];
 const placement = { id: 'short', assetId: 'asset', enabled: true, startFrame: { num: 1, den: 10 }, inFrame: { num: 1, den: 10 }, outFrame: { num: 2, den: 10 }, sourceStart: { num: 0, den: 1 }, timeScale: { num: 1, den: 1 }, gain: motionScalar(1) };
 const precomp = createMotionLayer({ id: 'nested', name: 'Nested', durationFrames: 300, content: { kind: 'precomp', compositionId: 'child' } });
 const child: MotionComposition = { ...base, id: 'child', audio: [placement] };

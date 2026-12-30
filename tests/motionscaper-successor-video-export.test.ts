@@ -67,7 +67,7 @@ for (const mode of ['encoded', 'raw-native'] as const) test(`successor ${mode} d
 		assert.deepEqual(output, { encoding: 'rec709', alphaMode: 'straight', precision: 'unorm8' });
 		for (const index of [2, 0, 1]) { const rgba = new Uint8Array(request.producer.byteLength); await request.producer.produce(request.frameSource.frame(index), rgba, { signal: request.signal! }); pictures[index] = rgba; }
 	});
-	assert.ok(pictures[0]![0]! > 100); assert.equal(pictures[0]![3], 255); assert.equal(pictures[2]![0], 0); assert.notDeepEqual(pictures[0], pictures[2]);
+	assert.ok(pictures[0][0] > 100); assert.equal(pictures[0][3], 255); assert.equal(pictures[2][0], 0); assert.notDeepEqual(pictures[0], pictures[2]);
 	assert.equal(drawablesClosed, 1); assert.equal(rasterReleases, 3);
 	assert.deepEqual(framescaperVideoExportDispositionFinishingFor(plan).unexplainedOmittedNodeIds, []);
 	const execute = (value: ProductVideoExportStrategyEncodeRequest) => mode === 'encoded' ? strategy.encode(value) : consumeFramescaperVideoFrames(strategy, value, async () => {});

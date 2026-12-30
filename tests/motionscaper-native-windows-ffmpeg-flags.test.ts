@@ -86,7 +86,7 @@ const fixture = [
 	'',
 ].join('\n');
 
-function sha256(bytes: string | Buffer): string {
+function sha256(bytes: string | Buffer) {
 	return createHash('sha256').update(bytes).digest('hex');
 }
 
@@ -98,7 +98,7 @@ function adapt(file: string, expected: string | null = sha256(readFileSync(file)
 	], { encoding: 'utf8', timeout: 5000 });
 }
 
-function commands(target: string): readonly Command[] {
+function commands(target: string) {
 	const roles = ['ar', 'c', 'cmake', 'cxx', 'make', 'msbuild', 'nasm', 'ninja', 'pkgConfig', 'ranlib', 'rc', 'shell'];
 	return createFramescaperMediaHostBuildCommands({
 		target: { id: target, cmakePreset: target }, hostRoot: join(root, 'host'),
@@ -164,7 +164,7 @@ test('Windows FFmpeg authentic Bash filters retain -U for compilation and remove
 	const file = join(directory, 'configure');
 	writeFileSync(file, fixture);
 	const flags = ['-U_FORTIFY_SOURCE', '-DSVT_AV1', '-Icodec/include', '-lSvtAv1Enc', '-Lcodec/lib', '-unknown-linker-flag'];
-	const filter = (name: string): string => {
+	const filter = (name: string) => {
 		const result = spawnSync(bash, ['-c', '. "$1"; function_name=$2; shift 2; "$function_name" "$@"', '--', file, name, ...flags], { encoding: 'utf8', timeout: 5000 });
 		assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
 		return result.stdout;

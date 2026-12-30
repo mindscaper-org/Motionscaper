@@ -12,8 +12,8 @@ import { verifyMotionscaperNativeBuildResult } from '../scripts/lib/motionscaper
 import { MOTION_NATIVE_PRECISION, MOTION_NATIVE_SELF_TEST } from '../scripts/lib/motionscaper-native-build.ts';
 
 const root = resolve('.');
-const digest = (bytes: string | Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
-async function fixture(): Promise<{ directory: string; receipt: Record<string, unknown> }> {
+const digest = (bytes: string | Uint8Array) => createHash('sha256').update(bytes).digest('hex');
+async function fixture() {
 	const directory = await mkdtemp(join(tmpdir(), 'motionscaper-native-result-'));
 	const binary = Buffer.alloc(64); binary.set([0x7f, 0x45, 0x4c, 0x46, 2, 1, 1]); binary.writeUInt16LE(62, 18);
 	const notices = `${await readFile(join(root, 'native/motionscaper-media-host/THIRD_PARTY_NOTICES.md'), 'utf8')}\n\n${await readFile(join(root, 'native/framescaper-media-host/THIRD_PARTY_NOTICES.md'), 'utf8')}`;
@@ -37,7 +37,7 @@ async function fixture(): Promise<{ directory: string; receipt: Record<string, u
 	await writeReceipt(directory, receipt);
 	return { directory, receipt };
 }
-async function writeReceipt(directory: string, receipt: Record<string, unknown>): Promise<void> {
+async function writeReceipt(directory: string, receipt: Record<string, unknown>) {
 	await writeFile(join(directory, 'build-result.json'), `${JSON.stringify(receipt, null, '\t')}\n`);
 }
 await test('Motionscaper native artifact rechecks source, target, payload closure, and effective precision', async () => {

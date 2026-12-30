@@ -16,13 +16,13 @@ import type { MotionShape } from '../src/common/editor/motion-composition.ts';
 
 const kit = await Init(); const project = createMotionscaperProject({ id: 'shapes', title: 'Shapes', compositionId: 'main', width: 64, height: 32 });
 const raster = createCanvasKitMotionRasterizer(kit, { assets: [], fallbackFonts: [], async loadAsset() { throw new Error('No assets.'); } });
-const rect = (id: string, x: number = 0): MotionShape => ({ id, path: motionRectanglePath({ x, y: 4, width: 8, height: 8 }), fill: motionColor([1, 0, 0, 1]), stroke: null });
+const rect = (id: string, x = 0): MotionShape => ({ id, path: motionRectanglePath({ x, y: 4, width: 8, height: 8 }), fill: motionColor([1, 0, 0, 1]), stroke: null });
 const frame = (operators: readonly MotionShapeOperator[], shapes: readonly MotionShape[] = [rect('one')], masked: boolean = false) => {
 	const base = createMotionLayer({ id: 'layer', name: 'Shapes', durationFrames: 300, content: { kind: 'shapes', shapes, operators } });
 	const layer = masked ? { ...base, masks: [{ id: 'mask', path: motionRectanglePath({ x: -40, y: 0, width: 40, height: 32 }), opacity: motionScalar(1), feather: motionVector([0, 0]), expansion: motionScalar(0), inverted: false, operation: 'add' as const }], transform: { ...base.transform, position: motionVector([32, 0, 0]) } } : base;
 	return compileMotionscaperProject({ ...project, compositions: [{ ...project.compositions[0], layers: [layer] }] }).evaluate({ compositionId: 'main', time: 0 });
 };
-const alpha = (surface: Awaited<ReturnType<typeof renderMotionCompositionFrame>>, x: number, y: number = 8) => surface.pixels[(y * 64 + x) * 4 + 3]!;
+const alpha = (surface: Awaited<ReturnType<typeof renderMotionCompositionFrame>>, x: number, y: number = 8) => surface.pixels[(y * 64 + x) * 4 + 3];
 const repeat = createMotionShapeOperator({ id: 'repeat', kind: 'repeater' });
 
 test('repeater copies preserve authored transforms, fractional opacity and negative local origins through masks', async () => {
@@ -63,12 +63,12 @@ test('unused open path endpoint handles cannot expand the local raster or hide v
 	const points = [{ point: [4, 8] as const, inTangent: zero, outTangent: zero }, { point: [20, 8] as const, inTangent: zero, outTangent: zero }];
 	const plain: MotionShape = { id: 'plain', fill: null, stroke, path: { ...path, value: { closed: false, vertices: points } } };
 	const kept: MotionShape = { ...plain, path: { ...plain.path, value: { closed: false, vertices: [
-		{ ...points[0]!, inTangent: [-100000, -100000] }, { ...points[1]!, outTangent: [100000, 100000] },
+		{ ...points[0], inTangent: [-100000, -100000] }, { ...points[1], outTangent: [100000, 100000] },
 	] } } };
 	const operators = [[], [createMotionShapeOperator({ id: 'trim', kind: 'trim-paths' })]];
 	for (const steps of operators) {
 		const expected = frame(steps, [plain]); const actual = frame(steps, [kept]);
-		assert.deepEqual(motionLocalSourceBounds(actual.layers[0]!.state, new Map()), motionLocalSourceBounds(expected.layers[0]!.state, new Map()));
+		assert.deepEqual(motionLocalSourceBounds(actual.layers[0].state, new Map()), motionLocalSourceBounds(expected.layers[0].state, new Map()));
 		const before = await renderMotionCompositionFrame(expected, { rasterizer: raster });
 		const after = await renderMotionCompositionFrame(actual, { rasterizer: raster });
 		assert.equal(alpha(after, 10), 1);
@@ -154,7 +154,7 @@ test('operator expansion, invalid scale powers and working bytes refuse before t
 test('native operator paths are released after successful rendering and a failed boolean stage', async () => {
 	for (const failure of [false, true]) {
 		const paths = new Set<Path>();
-		const track = (path: Path): Path => {
+		const track = (path: Path) => {
 			if (paths.has(path)) return path; paths.add(path);
 			const copy = path.copy.bind(path); const trim = path.makeTrimmed.bind(path);
 			path.copy = () => track(copy());

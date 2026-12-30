@@ -20,7 +20,7 @@ import { createMotionscaperOpaqueArchive } from './helpers/motionscaper-opaque-a
 import type { MotionscaperOpaqueArchive } from '../src/motionscaper/editor-opaque-archive.ts';
 
 // Teardown removes only this isolated fake database's reservations, even when a regression fails.
-async function clearTestReservations(factory: IDBFactory): Promise<void> {
+async function clearTestReservations(factory: IDBFactory) {
 	const database = await openMotionProjectDatabase(factory, 'kw-media-motionscaper-editor-v1');
 	try {
 		await transact(database, ['projects', 'nativeSaves'], 'readwrite', async stores => {

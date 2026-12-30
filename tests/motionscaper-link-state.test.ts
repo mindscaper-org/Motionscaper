@@ -8,7 +8,7 @@ import { createMotionCompositionLinkState, normalizeMotionCompositionLinkState, 
 
 function offer(revision: number, changes: Partial<{ width: number; height: number; durationFrames: number; sampleRate: number; title: string; projectId: string; compositionId: string; frameRate: { num: number; den: number }; outputSpace: 'srgb' | 'rec709' }> = {}) {
 	const project = createMotionscaperProject({ id: changes.projectId ?? 'motion', title: changes.title ?? `Revision ${revision}`, compositionId: changes.compositionId ?? 'main' });
-	const composition = project.compositions[0]!;
+	const composition = project.compositions[0];
 	return createMotionCompositionOffer(composition.id, createMotionscaperRevision({ ...project, sampleRate: changes.sampleRate ?? project.sampleRate, revision, compositions: [{ ...composition,
 		width: changes.width ?? composition.width, height: changes.height ?? composition.height, durationFrames: changes.durationFrames ?? composition.durationFrames,
 		frameRate: changes.frameRate ?? composition.frameRate, color: { ...composition.color, outputSpace: changes.outputSpace ?? composition.color.outputSpace } }] }));

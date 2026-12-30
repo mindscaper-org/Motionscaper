@@ -37,7 +37,7 @@ test('M06 cross-project layer paste retains existing immutable bodies without re
 		const chunks = indexedDB.recordCount('kw-media-motionscaper-editor-v1', 'chunks'); const readCount = indexedDB.stats.getRequests.length;
 		await session.edit(paste.commands); assert.ok(indexedDB.stats.getRequests.slice(readCount).every((request: { store: string }) => request.store !== 'chunks')); assert.equal(indexedDB.recordCount('kw-media-motionscaper-editor-v1', 'chunks'), chunks);
 		const recovery = await store.loadRecovery(target.id); assert.equal(recovery?.assets[0]?.sha256, asset.sha256); assert.equal(recovery?.compositions[0]?.layers[0]?.kind, 'image');
-		assert.equal((await store.readAsset(recovery!.assets[0]))?.size, bytes.byteLength); assert.equal((await store.load(source.id))?.project.assets.length, 0);
+		assert.equal((await store.readAsset(recovery.assets[0]))?.size, bytes.byteLength); assert.equal((await store.load(source.id))?.project.assets.length, 0);
 		assert.equal((await store.loadRecovery(source.id))?.assets[0]?.sha256, asset.sha256);
 	} finally { await store.close(); }
 });

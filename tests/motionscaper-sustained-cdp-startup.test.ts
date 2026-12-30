@@ -13,12 +13,12 @@ class StartupSocket extends EventTarget {
 	closed = false; closeCalls = 0; wrongSession = false; failScript = false;
 	heap: Record<string, unknown> = { usedSize: 1024, totalSize: 2048 };
 	constructor() { super(); StartupSocket.latest = this; queueMicrotask(() => this.dispatchEvent(new Event('open'))); }
-	message(value: unknown): void { this.dispatchEvent(new MessageEvent('message', { data: JSON.stringify(value) })); }
-	reply(request: Request, result: unknown = {}, error?: string): void {
+	message(value: unknown) { this.dispatchEvent(new MessageEvent('message', { data: JSON.stringify(value) })); }
+	reply(request: Request, result: unknown = {}, error?: string) {
 		queueMicrotask(() => this.message({ id: request.id, ...(request.sessionId ? { sessionId: this.wrongSession ? 'foreign-session' : request.sessionId } : {}),
 			...(error ? { error: { code: -32000, message: error } } : { result }) }));
 	}
-	send(data: string): void {
+	send(data: string) {
 		assert.equal(this.closed, false); const request = JSON.parse(data) as Request; this.sent.push(request);
 		if (StartupSocket.rejectRootAttach && !request.sessionId) { this.reply(request, {}, 'Root attachment refused'); return; }
 		const session = request.sessionId;
@@ -45,13 +45,13 @@ class StartupSocket extends EventTarget {
 		if (request.method === 'Runtime.getHeapUsage') { this.reply(request, this.heap); return; }
 		this.reply(request);
 	}
-	attach(type: 'page' | 'worker'): string {
+	attach(type: 'page' | 'worker') {
 		const session = `${type}-session`; this.contexts.set(session, createContext({ name: type === 'worker' ? 'motionscaper-composition-preview' : '' }));
 		this.message({ method: 'Target.attachedToTarget', params: { sessionId: session, waitingForDebugger: true,
 			targetInfo: { targetId: `${type}-target`, type, url: type === 'page' ? '' : 'http://127.0.0.1/motion-worker.js' } } });
 		return session;
 	}
-	navigate(session: string): void {
+	navigate(session: string) {
 		assert.ok(session.startsWith('page')); const context = createContext({ name: '' }); this.contexts.set(session, context);
 		const source = this.scripts.get(session);
 		// Blink dispatches DidCreateMainWorldContext to enabled Page agents only. Registration
@@ -59,16 +59,16 @@ class StartupSocket extends EventTarget {
 		if (source && this.enabledPages.has(session)) runInContext(source, context);
 		runInContext('globalThis.firstMemory = new WebAssembly.Memory({initial: 2});', context);
 	}
-	remoteClose(): void { if (!this.closed) { this.closed = true; this.dispatchEvent(new Event('close')); } }
-	close(): void { this.closeCalls++; queueMicrotask(() => this.remoteClose()); }
+	remoteClose() { if (!this.closed) { this.closed = true; this.dispatchEvent(new Event('close')); } }
+	close() { this.closeCalls++; queueMicrotask(() => this.remoteClose()); }
 }
-function install(t: TestContext): void {
+function install(t: TestContext) {
 	const original = Object.getOwnPropertyDescriptor(globalThis, 'WebSocket'); assert.ok(original);
 	Object.defineProperty(globalThis, 'WebSocket', { configurable: true, writable: true, value: StartupSocket });
 	StartupSocket.rejectRootAttach = false;
 	t.after(() => { StartupSocket.latest.remoteClose(); Object.defineProperty(globalThis, 'WebSocket', original); });
 }
-async function bounded<T>(operation: Promise<T>): Promise<T> {
+async function bounded<T>(operation: Promise<T>) {
 	let timer: NodeJS.Timeout | undefined;
 	try { return await Promise.race([operation, new Promise<never>((_resolve, reject) => {
 		timer = setTimeout(() => { StartupSocket.latest.remoteClose(); reject(new Error('Paused page never resumed.')); }, 250);
@@ -79,17 +79,17 @@ const endpoint = 'ws://127.0.0.1:12345/devtools/browser/synthetic';
 test('Motion sustained observer captures first page WASM allocation without awaiting paused Runtime.enable', async t => {
 	install(t); const observer = await MotionSustainedCdp.connect(endpoint), socket = StartupSocket.latest;
 	socket.attach('page'); const samples = await bounded(observer.sample());
-	assert.equal(samples.length, 1); assert.deepEqual(samples[0]!.wasmCapacityBytes, [65536]);
+	assert.equal(samples.length, 1); assert.deepEqual(samples[0].wasmCapacityBytes, [65536]);
 	assert.deepEqual(socket.sent.filter(request => request.sessionId).slice(0, 5).map(request => request.method), [
 		'Page.enable', 'Page.addScriptToEvaluateOnNewDocument', 'Target.setAutoAttach', 'Runtime.enable', 'Runtime.runIfWaitingForDebugger',
 	]);
-	assert.equal(observer.identities()[0]!.ready, true); await observer.close();
+	assert.equal(observer.identities()[0].ready, true); await observer.close();
 });
 
 test('Motion sustained observer installs a worker hook before its first production statement', async t => {
 	install(t); const observer = await MotionSustainedCdp.connect(endpoint), socket = StartupSocket.latest;
 	socket.attach('worker'); const samples = await bounded(observer.sample());
-	assert.deepEqual(samples[0]!.wasmCapacityBytes, [65536]); assert.equal(samples[0]!.workerName, 'motionscaper-composition-preview');
+	assert.deepEqual(samples[0].wasmCapacityBytes, [65536]); assert.equal(samples[0].workerName, 'motionscaper-composition-preview');
 	assert.ok(socket.sent.findIndex(request => request.method === 'Runtime.evaluate') < socket.sent.findIndex(request => request.method === 'Runtime.runIfWaitingForDebugger'));
 	await observer.close();
 });
@@ -99,7 +99,7 @@ test('Motion sustained observer refuses a response with an owned id but foreign 
 	socket.wrongSession = true; socket.attach('worker');
 	await assert.rejects(bounded(observer.ready()), /CDP response session does not match/u);
 	await assert.rejects(observer.close(), /CDP response session does not match/u);
-	assert.equal(socket.closed, true); assert.equal(observer.identities()[0]!.ready, false);
+	assert.equal(socket.closed, true); assert.equal(observer.identities()[0].ready, false);
 });
 
 test('Motion sustained observer retains unknown response failure instead of dropping it', async t => {
@@ -119,7 +119,7 @@ test('Motion sustained observer rejects a missing page init script while still d
 	install(t); const observer = await MotionSustainedCdp.connect(endpoint), socket = StartupSocket.latest;
 	socket.failScript = true; socket.attach('page');
 	await assert.rejects(bounded(observer.ready()), /Init script rejected/u);
-	assert.equal(observer.identities()[0]!.ready, false);
+	assert.equal(observer.identities()[0].ready, false);
 	await assert.rejects(observer.close(), /Init script rejected/u); assert.equal(socket.closed, true);
 });
 
@@ -128,7 +128,7 @@ test('Motion sustained page registration observes the first WASM allocation in e
 	install(t); const observer = await MotionSustainedCdp.connect(endpoint), socket = StartupSocket.latest;
 	const session = socket.attach('page'); await bounded(observer.ready());
 	socket.navigate(session); const samples = await observer.sample();
-	assert.deepEqual(samples[0]!.wasmCapacityBytes, [131072]);
+	assert.deepEqual(samples[0].wasmCapacityBytes, [131072]);
 	assert.equal(socket.sent.filter(request => request.method === 'Page.addScriptToEvaluateOnNewDocument').length, 1);
 	assert.equal(socket.sent.filter(request => request.method === 'Runtime.evaluate').length, 1, 'Only the snapshot evaluates after navigation; never late observer installation.');
 	await observer.close();
@@ -139,10 +139,10 @@ test('Motion sustained CDP retains optional backing/embedder bytes from the exis
 	try {
 		socket.heap = { usedSize: 1024, totalSize: 2048, backingStorageSize: 8192, embedderHeapUsedSize: 4096 };
 		socket.attach('page'); const samples = await observer.sample();
-		assert.deepEqual(Reflect.get(samples[0]!, 'heapDetails'), {
+		assert.deepEqual(Reflect.get(samples[0], 'heapDetails'), {
 			backingStorageBytes: { status: 'available', bytes: 8192 }, embedderHeapBytes: { status: 'available', bytes: 4096 },
 		});
-		assert.equal(samples[0]!.usedHeapBytes, 1024); assert.equal(samples[0]!.totalHeapBytes, 2048);
+		assert.equal(samples[0].usedHeapBytes, 1024); assert.equal(samples[0].totalHeapBytes, 2048);
 		assert.equal(socket.sent.filter(request => request.method === 'Runtime.getHeapUsage').length, 1);
 		assert.equal(socket.sent.filter(request => request.method === 'Runtime.evaluate').length, 1);
 	} finally { await observer.close(); }
@@ -152,12 +152,12 @@ test('Motion sustained CDP marks missing or malformed optional bytes unavailable
 	install(t); const observer = await MotionSustainedCdp.connect(endpoint), socket = StartupSocket.latest;
 	try {
 		socket.attach('page');
-		const absent = (await observer.sample())[0]!;
+		const absent = (await observer.sample())[0];
 		assert.deepEqual(absent.heapDetails, {
 			backingStorageBytes: { status: 'unavailable', reason: 'not-reported' }, embedderHeapBytes: { status: 'unavailable', reason: 'not-reported' },
 		});
 		socket.heap = { ...socket.heap, backingStorageSize: null, embedderHeapUsedSize: '4096' };
-		const invalid = (await observer.sample())[0]!;
+		const invalid = (await observer.sample())[0];
 		assert.deepEqual(invalid.heapDetails, {
 			backingStorageBytes: { status: 'unavailable', reason: 'invalid' }, embedderHeapBytes: { status: 'unavailable', reason: 'invalid' },
 		});

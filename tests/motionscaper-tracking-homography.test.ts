@@ -4,10 +4,10 @@ import test from 'node:test';
 import { motionTrackingHomography, mapMotionTrackingPoint, estimateMotionTrackingHomography, type MotionTrackingQuad } from '../src/common/editor/motion-tracking-homography.ts';
 const quad: MotionTrackingQuad = [[0, 0], [100, 0], [100, 80], [0, 80]];
 const target: MotionTrackingQuad = [[13, 17], [121, 9], [107, 99], [20, 91]];
-function near(observed: readonly number[], expected: readonly number[], epsilon = 1e-7) { observed.forEach((value, index) => assert.ok(Math.abs(value - expected[index]!) < epsilon, `${value} != ${expected[index]}`)); }
+function near(observed: readonly number[], expected: readonly number[], epsilon = 1e-7) { observed.forEach((value, index) => assert.ok(Math.abs(value - expected[index]) < epsilon, `${value} != ${expected[index]}`)); }
 test('Motion corner-pin homography maps all four corners and its inverse exactly', () => {
 	const matrix = motionTrackingHomography(quad, target); const inverse = motionTrackingHomography(target, quad);
-	quad.forEach((point, index) => near(mapMotionTrackingPoint(matrix, point), target[index]!));
+	quad.forEach((point, index) => near(mapMotionTrackingPoint(matrix, point), target[index]));
 	for (const point of [[0, 0], [23.5, 61.1], [50, 40], [100, 80]] as const) near(mapMotionTrackingPoint(inverse, mapMotionTrackingPoint(matrix, point)), point);
 	assert.equal(matrix[8], 1); assert.equal(Object.isFrozen(matrix), true);
 });
@@ -15,7 +15,7 @@ test('Motion homography normalizes large translated coordinates and refuses dege
 	const shifted = quad.map(([x, y]) => [x + 100000, y - 200000] as const) as unknown as MotionTrackingQuad;
 	const shiftedTarget = target.map(([x, y]) => [x - 100000, y + 200000] as const) as unknown as MotionTrackingQuad;
 	const matrix = motionTrackingHomography(shifted, shiftedTarget);
-	shifted.forEach((point, index) => near(mapMotionTrackingPoint(matrix, point), shiftedTarget[index]!, 0.001));
+	shifted.forEach((point, index) => near(mapMotionTrackingPoint(matrix, point), shiftedTarget[index], 0.001));
 	assert.throws(() => motionTrackingHomography([[0, 0], [1, 0], [2, 0], [3, 0]], target), /degenerate|convex/iu);
 	assert.throws(() => motionTrackingHomography(quad, [target[0], target[2], target[1], target[3]]), /convex/iu);
 	assert.throws(() => mapMotionTrackingPoint([1, 0, 0, 0, 1, 0, 1, 0, -50], [50, 1]), /horizon/iu);

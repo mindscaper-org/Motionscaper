@@ -14,7 +14,7 @@ interface Receipt {
 	owner: Identity | null; ownedProcesses: Identity[]; survivingProcesses: Identity[];
 	signals: { identity: Identity; signal: string }[]; stdout: string; stderr: string;
 }
-async function live(identity: Identity): Promise<boolean> {
+async function live(identity: Identity) {
 	try {
 		const stat = await readFile(`/proc/${identity.pid}/stat`, 'utf8'), fields = stat.slice(stat.lastIndexOf(')') + 2).trim().split(/\s+/u);
 		return fields[19] === identity.startTicks && fields[0] !== 'Z' && fields[0] !== 'X';

@@ -7,7 +7,7 @@ import { extractJob } from './helpers/workflow-jobs.js';
 test('Motion Linux candidate and nightly packages require real launch, scene and successor qualification', async () => {
 	for (const [file, job] of [['motionscaper-desktop-preview.yml', 'package'], ['desktop-nightly-tests.yml', 'package-with-tests']]) {
 		const source = await readFile(new URL(`../.github/workflows/${file}`, import.meta.url), 'utf8');
-		const selected = extractJob(source, job!);
+		const selected = extractJob(source, job);
 		assert.match(selected, /uses: \.\/\.github\/actions\/motionscaper-linux-qualification/u);
 		assert.match(selected, /name: Qualify complete Linux Motion workflows\n\s+if: runner.os == 'Linux'/u);
 		assert.ok(selected.indexOf('uses: ./.github/actions/motionscaper-linux-qualification') < selected.indexOf('uses: actions/upload-artifact@'));

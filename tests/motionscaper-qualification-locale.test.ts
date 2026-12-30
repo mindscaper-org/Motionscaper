@@ -13,7 +13,7 @@ test('Motion qualification persists English in its fresh profile despite non-Eng
 	const unseeded = new MotionscaperLocaleSettings(join(root, 'unseeded', 'locale-settings.json'));
 	assert.equal(await unseeded.load(['de-DE', 'fr-FR']), 'de');
 	for (const preferred of [['de-DE', 'fr-FR'], ['fr-FR', 'de-DE']]) {
-		const directory = join(root, preferred[0]!); await mkdir(directory);
+		const directory = join(root, preferred[0]); await mkdir(directory);
 		const profile = await prepareMotionQualificationLocale(directory);
 		assert.equal(profile, join(directory, 'profile'));
 		const settingsPath = join(profile, 'locale-settings.json');

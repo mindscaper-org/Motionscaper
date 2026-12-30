@@ -17,7 +17,7 @@ test('saved Motion archive source validates immutable offer metadata and streams
 	const f = await fixture(); let escaped: MotionAssetBody | null = null;
 	await withMotionSavedArchiveSource(f.archive, async source => {
 		const offer = createMotionCompositionOffer('comp', source.revision); assert.equal(offer.revision.project.title, 'Saved source');
-		escaped = await source.readAsset(source.revision.project.assets[0]!); assert.ok(escaped); const reader = escaped.stream().getReader(); let bytes = 0;
+		escaped = await source.readAsset(source.revision.project.assets[0]); assert.ok(escaped); const reader = escaped.stream().getReader(); let bytes = 0;
 		try { while (true) { const value = await reader.read(); if (value.done) break; assert.ok(value.value.byteLength <= 4 * 1024 * 1024); assert.equal(value.value[0], 23); bytes += value.value.length; } }
 		finally { reader.releaseLock(); }
 		assert.equal(bytes, f.bytes.length);
@@ -29,7 +29,7 @@ test('saved Motion archive source detects body corruption before the consumer ca
 	const f = await fixture(4096), bytes = new Uint8Array(await f.archive.arrayBuffer());
 	const position = bytes.findIndex((value, index) => value === 23 && bytes[index + 1] === 23 && bytes[index + 2] === 23); assert.ok(position > 0); bytes[position] = 24;
 	await assert.rejects(withMotionSavedArchiveSource(new Blob([bytes]), async source => {
-		const body = await source.readAsset(source.revision.project.assets[0]!); assert.ok(body); const reader = body.stream().getReader();
+		const body = await source.readAsset(source.revision.project.assets[0]); assert.ok(body); const reader = body.stream().getReader();
 		try { while (!(await reader.read()).done) { /* Consume through final independent hash/CRC verification. */ } }
 		finally { await reader.cancel(); reader.releaseLock(); }
 	}), /digest|signature|CRC|checksum/iu);
@@ -37,11 +37,11 @@ test('saved Motion archive source detects body corruption before the consumer ca
 test('saved Motion archive source cancels backpressure and releases an abandoned reader without deadlock', async () => {
 	const f = await fixture(), abort = new AbortController();
 	await assert.rejects(withMotionSavedArchiveSource(f.archive, async source => {
-		const body = await source.readAsset(source.revision.project.assets[0]!); assert.ok(body); const reader = body.stream().getReader();
+		const body = await source.readAsset(source.revision.project.assets[0]); assert.ok(body); const reader = body.stream().getReader();
 		assert.equal((await reader.read()).done, false); abort.abort();
 		try { await reader.read(); } finally { await reader.cancel(); reader.releaseLock(); }
 	}, abort.signal), { name: 'AbortError' });
-	await withMotionSavedArchiveSource(f.archive, async source => { const body = await source.readAsset(source.revision.project.assets[0]!); assert.ok(body); const reader = body.stream().getReader(); await reader.cancel(); reader.releaseLock(); });
+	await withMotionSavedArchiveSource(f.archive, async source => { const body = await source.readAsset(source.revision.project.assets[0]); assert.ok(body); const reader = body.stream().getReader(); await reader.cancel(); reader.releaseLock(); });
 });
 
 test('saved-file receive releases the capability and does not revoke a completed publication on late cancellation', async () => {
@@ -51,7 +51,7 @@ test('saved-file receive releases the capability and does not revoke a completed
 		read: ({ offset, length }: { offset: number; length: number }) => Promise.resolve(bytes.slice(offset, offset + length)), release: () => { releases++; return Promise.resolve(); } };
 	const receipt = await receiveMotionSavedFileSnapshot(files, { token: 'pinned', name: 'Saved.mscape', byteLength: bytes.length, generation: 1 }, {
 		signal: abort.signal, receive: async (offer, assets) => {
-			const body = await assets.readAsset(offer.revision.project.assets[0]!); assert.ok(body); const reader = body.stream().getReader();
+			const body = await assets.readAsset(offer.revision.project.assets[0]); assert.ok(body); const reader = body.stream().getReader();
 			try { while (!(await reader.read()).done) { /* Receiver verifies the complete retained closure. */ } } finally { reader.releaseLock(); }
 			publications++; abort.abort();
 		},

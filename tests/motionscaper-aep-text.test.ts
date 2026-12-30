@@ -11,7 +11,7 @@ test('native text dictionary reads escaped UTF-16 strings, dictionaries and arra
 	assert.equal(aepTextAt(data, '0', '1', 3), 'A)\u0003B'); assert.equal(aepTextAt(data, '0', '1', 0), 2);
 });
 test('native text box offset translates animated anchor values and temporal controls in local coordinates', () => {
-	const anchor = { ...motionVector([4, 5, 0]), curves: [null, { anchors: [{ position: { num: 0, den: 1 }, value: 5 }, { position: { num: 10, den: 1 }, value: 15 }], segments: [{ kind: 'bezier' as const, control1: { position: { num: 3, den: 1 }, value: 8 }, control2: { position: { num: 7, den: 1 }, value: 12 } }] }, null] as const };
+	const anchor = { ...motionVector([4, 5, 0]), curves: [null, { anchors: [{ position: { num: 0, den: 1 }, value: 5 }, { position: { num: 10, den: 1 }, value: 15 }], segments: [{ kind: 'bezier', control1: { position: { num: 3, den: 1 }, value: 8 }, control2: { position: { num: 7, den: 1 }, value: 12 } }] }, null] as const };
 	const mapped = motionPropertyOfKind(offsetAepTextAnchor(anchor, [2, -10]), 'vector3'); assert.deepEqual(mapped.value, [2, 15, 0]);
 	assert.equal(evaluateInterpolationCurve(mapped.curves[1]!, 5), evaluateInterpolationCurve(motionPropertyOfKind(anchor, 'vector3').curves[1]!, 5) + 10);
 });

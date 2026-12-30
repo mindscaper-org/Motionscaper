@@ -14,7 +14,7 @@ const motionOwners = ['motionscaper', 'motionscaper-ae', 'motionscaper-appearanc
 const registeredMotionEntries = Object.values(getEditorCopyMetadata())
 	.filter(({ owner }) => owner === 'motionscaper' || owner.startsWith('motionscaper-'));
 
-async function loadFrench(entries: Readonly<Record<string, readonly [string, string, string]>>): Promise<Readonly<Record<string, string>>> {
+async function loadFrench(entries: Readonly<Record<string, readonly [string, string, string]>>) {
 	let calls = 0;
 	const translated = await loadTranslationCatalog('fr', {
 		englishCopy: MOTIONSCAPER_CANONICAL_ENGLISH_COPY,
@@ -58,7 +58,7 @@ test('Motionscaper bootstrap reference admits current French base, scene, queue 
 		['ui.motionscaper-queue.motionscaperQueueCompleted', 'Terminé', 'motionscaperQueueCompleted'],
 		['videoEffectGlow', 'Lueur', 'videoEffectGlow'],
 	] as const;
-	const entries = Object.fromEntries(examples.map(([key, target]) => [key, ['machine', EDITOR_ENGLISH_COPY[key]!, target] as const]));
+	const entries = Object.fromEntries(examples.map(([key, target]) => [key, ['machine', EDITOR_ENGLISH_COPY[key], target] as const]));
 	const translated = await loadFrench(entries);
 	const copy = motionscaperCopy('fr', translated);
 	for (const [key, target, localKey] of examples) {
@@ -69,7 +69,7 @@ test('Motionscaper bootstrap reference admits current French base, scene, queue 
 
 test('Motionscaper catalog reference covers every registered Motion owner and only the consumed shared effect keys', async () => {
 	assert.deepEqual([...new Set(registeredMotionEntries.map(({ owner }) => owner))].sort(), motionOwners);
-	const expected = Object.fromEntries<string>([
+	const expected = Object.fromEntries([
 		...registeredMotionEntries.map(({ key, source }) => [key, source] as const),
 		...Object.entries(VIDEO_EFFECT_COPY_BY_LOCALE.en),
 	]);
@@ -96,8 +96,8 @@ test('Motionscaper catalog still rejects stale English, unknown names and other 
 	assert.ok(foreign);
 	const currentKey = 'ui.motionscaper.motionscaperHelpMenu';
 	const translated = await loadFrench({
-		...Object.fromEntries(staleKeys.map((key) => [key, ['machine', `Old ${EDITOR_ENGLISH_COPY[key]!}`, 'Ancienne traduction'] as const])),
-		[currentKey]: ['human', EDITOR_ENGLISH_COPY[currentKey]!, 'Aide'],
+		...Object.fromEntries(staleKeys.map((key) => [key, ['machine', `Old ${EDITOR_ENGLISH_COPY[key]}`, 'Ancienne traduction'] as const])),
+		[currentKey]: ['human', EDITOR_ENGLISH_COPY[currentKey], 'Aide'],
 		[foreign.key]: ['machine', foreign.source, `Français : ${foreign.source}`],
 		'ui.motionscaper-scene.notRegistered': ['human', 'Unknown', 'Inconnu'],
 		'ui.editor.videoEffectGlow': ['human', VIDEO_EFFECT_COPY_BY_LOCALE.en.videoEffectGlow, 'Alias non enregistré'],

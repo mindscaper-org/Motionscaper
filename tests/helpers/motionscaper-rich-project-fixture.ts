@@ -13,7 +13,7 @@ export const linear = (first: number, last: number) => ({
 });
 export const scalar = (first: number, last: number) => ({ ...motionScalar(first), curve: linear(first, last) });
 const rectangle = (x: number) => ({ closed: true, vertices: [[x, 0], [x + 8, 0], [x + 8, 8], [x, 8]].map(point => ({
-	point: [point[0]!, point[1]!] as const, inTangent: [0, 0] as const, outTangent: [0, 0] as const,
+	point: [point[0], point[1]] as const, inTangent: [0, 0] as const, outTangent: [0, 0] as const,
 })) });
 const path: MotionPathProperty = { kind: 'path', value: rectangle(0), expression: null,
 	keyframes: [{ position: rational(0), value: rectangle(0) }, { position: rational(30), value: rectangle(4) }], segments: ['linear'] };
@@ -59,7 +59,7 @@ export function richMotionProjectFixture() {
 		if (content.kind === 'precomp') return { ...layer, sourceStart: rational(1), timeScale: rational(-1, 2), timeRemap: scalar(2, 3) };
 		return layer;
 	});
-	const child = { ...project.compositions[0]!, id: 'child', name: '24 fps child', frameRate: rational(24), layers: [] };
+	const child = { ...project.compositions[0], id: 'child', name: '24 fps child', frameRate: rational(24), layers: [] };
 	return { bodies, project: normalizeMotionscaperProject({ ...project, assets: ['footage', 'image', 'audio', 'font'].map(kind => asset(kind as Parameters<typeof asset>[0])),
 		compositions: [{ ...project.compositions[0]!, layers, audio: [{ id: 'audio-placement', assetId: 'audio', startFrame: rational(0),
 			inFrame: rational(0), outFrame: rational(300), sourceStart: rational(1, 4), timeScale: rational(1), enabled: true, gain: scalar(0.5, 1) }] }, child] }) };

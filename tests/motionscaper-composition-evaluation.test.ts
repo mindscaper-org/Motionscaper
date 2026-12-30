@@ -21,10 +21,10 @@ test('M03 the same exact frame and transform result follows sequential or arbitr
 	const compiled = compileMotionscaperProject({ ...project, compositions: [{ ...project.compositions[0], layers: [child, parent] }] });
 	const middle = compiled.evaluate({ compositionId: 'main', time: r(1, 2) });
 	assert.equal(middle.layers.length, 1);
-	assert.equal(middle.layers[0]!.state.id, 'child');
-	assert.equal(middle.layers[0]!.worldMatrix[12], 150);
-	assert.equal(middle.layers[0]!.worldMatrix[13], 50);
-	assert.equal(middle.layers[0]!.state.transform.opacity, 0.5);
+	assert.equal(middle.layers[0].state.id, 'child');
+	assert.equal(middle.layers[0].worldMatrix[12], 150);
+	assert.equal(middle.layers[0].worldMatrix[13], 50);
+	assert.equal(middle.layers[0].state.transform.opacity, 0.5);
 	assert.deepEqual(middle.frame, r(15));
 	assert.deepEqual(middle.samplePosition, r(24000));
 	for (const numerator of [29, 0, 12, 25, 5]) compiled.evaluate({ compositionId: 'main', time: r(numerator, 30) });
@@ -33,25 +33,25 @@ test('M03 the same exact frame and transform result follows sequential or arbitr
 
 test('M03 isolated precompositions retain exact mixed-rate timing and reverse or held source time', () => {
 	const project = empty();
-	const childComp = { ...project.compositions[0]!, id: 'child', frameRate: r(24), layers: [layer('visual')] };
+	const childComp = { ...project.compositions[0], id: 'child', frameRate: r(24), layers: [layer('visual')] };
 	const precomp = { ...createMotionLayer({ id: 'nested', name: 'Nested', durationFrames: 300, content: { kind: 'precomp', compositionId: 'child' } }),
 		startFrame: r(15), inFrame: r(15), sourceStart: r(3), timeScale: r(-1) };
 	const compiled = compileMotionscaperProject({ ...project, compositions: [{ ...project.compositions[0], layers: [precomp] }, childComp] });
 	const frame = compiled.evaluate({ compositionId: 'main', time: r(1) });
-	assert.deepEqual(frame.layers[0]!.sourceTime, r(5, 2));
-	assert.deepEqual(frame.layers[0]!.precomposition!.frame, r(60));
-	assert.deepEqual(frame.layers[0]!.precomposition!.samplePosition, r(120000));
+	assert.deepEqual(frame.layers[0].sourceTime, r(5, 2));
+	assert.deepEqual(frame.layers[0].precomposition!.frame, r(60));
+	assert.deepEqual(frame.layers[0].precomposition!.samplePosition, r(120000));
 	const held = compileMotionscaperProject({ ...project, compositions: [{ ...project.compositions[0], layers: [{ ...precomp, timeScale: r(0) }] }, childComp] });
-	assert.deepEqual(held.evaluate({ compositionId: 'main', time: r(2) }).layers[0]!.precomposition!.frame, r(72));
+	assert.deepEqual(held.evaluate({ compositionId: 'main', time: r(2) }).layers[0].precomposition!.frame, r(72));
 });
 
 test('M03 animated scalar remapping determines source time before nested evaluation', () => {
 	const project = empty();
-	const child = { ...project.compositions[0]!, id: 'child', frameRate: r(24), layers: [] };
+	const child = { ...project.compositions[0], id: 'child', frameRate: r(24), layers: [] };
 	const precomp = { ...createMotionLayer({ id: 'pre', name: 'Pre', durationFrames: 300, content: { kind: 'precomp', compositionId: 'child' } }), timeRemap: { ...motionScalar(0), curve: curve(2, 4) } };
 	const evaluated = compileMotionscaperProject({ ...project, compositions: [{ ...project.compositions[0], layers: [precomp] }, child] }).evaluate({ compositionId: 'main', time: r(1, 2) });
-	assert.deepEqual(evaluated.layers[0]!.sourceTime, r(3));
-	assert.deepEqual(evaluated.layers[0]!.precomposition!.frame, r(72));
+	assert.deepEqual(evaluated.layers[0].sourceTime, r(3));
+	assert.deepEqual(evaluated.layers[0].precomposition!.frame, r(72));
 });
 
 test('M03 scalar, vector, color and compatible path properties evaluate their authored curves', () => {
@@ -72,7 +72,7 @@ test('M03 renderer consumption must account for ordered effects and every author
 	const first = { ...layer('visual'), effects: [{ id: 'blur', type: 'gaussian-blur', enabled: true, parameters: [{ id: 'radius', value: motionScalar(2) }] },
 		{ id: 'glow', type: 'glow', enabled: true, parameters: [] }] };
 	const frame = compileMotionscaperProject({ ...project, compositions: [{ ...project.compositions[0], layers: [first] }] }).evaluate({ compositionId: 'main', time: r(0) });
-	assert.deepEqual(frame.layers[0]!.operations.filter((operation) => operation.kind === 'effect').map((operation) => operation.sourceId), ['blur', 'glow']);
+	assert.deepEqual(frame.layers[0].operations.filter((operation) => operation.kind === 'effect').map((operation) => operation.sourceId), ['blur', 'glow']);
 	assert.throws(() => assertMotionFrameConsumed(frame, []), /omitted/iu);
 	assert.doesNotThrow(() => assertMotionFrameConsumed(frame, frame.requiredOperationIds));
 	assert.throws(() => assertMotionFrameConsumed(frame, [...frame.requiredOperationIds, 'unrequested']), /unrequested/iu);
@@ -94,7 +94,7 @@ test('M03 outside a composition range is transparent and media availability is e
 	const video = createMotionLayer({ id: 'video', name: 'Video', durationFrames: 300, content: { kind: 'footage', assetId: 'video', audioEnabled: true, audioGain: motionScalar(1) } });
 	const compiled = compileMotionscaperProject({ ...project, assets: [asset], compositions: [{ ...project.compositions[0], background: [1, 1, 1, 1], layers: [video] }] });
 	const frame = compiled.evaluate({ compositionId: 'main', time: r(2) });
-	assert.equal(frame.layers[0]!.sourceAvailable, false);
+	assert.equal(frame.layers[0].sourceAvailable, false);
 	assert.deepEqual(frame.audio, []);
 	assert.deepEqual(compiled.evaluate({ compositionId: 'main', time: r(-1) }).background, [0, 0, 0, 0]);
 	assert.deepEqual(compiled.evaluate({ compositionId: 'main', time: r(10) }).layers, []);
@@ -109,6 +109,6 @@ test('M03 audio placement and fractional frame rates retain exact synchronizatio
 	const frame = compiled.evaluate({ compositionId: 'main', time: r(1001, 60000) });
 	assert.deepEqual(frame.frame, r(1, 2));
 	assert.deepEqual(frame.samplePosition, r(4004, 5));
-	assert.deepEqual(frame.audio[0]!.sourceTime, r(121001, 60000));
-	assert.equal(frame.audio[0]!.gain, 0.5);
+	assert.deepEqual(frame.audio[0].sourceTime, r(121001, 60000));
+	assert.equal(frame.audio[0].gain, 0.5);
 });

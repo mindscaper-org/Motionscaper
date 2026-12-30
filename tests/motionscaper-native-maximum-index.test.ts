@@ -15,14 +15,14 @@ import { createMotionscaperDeliveryAuthority } from '../desktop/motionscaper-del
 const fixture = () => createMotionMaximumIndexFixture();
 
 test('maximum native index fixture authors 32,768 animated pictures and explicit retained-source resets', () => {
-	const { revision, bodies } = fixture(), composition = revision.project.compositions[0]!;
+	const { revision, bodies } = fixture(), composition = revision.project.compositions[0];
 	assert.equal(MOTION_PRORES_DELIVERY_PROFILE.maximumFrames, 32768);
 	assert.equal(composition.durationFrames, 32769, 'The same public project also exposes the first refused range.');
 	assert.deepEqual([composition.width, composition.height, composition.frameRate], [16, 16, { num: 30, den: 1 }]);
 	assert.equal(bodies.size, 1); assert.equal(bodies.get('sound')!.length, 7_680_044);
 	assert.equal(composition.audio.length, 28);
 	for (let index = 0; index < composition.audio.length; index++) {
-		const placement = composition.audio[index]!;
+		const placement = composition.audio[index];
 		assert.deepEqual(placement.startFrame, { num: index * 1200, den: 1 });
 		assert.deepEqual(placement.inFrame, { num: index * 1200, den: 1 });
 		assert.deepEqual(placement.outFrame, { num: Math.min((index + 1) * 1200, 32769), den: 1 });
@@ -74,7 +74,7 @@ test('independent maximum-index linear pixels match actual production rasterizat
 		const output = await renderMotionCompositionFrame(evaluator.evaluate({ compositionId: 'main', time: { num: frame, den: 30 } }), { rasterizer });
 		for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
 			const expected = motionMaximumIndexPixel(frame, x, y), offset = (y * 16 + x) * 4;
-			for (let c = 0; c < 4; c++) assert.ok(Math.abs(output.pixels[offset + c]! - expected[c]!) < 1e-7);
+			for (let c = 0; c < 4; c++) assert.ok(Math.abs(output.pixels[offset + c] - expected[c]) < 1e-7);
 		}
 		images.push(output.pixels);
 	}

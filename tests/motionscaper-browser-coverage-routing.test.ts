@@ -11,7 +11,7 @@ import { extractJob } from './helpers/workflow-jobs.js';
 test('standard browser preparation builds every required product before validating sites', async () => {
 	const value = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')) as { scripts: Record<string, string> };
 	assert.equal(value.scripts['pretest:browser'], 'npm run build && npm run build:browser:framescaper && npm run build:browser:lightscaper && npm run build:browser:motionscaper && npm run prepare:browser:products');
-	assert.ok(value.scripts['desktop:nightly-tests:dist']!.startsWith(`${value.scripts['pretest:browser']} && npm run pretest:browser:dual-origin`));
+	assert.ok(value.scripts['desktop:nightly-tests:dist'].startsWith(`${value.scripts['pretest:browser']} && npm run pretest:browser:dual-origin`));
 });
 
 test('Motion linked browser coverage names its actual built origins and checkout source maps', async () => {

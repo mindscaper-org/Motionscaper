@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { motionWorkAreaOutputFrames } from '../src/common/editor/motion-work-area-output.ts';
 import { createMotionscaperProject } from '../src/motionscaper/editor-project.ts';
-const composition = createMotionscaperProject({ id: 'p', title: 'Work area', compositionId: 'c', durationFrames: 60 }).compositions[0]!;
+const composition = createMotionscaperProject({ id: 'p', title: 'Work area', compositionId: 'c', durationFrames: 60 }).compositions[0];
 test('M06 delivery samples precisely the integer frames contained in an exact half-open work area', () => {
 	assert.deepEqual(motionWorkAreaOutputFrames(composition), { firstFrame: 0, endFrame: 60 });
 	const authored = { ...composition, workArea: { startFrame: { num: 3, den: 2 }, endFrame: { num: 13, den: 4 } } };

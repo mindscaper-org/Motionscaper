@@ -42,16 +42,16 @@ for (const target of ['win-x64', 'win-arm64'] as const) {
 				'  file(APPEND "${CMAKE_CURRENT_LIST_DIR}/observed.txt" "${name}=${${name}}\\n")',
 				'endforeach()',
 			].join('\n'));
-			const definitions = plan.commands[0]!.args.filter(argument => argument.startsWith('-D'));
+			const definitions = plan.commands[0].args.filter(argument => argument.startsWith('-D'));
 			const run = spawnSync(cmake, [...definitions, '-P', script], {
 				cwd: directory, encoding: 'utf8', timeout: 20_000, maxBuffer: 64 * 1024, windowsHide: true,
 			});
 			assert.ifError(run.error); assert.equal(run.signal, null); assert.equal(run.status, 0, run.stderr);
 			assert.deepEqual(readFileSync(join(directory, 'observed.txt'), 'utf8').trimEnd().split(/\r?\n/u),
 				Object.entries(expected).map(([name, value]) => `${name}=${value}`));
-			assert.equal(plan.commands[0]!.executable, input.tools.cmake);
-			assert.equal(plan.commands[0]!.cwd, input.repositoryRoot);
-			assert.equal(plan.commands[1]!.args[1], 'C:\\owned output\\reference-build');
+			assert.equal(plan.commands[0].executable, input.tools.cmake);
+			assert.equal(plan.commands[0].cwd, input.repositoryRoot);
+			assert.equal(plan.commands[1].args[1], 'C:\\owned output\\reference-build');
 			assert.equal(plan.decoder, 'C:\\owned output\\motion-reference-decoder.exe');
 			assert.equal(plan.compileBudgetMs, 60_000);
 		} finally { rmSync(directory, { recursive: true, force: true }); }

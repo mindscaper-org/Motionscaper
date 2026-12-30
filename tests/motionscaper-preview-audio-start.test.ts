@@ -47,15 +47,15 @@ test('Motion preview keeps video on the primed audio clock and ends the whole ra
 	const priorContext = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'getContext');
 	Object.defineProperty(ReactTestElement.prototype, 'getContext', { configurable: true, value: () => ({ putImageData() {} }) });
 	const { createRoot } = await import('react-dom/client'); const root = createRoot(dom.container as unknown as Element);
-	const button = () => dom.one('.motionscaper-preview-controls').querySelectorAll('button')[0]!;
+	const button = () => dom.one('.motionscaper-preview-controls').querySelectorAll('button')[0];
 	const wait = async (condition: () => boolean) => { for (let i = 0; i < 100 && !condition(); i++) await act(turn); assert.equal(condition(), true, dom.container.textContent); };
 	try {
 		await act(async () => root.render(React.createElement(MotionPreviewDialog, { copy: motionscaperCopy('en'), project, store: { readAsset: () => Promise.resolve(new Blob([new Uint8Array(bytes)])) }, onClose() {} })));
 		await wait(() => !button().hasAttribute('disabled'));
-		await act(async () => { reactProps(button()).onClick!(); }); await wait(() => scheduled.length === 2);
+		await act(async () => { reactProps(button()).onClick(); }); await wait(() => scheduled.length === 2);
 		await act(turn);
 		const frameAfterPriming = dom.one('canvas').dataset.motionFrame;
-		time = scheduled[0]!.when + 1;
+		time = scheduled[0].when + 1;
 		await act(async () => { for (const item of scheduled) item.ended?.(); t.mock.timers.tick(40); await turn(); });
 		assert.deepEqual({ frameAfterPriming, buttonAfterEnd: button().textContent }, { frameAfterPriming: '10', buttonAfterEnd: motionscaperCopy('en').motionscaperPlay },
 			'Video must catch up to350ms of elapsed audio and complete its full range when the final PCM sample ends.');

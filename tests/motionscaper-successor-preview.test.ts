@@ -44,7 +44,7 @@ test('successor preview renders the actual Frame exact composition graph at save
 		assert.equal(Reflect.get(cpuFrame, 'encoding'), 'srgb');
 		assert.equal(cpuFrame.width, 4); assert.equal(cpuFrame.height, 2); assert.deepEqual(cpuFrame.pixels, firstPixels);
 		assert.equal(first.frame.layers.flatMap(layer => layer.entries).some(entry => entry.sourceId === 'linked'), true);
-		assert.ok(firstPixels[0]! > 100); assert.equal(firstPixels[3], 255);
+		assert.ok(firstPixels[0] > 100); assert.equal(firstPixels[3], 255);
 		await session.renderExact({ timelineSample: 4000, mediaLayers: [] }); assert.notDeepEqual(written, firstPixels); assert.equal(written[0], 0);
 		await session.renderExact({ timelineSample: 0, mediaLayers: [] }); assert.deepEqual(written, firstPixels); assert.equal(releases, 2);
 	} finally { session.dispose(); }

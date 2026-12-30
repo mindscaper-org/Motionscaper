@@ -19,13 +19,13 @@ test('Motion AE paths preserve closed vertices and vertex-relative handles in bo
 	assert.equal(imported.status, 'editable'); assert.deepEqual(imported.property, path); assert.equal(imported.quantizedClock, false);
 });
 test('Motion AE paths rebase local frame keys to composition seconds and retain hold/linear topology', () => {
-	const next = { ...value, vertices: value.vertices.map(vertex => ({ ...vertex, point: [vertex.point[0]! + 8, vertex.point[1]!] })) };
+	const next = { ...value, vertices: value.vertices.map(vertex => ({ ...vertex, point: [vertex.point[0] + 8, vertex.point[1]] })) };
 	const animated = motionPropertyOfKind({ ...path, keyframes: [{ position: { num: 0, den: 1 }, value }, { position: { num: 24, den: 1 }, value: next }], segments: ['hold'] }, 'path');
 	const exported = exportMotionAePath(animated, { ...options, startFrame: { num: 12, den: 1 } });
 	assert.deepEqual(exported.property.keys.map(key => key.time), [0.5, 1.5]);
 	const imported = convertMotionAePath(exported.property, rate).property!;
 	assert.deepEqual(imported.keyframes.map(key => key.position), [{ num: 12, den: 1 }, { num: 36, den: 1 }]); assert.deepEqual(imported.segments, ['hold']);
-	assert.deepEqual(imported.keyframes[1]!.value, animated.keyframes[1]!.value);
+	assert.deepEqual(imported.keyframes[1].value, animated.keyframes[1].value);
 });
 test('Motion AE paths refuse expression execution, temporal Bezier guesses and topology changes', () => {
 	const exported = exportMotionAePath(path, options).property;

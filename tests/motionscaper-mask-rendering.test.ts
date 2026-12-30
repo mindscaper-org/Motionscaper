@@ -21,7 +21,7 @@ const evaluate = (masks: readonly MotionMask[], position: readonly [number, numb
 	const layer = createMotionLayer({ id: 'solid', name: 'Solid', durationFrames: 300, content: { kind: 'solid', color: motionColor([1, 0, 0, 0.5]), size: motionVector([16, 16]) } });
 	return compileMotionscaperProject({ ...project, compositions: [{ ...project.compositions[0], layers: [{ ...layer, masks, transform: { ...layer.transform, position: motionVector(position) } }] }] }).evaluate({ compositionId: 'main', time });
 };
-const alpha = (surface: MotionSurface, x: number, y = 8) => surface.pixels[(y * surface.width + x) * 4 + 3]!;
+const alpha = (surface: MotionSurface, x: number, y = 8) => surface.pixels[(y * surface.width + x) * 4 + 3];
 const render = (masks: readonly MotionMask[], position?: readonly [number, number, number]) => renderMotionCompositionFrame(evaluate(masks, position), { rasterizer: rasterizer() });
 
 test('masks apply premultiplied coverage before world transform and consume their declared operations', async () => {
@@ -68,7 +68,7 @@ test('mask parameter and working-memory refusal precede any raster allocation', 
 
 test('mask animation uses the evaluator time and mask processing preserves borrowed local source pixels', async () => {
 	const animated = mask({ opacity: { ...motionScalar(0), curve: { anchors: [{ position: { num: 0, den: 1 }, value: 0 }, { position: { num: 30, den: 1 }, value: 1 }], segments: [{ kind: 'linear' }] } } });
-	const frame = evaluate([animated], [0, 0, 0], 0.5); const layer = frame.layers[0]!;
+	const frame = evaluate([animated], [0, 0, 0], 0.5); const layer = frame.layers[0];
 	const raster = rasterizer(); const original = await raster.rasterizeSource(layer, frame); const saved = original.surface.pixels.slice();
 	const masked = await applyMotionMasks(original, layer.state.masks, raster);
 	assert.equal(alpha(masked.surface, 7), 0.25); assert.deepEqual(original.surface.pixels, saved);
@@ -89,10 +89,10 @@ test('mask admission refuses unavailable local renderers and incomplete coverage
 	const frame = evaluate([mask()]); const raster = rasterizer(); let allocations = 0;
 	await assert.rejects(renderMotionCompositionFrame(frame, { rasterizer: { async rasterize() { allocations++; throw new Error('Must not allocate.'); } } }), /local-source renderer/u);
 	assert.equal(allocations, 0);
-	const local = await raster.rasterizeSource(frame.layers[0]!, frame);
-	await assert.rejects(applyMotionMasks(local, frame.layers[0]!.state.masks, { estimateMaskWorkingBytes: () => 1024, async rasterizeMask() { /* Leaves the caller-owned scratch untouched. */ } }), /incomplete coverage/u);
+	const local = await raster.rasterizeSource(frame.layers[0], frame);
+	await assert.rejects(applyMotionMasks(local, frame.layers[0].state.masks, { estimateMaskWorkingBytes: () => 1024, async rasterizeMask() { /* Leaves the caller-owned scratch untouched. */ } }), /incomplete coverage/u);
 	const controller = new AbortController(); let calls = 0;
-	await assert.rejects(applyMotionMasks(local, [...frame.layers[0]!.state.masks, { ...frame.layers[0]!.state.masks[0]!, id: 'second' }], {
+	await assert.rejects(applyMotionMasks(local, [...frame.layers[0].state.masks, { ...frame.layers[0].state.masks[0], id: 'second' }], {
 		estimateMaskWorkingBytes: () => 1024, async rasterizeMask(_mask, target) { calls++; target.coverage.fill(1); controller.abort(); },
 	}, controller.signal), { name: 'AbortError' });
 	assert.equal(calls, 1);

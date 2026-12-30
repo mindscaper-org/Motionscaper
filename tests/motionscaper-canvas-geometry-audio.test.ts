@@ -24,7 +24,7 @@ async function fixture() {
 	const position = {
 		...motionVector([0, 0, 0]), expression: { source: '[audioAmplitude("sound", time, 0.02), 0, 0]', enabled: true, references: [] },
 	};
-	const composition = { ...initial.compositions[0]!, layers: [{ ...layer, transform: { ...layer.transform, position } }] };
+	const composition = { ...initial.compositions[0], layers: [{ ...layer, transform: { ...layer.transform, position } }] };
 	const project = { ...initial, assets: [asset], compositions: [composition, { ...composition, id: 'second', name: 'Second' }] };
 	return {
 		asset,
@@ -81,7 +81,7 @@ test('audio-driven Canvas keeps one verified source through frame and compositio
 			assert.equal(result.error, null);
 			assert.ok(result.scene && result.preparedAudio);
 			assert.deepEqual(result.scene, motionscaperCanvasScene({ ...query, expression: { preparedAudio: result.preparedAudio } }));
-			anchors.push(result.scene.layers[0]!.anchor[0]);
+			anchors.push(result.scene.layers[0].anchor[0]);
 		}
 		assert.deepEqual(anchors, [0.19730719704279115, 0.2921128992053611, 0.2840449727228668, 0.28444993146266456, 0.2921128992053611]);
 		assert.equal(reads, 1);

@@ -21,7 +21,7 @@ test('pinned AE 2026 binary/XML pair imports the same native identities, text an
 		assert.equal(readAepText(text)?.runs[0]?.text, 'A'); assert.equal(readAepText(text)?.runs[0]?.font, 'TimesNewRomanPSMT');
 		let id = 0; const service = createNativeAepImportService({ begin() { throw new Error('Review must not publish.'); }, allocateId: () => `corpus-${String(++id)}` });
 		const prepared = await service.prepare({ file: new Blob([bytes]), name });
-		assert.deepEqual(prepared.fonts, ['TimesNewRomanPSMT']); assert.equal(prepared.project.compositions[0]!.width, 1920);
+		assert.deepEqual(prepared.fonts, ['TimesNewRomanPSMT']); assert.equal(prepared.project.compositions[0].width, 1920);
 		assert.equal(prepared.project.compositions.flatMap(comp => comp.layers).filter(layer => layer.kind === 'solid').length, 5);
 	}
 	assert.deepEqual(documents[0], documents[1]);
@@ -32,6 +32,6 @@ test('native text maps authored characters to an explicit retained font and repo
 		source: { kind: 'attachment', id: 'original', name: 'Source.aep', mimeType: 'application/vnd.adobe.aftereffects.project', byteLength: bytes.length, sha256, storageKey: `motion-sha256:${sha256}` },
 		fonts: [{ postScriptName: 'TimesNewRomanPSMT', asset: { kind: 'font', id: 'font', name: 'Explicit choice', family: 'Fixture', style: 'Regular', mimeType: 'font/ttf', byteLength: 12, sha256: '0'.repeat(64), storageKey: `motion-sha256:${'0'.repeat(64)}` } }] });
 	const layer = project.compositions.flatMap(comp => comp.layers).find(layer => layer.kind === 'text'); assert.ok(layer); if (layer.kind !== 'text') return;
-	assert.equal(layer.document.runs[0]!.text, 'A'); assert.equal(layer.document.runs[0]!.fontAssetId, 'font'); assert.equal(layer.document.runs[0]!.fontSize.value, 100);
+	assert.equal(layer.document.runs[0].text, 'A'); assert.equal(layer.document.runs[0].fontAssetId, 'font'); assert.equal(layer.document.runs[0].fontSize.value, 100);
 	assert.ok(project.nativeImport!.report.some(row => row.code === 'text-layout')); assert.ok(project.nativeImport!.report.some(row => row.code === 'editable-text'));
 });

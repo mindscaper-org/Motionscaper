@@ -13,7 +13,7 @@ import type { MotionLayer } from '../src/common/editor/motion-composition.ts';
 const kit = await CanvasKitInit();
 const rasterizer = createCanvasKitMotionRasterizer(kit, { assets: [], fallbackFonts: [], async loadAsset() { throw new Error('No assets.'); } });
 const project = createMotionscaperProject({ id: 'depth', title: 'Depth', compositionId: 'main', width: 32, height: 32 });
-const solid = (id: string, color: readonly [number, number, number, number]): MotionLayer => createMotionLayer({ id, name: id, durationFrames: 300,
+const solid = (id: string, color: readonly [number, number, number, number]) => createMotionLayer({ id, name: id, durationFrames: 300,
 	content: { kind: 'solid', size: motionVector([32, 32]), color: motionColor(color) } });
 const plane = (layer: MotionLayer, z = 0, rotationY = 0): MotionLayer => ({ ...layer, is3D: true, transform: { ...layer.transform,
 	anchor: motionVector([16, 16, 0]), position: motionVector([16, 16, z]), rotation: motionVector([0, rotationY, 0]) } });
@@ -24,7 +24,7 @@ const camera = (): MotionLayer => {
 };
 const frame = (layers: readonly MotionLayer[]) => compileMotionscaperProject({ ...project, compositions: [{ ...project.compositions[0], layers }] }).evaluate({ compositionId: 'main', time: 0 });
 const pixel = (surface: Awaited<ReturnType<typeof renderMotionCompositionFrame>>, x: number, y = 16) => [...surface.pixels.subarray((y * surface.width + x) * 4, (y * surface.width + x) * 4 + 4)];
-const near = (actual: readonly number[], expected: readonly number[]) => actual.forEach((value, index) => assert.ok(Math.abs(value - expected[index]!) < 1e-6, `${actual} differs from ${expected}`));
+const near = (actual: readonly number[], expected: readonly number[]) => actual.forEach((value, index) => assert.ok(Math.abs(value - expected[index]) < 1e-6, `${actual} differs from ${expected}`));
 
 test('3D z=0 planes retain the 2D pixel grid, local masks, expanded effects and consumption ledger', async () => {
 	const red: MotionLayer = { ...solid('red', [1, 0, 0, 0.5]), masks: [{ id: 'half', path: motionRectanglePath({ x: 0, y: 0, width: 16, height: 32 }), operation: 'add',
@@ -59,7 +59,7 @@ test('projected mattes use composition coordinates without painting and preserve
 
 test('3D precompositions retain isolated child output and parent transforms', async () => {
 	const parent = createMotionLayer({ id: 'parent', name: 'Parent', durationFrames: 300, content: { kind: 'null' } });
-	const child = { ...project.compositions[0]!, id: 'child', layers: [solid('child-red', [1, 0, 0, 0.5]), solid('child-green', [0, 1, 0, 0.5])] };
+	const child = { ...project.compositions[0], id: 'child', layers: [solid('child-red', [1, 0, 0, 0.5]), solid('child-green', [0, 1, 0, 0.5])] };
 	const precomp = plane(createMotionLayer({ id: 'precomp', name: 'Nested', durationFrames: 300, content: { kind: 'precomp', compositionId: 'child' } }));
 	const evaluator = compileMotionscaperProject({ ...project, compositions: [{ ...project.compositions[0], layers: [{ ...precomp, parentId: 'parent' },
 		{ ...parent, is3D: true, transform: { ...parent.transform, position: motionVector([0, 0, 32]) } }] }, child] });
@@ -86,7 +86,7 @@ test('3D capability, singular transforms, excessive ray work and memory refuse b
 	await assert.rejects(renderMotionCompositionFrame(frame([red]), { rasterizer: { rasterize: rasterizer.rasterize }, compositor }), /local.*3D|3D.*local/u);
 	await assert.rejects(renderMotionCompositionFrame(frame([{ ...red, transform: { ...red.transform, scale: motionVector([0, 1, 1]) } }]), { rasterizer, compositor }), /singular/u);
 	await assert.rejects(renderMotionCompositionFrame(frame([red]), { rasterizer, compositor, maximumWorkingBytes: 128 }), /budget/u);
-	const oversized = { ...frame([red]), width: 4096, height: 4096, layers: Array.from({ length: 5 }, () => frame([red]).layers[0]!) };
+	const oversized = { ...frame([red]), width: 4096, height: 4096, layers: Array.from({ length: 5 }, () => frame([red]).layers[0]) };
 	await assert.rejects(renderMotionCompositionFrame(oversized, { rasterizer, compositor }), /ray.*budget/u); assert.equal(allocations, 0);
 });
 

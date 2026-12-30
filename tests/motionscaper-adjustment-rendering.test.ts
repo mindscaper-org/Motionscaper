@@ -19,8 +19,8 @@ if (adjustmentBase.kind !== 'adjustment') throw new Error('Unexpected adjustment
 const adjustment = { ...adjustmentBase,
 	effects: [{ id: 'brighten', type: 'color-adjust', enabled: true, parameters: [{ id: 'brightness', value: motionScalar(0.1) }] }] };
 const evaluate = (layers: readonly MotionLayer[]) => compileMotionscaperProject({ ...project, compositions: [{ ...project.compositions[0], layers }] }).evaluate({ compositionId: 'main', time: 0 });
-const pixel = (surface: Awaited<ReturnType<typeof renderMotionCompositionFrame>>, x: number = 8) => [...surface.pixels.subarray((8 * 32 + x) * 4, (8 * 32 + x) * 4 + 4)];
-const near = (actual: readonly number[], expected: readonly number[]) => actual.forEach((v, i) => assert.ok(Math.abs(v - expected[i]!) < 1e-6, `${actual.join(',')} versus ${expected.join(',')}`));
+const pixel = (surface: Awaited<ReturnType<typeof renderMotionCompositionFrame>>, x = 8) => [...surface.pixels.subarray((8 * 32 + x) * 4, (8 * 32 + x) * 4 + 4)];
+const near = (actual: readonly number[], expected: readonly number[]) => actual.forEach((v, i) => assert.ok(Math.abs(v - expected[i]) < 1e-6, `${actual.join(',')} versus ${expected.join(',')}`));
 
 test('adjustments filter the already-composited backdrop once and consume their ordered ledger', async () => {
 	const frame = evaluate([adjustment, red, blue]); const result = await renderMotionCompositionFrame(frame, { rasterizer: rasterizer() });

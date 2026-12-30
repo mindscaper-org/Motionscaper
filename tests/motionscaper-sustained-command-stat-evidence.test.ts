@@ -41,7 +41,7 @@ for (const [label, text] of [['negative group', stat('-1', '1')], ['non-numeric 
 			assert.deepEqual(receipt.cleanupErrors, []); assert.deepEqual(receipt.survivingProcesses, []);
 			assert.ok(Array.isArray(receipt.statFailures), 'failure receipt must retain the actual unaccepted stat');
 			assert.ok(receipt.statFailures.length >= 1 && receipt.statFailures.length <= 16);
-			const record = receipt.statFailures[0]!;
+			const record = receipt.statFailures[0];
 			assert.equal(record.pid, pid); assert.equal(record.path, path);
 			assert.equal(record.utf8ByteLength, Buffer.byteLength(text));
 			assert.equal(record.sha256, createHash('sha256').update(text).digest('hex'));

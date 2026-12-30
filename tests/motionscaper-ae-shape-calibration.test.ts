@@ -56,10 +56,10 @@ test('Motion AE calibration rollback removes only its new composition and preser
 	assert.throws(() => prepareMotionAeShapeCalibration(broken.host), /No Shape constructor.*owned remove failed/u);
 });
 
-async function script(capture: boolean): Promise<string> {
+async function script(capture: boolean) {
 	const root = new URL('../src/motionscaper/ae-bridge/', import.meta.url);
 	const entry = await readFile(new URL(capture ? 'Motionscaper-Capture-Shape-Profile.jsx.txt' : 'Motionscaper-Prepare-Shape-Profile.jsx.txt', root), 'utf8'), result: string[] = [];
-	for (const line of entry.split('\n')) { const include = /^#include "([A-Za-z0-9.-]+)"$/u.exec(line); if (include) result.push(await readFile(new URL(include[1]!, root), 'utf8')); else if (!line.startsWith('#target ')) result.push(line); }
+	for (const line of entry.split('\n')) { const include = /^#include "([A-Za-z0-9.-]+)"$/u.exec(line); if (include) result.push(await readFile(new URL(include[1], root), 'utf8')); else if (!line.startsWith('#target ')) result.push(line); }
 	return result.join('\n');
 }
 test('Motion AE readable calibration scripts require separate review, refuse overwrite and preserve only bounded profile data', async () => {

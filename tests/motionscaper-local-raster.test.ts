@@ -20,11 +20,11 @@ const rasterizer = () => createCanvasKitMotionRasterizer(kit, { assets: [], fall
 test('local source pixels precede authored world transforms and retain intrinsic solid dimensions', async () => {
 	const base = createMotionLayer({ id: 'solid', name: 'Solid', durationFrames: 300, content: { kind: 'solid', color: motionColor([0.5, 0.25, 0, 0.5]), size: motionVector([8, 6]) } });
 	const frame = evaluate({ ...base, transform: { ...base.transform, position: motionVector([20, 30, 0]) } });
-	const raster = rasterizer(); const local = await raster.rasterizeSource(frame.layers[0]!, frame);
+	const raster = rasterizer(); const local = await raster.rasterizeSource(frame.layers[0], frame);
 	assert.deepEqual([local.surface.width, local.surface.height, local.origin], [8, 6, [0, 0]]);
 	assert.deepEqual([...local.surface.pixels.subarray(0, 4)], [0.25, 0.125, 0, 0.5]);
-	const transformed = transformMotionSurface(local.surface, 64, 64, motionSourceWorldMatrix(frame.layers[0]!.worldMatrix, local.origin));
-	assert.deepEqual(transformed.pixels, (await raster.rasterize(frame.layers[0]!, frame)).pixels);
+	const transformed = transformMotionSurface(local.surface, 64, 64, motionSourceWorldMatrix(frame.layers[0].worldMatrix, local.origin));
+	assert.deepEqual(transformed.pixels, (await raster.rasterize(frame.layers[0], frame)).pixels);
 });
 
 test('negative vector coordinates retain their source origin and survive later translation into the composition', async () => {
@@ -32,18 +32,18 @@ test('negative vector coordinates retain their source origin and survive later t
 		{ id: 'rectangle', path: motionRectanglePath({ x: -12, y: 8, width: 4, height: 4 }), fill: motionColor([1, 0, 0, 1]), stroke: null },
 	] } });
 	const frame = evaluate({ ...base, transform: { ...base.transform, position: motionVector([20, 0, 0]) } });
-	const raster = rasterizer(); const local = await raster.rasterizeSource(frame.layers[0]!, frame);
+	const raster = rasterizer(); const local = await raster.rasterizeSource(frame.layers[0], frame);
 	assert.deepEqual([local.surface.width, local.surface.height, local.origin], [4, 4, [-12, 8]]);
-	const transformed = transformMotionSurface(local.surface, 64, 64, motionSourceWorldMatrix(frame.layers[0]!.worldMatrix, local.origin));
-	assert.deepEqual(transformed.pixels, (await raster.rasterize(frame.layers[0]!, frame)).pixels);
+	const transformed = transformMotionSurface(local.surface, 64, 64, motionSourceWorldMatrix(frame.layers[0].worldMatrix, local.origin));
+	assert.deepEqual(transformed.pixels, (await raster.rasterize(frame.layers[0], frame)).pixels);
 });
 
 test('source bounds include Bezier controls and miter coverage and reject oversized local surfaces before rasterization', () => {
 	const base = createMotionLayer({ id: 'shape', name: 'Shape', durationFrames: 300, content: { kind: 'shapes', shapes: [
 		{ id: 'rectangle', path: motionRectanglePath({ x: 0, y: 0, width: 8, height: 8 }), fill: motionColor([1, 0, 0, 1]), stroke: null },
 	] } });
-	const state = evaluate(base).layers[0]!.state; assert.equal(state.kind, 'shapes'); if (state.kind !== 'shapes') throw new Error('Bad fixture.');
-	const path = { ...state.shapes[0]!.path, vertices: state.shapes[0]!.path.vertices.map((vertex, index) => index === 0 ? { ...vertex, outTangent: [0, -20] as const } : vertex) };
+	const state = evaluate(base).layers[0].state; assert.equal(state.kind, 'shapes'); if (state.kind !== 'shapes') throw new Error('Bad fixture.');
+	const path = { ...state.shapes[0].path, vertices: state.shapes[0].path.vertices.map((vertex, index) => index === 0 ? { ...vertex, outTangent: [0, -20] as const } : vertex) };
 	const bounded = { ...state, shapes: [{ ...state.shapes[0]!, path, stroke: { color: [1, 1, 1, 1] as const, width: 4, lineCap: 'butt' as const, lineJoin: 'miter' as const } }] };
 	assert.deepEqual(motionLocalSourceBounds(bounded, new Map()), { origin: [-8, -28], width: 24, height: 44, empty: false });
 	assert.throws(() => motionLocalSourceBounds({ ...bounded, shapes: [{ ...bounded.shapes[0]!, path: { ...path, vertices: path.vertices.map((vertex, index) => index === 0 ? { ...vertex, outTangent: [100000, 100000] } : vertex) } }] }, new Map()), /surface|dimension/u);
@@ -54,7 +54,7 @@ test('shape working-byte admission computes one geometry plan per raster size es
 	const shape = createMotionLayer({ id: 'shapes', name: 'Shape', durationFrames: 300, content: { kind: 'shapes', shapes: Array.from({ length: 64 }, (_, index) => ({
 		id: `box-${index}`, path: motionRectanglePath({ x: index % 8, y: 0, width: 8, height: 8 }), fill: motionColor([1, 0, 0, 1]), stroke: null,
 	})), operators: [{ ...repeater, copies: motionScalar(16), transform: { ...repeater.transform, position: motionVector([2, 0]) } }] } });
-	const frame = evaluate(shape); const layer = frame.layers[0]!;
+	const frame = evaluate(shape); const layer = frame.layers[0];
 	if (layer.state.kind !== 'shapes') throw new Error('Bad fixture.');
 	let geometryPlans = 0;
 	const shapes = new Proxy(layer.state.shapes, { get(target, key, receiver) {

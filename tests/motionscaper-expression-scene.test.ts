@@ -19,8 +19,8 @@ test('M08 scene expressions bind composition time, layer-local clocks and refere
 		{ ...b, startFrame: r(3), transform: { ...b.transform, position: { ...motionVector([0, 0, 0]), expression: expression('reference("a") + valueAtTime("a", 0.75)', [{ id: 'a', layerId: 'a', propertyPath: 'transform.position' }]) } } },
 	] }] });
 	const at = (num: number, den = 1) => compiled.evaluate({ compositionId: 'main', time: r(num, den) });
-	assert.deepEqual(at(1).layers[0]!.state.transform.position, [1, 0.5, 15]);
-	assert.deepEqual(at(1).layers[1]!.state.transform.position, [1.75, 0.75, 22.5]);
+	assert.deepEqual(at(1).layers[0].state.transform.position, [1, 0.5, 15]);
+	assert.deepEqual(at(1).layers[1].state.transform.position, [1.75, 0.75, 22.5]);
 	const expected = at(1); for (const time of [2, 0, 3, 1]) at(time); assert.deepEqual(at(1), expected);
 });
 
@@ -34,15 +34,15 @@ test('M08 nested remapping and audio gains share expression clocks and canonical
 		{ ...project.compositions[0], id: 'child', frameRate: r(24), layers: [{ ...source, transform: { ...source.transform, opacity: { ...motionScalar(1), expression: expression('time / 10') } } }], audio: [placement] },
 	] });
 	const request = { compositionId: 'main', time: r(1) }; const frame = compiled.evaluate(request);
-	assert.deepEqual(frame.layers[0]!.sourceTime, r(2));
-	assert.equal(frame.layers[0]!.precomposition!.layers[0]!.state.transform.opacity, 0.2);
-	assert.equal(frame.layers[0]!.precomposition!.audio[0]!.gain, 1.7);
-	assert.equal(compiled.evaluateAudio(request)[0]!.gain, 1.7);
+	assert.deepEqual(frame.layers[0].sourceTime, r(2));
+	assert.equal(frame.layers[0].precomposition!.layers[0].state.transform.opacity, 0.2);
+	assert.equal(frame.layers[0].precomposition!.audio[0].gain, 1.7);
+	assert.equal(compiled.evaluateAudio(request)[0].gain, 1.7);
 });
 
 test('M08 valueAtTime samples the authored curve before its expression and loop modes use exact key spans', () => {
 	const project = base(); const source = layer('source');
-	const at = (sourceText: string, frame: number) => compileMotionscaperProject({ ...project, compositions: [{ ...project.compositions[0], layers: [{ ...source, transform: { ...source.transform, opacity: { ...motionScalar(0), curve, expression: expression(sourceText) } } }] }] }).evaluate({ compositionId: 'main', time: r(frame, 30) }).layers[0]!.state.transform.opacity;
+	const at = (sourceText: string, frame: number) => compileMotionscaperProject({ ...project, compositions: [{ ...project.compositions[0], layers: [{ ...source, transform: { ...source.transform, opacity: { ...motionScalar(0), curve, expression: expression(sourceText) } } }] }] }).evaluate({ compositionId: 'main', time: r(frame, 30) }).layers[0].state.transform.opacity;
 	assert.equal(at('valueAtTime(0.5) * 2', 50), 14);
 	assert.equal(at('loopOut("cycle")', 25), 7);
 	assert.equal(at('loopOut("pingpong")', 35), 7);
@@ -60,7 +60,7 @@ test('M08 saved invalid source stays editable while evaluation reports the exact
 		assert.ok(error instanceof Error); assert.equal(Reflect.get(error, 'compositionId'), 'main'); assert.equal(Reflect.get(error, 'layerId'), 'source'); assert.equal(Reflect.get(error, 'propertyPath'), 'transform.opacity');
 		const diagnostic = Reflect.get(error, 'diagnostic') as { start: number; end: number }; assert.ok(diagnostic.start >= 8); assert.ok(diagnostic.end > diagnostic.start); return true;
 	});
-	assert.equal(intent.compositions[0]!.layers[0]!.transform.opacity.expression!.source, text);
+	assert.equal(intent.compositions[0].layers[0].transform.opacity.expression!.source, text);
 });
 
 test('M08 scene expressions enforce shared budgets, cancellation, typed output and unavailable prepared audio', () => {
@@ -83,5 +83,5 @@ test('M08 gain references participate in graph validation and visual expression 
 	const opacity = { ...visual.transform.opacity, expression: expression('reference("gain")', [{ id: 'gain', layerId: 'voice', propertyPath: 'gain' }]) };
 	assert.throws(() => normalizeMotionscaperProject({ ...intent, compositions: [{ ...intent.compositions[0], layers: [{ ...visual, transform: { ...visual.transform, opacity } }], audio: [{ ...placement, gain }] }] }), /cycle/iu);
 	const compiled = compileMotionscaperProject({ ...intent, compositions: [{ ...intent.compositions[0], layers: [{ ...visual, transform: { ...visual.transform, opacity } }], audio: [{ ...placement, gain: motionScalar(0.25) }] }] });
-	assert.equal(compiled.evaluate({ compositionId: 'main', time: r(0) }).layers[0]!.state.transform.opacity, 0.25);
+	assert.equal(compiled.evaluate({ compositionId: 'main', time: r(0) }).layers[0].state.transform.opacity, 0.25);
 });

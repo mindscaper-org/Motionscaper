@@ -18,7 +18,7 @@ function stat(identity = root): string {
 	return `${identity.pid} (synthetic process) ${fields.join(' ')}\n`;
 }
 function procError(code: string): Error { return Object.assign(new Error(`${code}: synthetic /proc read`), { code }); }
-function restore(context: TestContext): void { context.mock.restoreAll(); syncBuiltinESMExports(); }
+function restore(context: TestContext) { context.mock.restoreAll(); syncBuiltinESMExports(); }
 function procFixture(context: TestContext, reader: (path: string) => string, names = [root, child, foreign].map(value => String(value.pid))): void {
 	context.mock.method(fs.promises, 'readdir', (path: fs.PathLike) => {
 		assert.equal(path, '/proc'); return Promise.resolve(names);
@@ -29,7 +29,7 @@ function procFixture(context: TestContext, reader: (path: string) => string, nam
 	});
 	syncBuiltinESMExports(); context.after(() => restore(context));
 }
-function normal(path: string): string {
+function normal(path: string) {
 	for (const identity of [root, child, foreign]) {
 		if (path === `/proc/${identity.pid}/stat`) return stat(identity);
 		if (path === `/proc/${identity.pid}/smaps_rollup`) return memory;
@@ -45,7 +45,7 @@ test('Motion process sampling retains optional accounting from the same owned ro
 	});
 	const sampled = await sampleMotionOwnedProcesses(root, []);
 	assert.equal(reads, 2, 'There must still be one rollup read per owned identity.');
-	assert.deepEqual(Reflect.get(sampled.processes[0]!, 'details'), {
+	assert.deepEqual(Reflect.get(sampled.processes[0], 'details'), {
 		privateCleanBytes: { status: 'available', bytes: 1024 }, privateDirtyBytes: { status: 'available', bytes: 2048 },
 		sharedCleanBytes: { status: 'available', bytes: 3072 }, sharedDirtyBytes: { status: 'available', bytes: 0 },
 		anonymousBytes: { status: 'available', bytes: 2048 }, pssAnonymousBytes: { status: 'available', bytes: 2048 },

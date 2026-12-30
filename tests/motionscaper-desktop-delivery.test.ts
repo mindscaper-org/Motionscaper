@@ -13,7 +13,7 @@ const plan = { identity: { projectId: 'p', revisionDigest: 'a'.repeat(64), compo
 	frameRate: { num: 24, den: 1 }, firstFrame: 0, frameCount: 1 };
 async function upload(authority: MotionDesktopDelivery, token: string) {
 	let offset = 0;
-	const writer = await createMotionNativeFrameWriter(plan, new WritableStream<Uint8Array>({ async write(bytes) {
+	const writer = await createMotionNativeFrameWriter(plan, new WritableStream({ async write(bytes) {
 		await authority.write({ token, offset, bytes }); offset += bytes.length;
 	} }));
 	await writer.write(0, { width: 1, height: 1, colorSpace: 'linear-rec709-d65', alphaMode: 'premultiplied', pixels: new Float32Array([0.1, 0.2, 0.3, 0.5]) });

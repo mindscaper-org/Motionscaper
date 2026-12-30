@@ -5,7 +5,7 @@ import type { JSHandle, Page } from '@playwright/test';
 import { withMotionQualificationActivation } from '../desktop/motionscaper-qualification-activation.ts';
 
 function browser() {
-	const attributes = new Map<string, string>([['data-audio-editor-bound', 'true'], ['data-project-id', 'linked-project']]);
+	const attributes = new Map([['data-audio-editor-bound', 'true'], ['data-project-id', 'linked-project']]);
 	const editor = { isConnected: true, getAttribute: (name: string) => attributes.get(name) ?? null };
 	let selected: typeof editor | null = editor, callback: MutationCallback | undefined, observing = false;
 	let disposed = 0, disconnected = 0, waited = 0, resultDisposed = 0;
@@ -21,7 +21,7 @@ function browser() {
 		takeRecords() { return records.splice(0); }
 		disconnect() { if (cleanupError) throw cleanupError; observing = false; disconnected++; }
 	}
-	function inBrowser<Value>(action: () => Value): Value {
+	function inBrowser<Value>(action: () => Value) {
 		const values = { document: { querySelectorAll: () => selected ? [selected] : [] }, MutationObserver: Observer };
 		const previous = Object.entries(values).map(([key, value]) => {
 			const descriptor = Object.getOwnPropertyDescriptor(globalThis, key);

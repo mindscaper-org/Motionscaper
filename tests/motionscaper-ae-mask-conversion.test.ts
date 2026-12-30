@@ -13,8 +13,8 @@ function fixture() {
 }
 function importExchange(exchange: unknown) { let id = 0; return convertMotionscaperAeExchange(exchange, { projectId: 'new', allocateId: () => `new-${String(++id)}`, bindings: [] }); }
 test('Motion AE editable masks roundtrip local path, opacity, inversion and operation through actual project converters', () => {
-	const source = fixture(), exported = prepareMotionscaperAeExport(source), masks = exported.exchange.compositions[0]!.layers[0]!.properties.find(property => property.matchName === 'ADBE Mask Parade');
-	assert.ok(masks); const imported = importExchange(exported.exchange), layer = imported.project.compositions[0]!.layers[0]!;
+	const source = fixture(), exported = prepareMotionscaperAeExport(source), masks = exported.exchange.compositions[0].layers[0].properties.find(property => property.matchName === 'ADBE Mask Parade');
+	assert.ok(masks); const imported = importExchange(exported.exchange), layer = imported.project.compositions[0].layers[0];
 	assert.equal(layer.masks.length, 1); assert.deepEqual({ ...layer.masks[0], id: 'mask' }, source.compositions[0]!.layers[0]!.masks[0]);
 	assert.ok(imported.report.some(entry => entry.code === 'mask-mapping' && entry.status === 'editable'));
 	assert.equal(imported.report.some(entry => entry.code === 'property-mapping' && entry.propertyPath.endsWith('ADBE Mask Parade')), false);
@@ -23,10 +23,10 @@ test('Motion AE masks never infer missing mode authority or equate Gaussian feat
 	const source = fixture(), layer = source.compositions[0]!.layers[0]!;
 	const feathered = prepareMotionscaperAeExport({ ...source, compositions: [{ ...source.compositions[0]!, layers: [{ ...layer, masks: [{ ...layer.masks[0]!, feather: motionVector([2, 3]) }] }] }] });
 	assert.ok(feathered.exchange.report.some(entry => entry.code === 'mask-mapping' && entry.status === 'unsupported'));
-	const exported = prepareMotionscaperAeExport(source), comp = exported.exchange.compositions[0]!, item = comp.layers[0]!;
+	const exported = prepareMotionscaperAeExport(source), comp = exported.exchange.compositions[0], item = comp.layers[0];
 	const properties = item.properties.map(property => property.kind === 'group' && property.matchName === 'ADBE Mask Parade' ? { ...property, children: property.children.map(mask => {
 		if (mask.kind !== 'group') return mask; const { mask: metadata, ...rest } = mask; assert.ok(metadata); return rest;
 	}) } : property);
 	const imported = importExchange({ ...exported.exchange, compositions: [{ ...comp, layers: [{ ...item, properties }] }] });
-	assert.equal(imported.project.compositions[0]!.layers[0]!.masks.length, 0); assert.ok(imported.report.some(entry => /mask.*metadata/iu.test(entry.message)));
+	assert.equal(imported.project.compositions[0].layers[0].masks.length, 0); assert.ok(imported.report.some(entry => /mask.*metadata/iu.test(entry.message)));
 });

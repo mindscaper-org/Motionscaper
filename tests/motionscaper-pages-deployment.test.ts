@@ -70,11 +70,11 @@ test('Motion deploy verifies the emitted product before upload and binds post-de
 		};
 		await deployProductPages({ root, product: 'motionscaper', environment: {}, run });
 		assert.equal(calls.length, 3);
-		assert.deepEqual(calls[0]!.args, ['run', 'build:pages']);
-		assert.deepEqual(calls[1]!.args, ['exec', '--', 'wrangler', 'pages', 'deploy', '--cwd=config/pages/motionscaper', '--project-name=motionscaper', '--branch=main']);
-		assert.deepEqual(calls[2]!.args, ['run', 'verify:pages']);
-		assert.equal(calls[2]!.environment.SCAPE_DEPLOY_EXPECTED_OFFLINE_SHELL, join(root, 'dist/offline-shell.json'));
-		assert.equal(calls[2]!.environment.SCAPE_DEPLOY_AUDIT_ORIGIN, 'https://motionscaper.org');
+		assert.deepEqual(calls[0].args, ['run', 'build:pages']);
+		assert.deepEqual(calls[1].args, ['exec', '--', 'wrangler', 'pages', 'deploy', '--cwd=config/pages/motionscaper', '--project-name=motionscaper', '--branch=main']);
+		assert.deepEqual(calls[2].args, ['run', 'verify:pages']);
+		assert.equal(calls[2].environment.SCAPE_DEPLOY_EXPECTED_OFFLINE_SHELL, join(root, 'dist/offline-shell.json'));
+		assert.equal(calls[2].environment.SCAPE_DEPLOY_AUDIT_ORIGIN, 'https://motionscaper.org');
 		assert.ok(calls.every(call => call.environment.SCAPE_PRODUCT === 'motionscaper'));
 		calls.length = 0;
 		await assert.rejects(deployProductPages({ root, product: 'framescaper', environment: {}, run: async request => { calls.push(request); } }), /product/u);
@@ -84,7 +84,7 @@ test('Motion deploy verifies the emitted product before upload and binds post-de
 			calls.push(request);
 			if (calls.length === 1) await writeFile(join(root, 'dist/en/index.html'), '<html data-product="motionscaper"><link rel="canonical" href="https://motion.example.org/en/"></html>');
 		} });
-		assert.equal(calls.length, 3); assert.equal(calls[2]!.environment.SCAPE_DEPLOY_AUDIT_ORIGIN, 'https://motion.example.org');
+		assert.equal(calls.length, 3); assert.equal(calls[2].environment.SCAPE_DEPLOY_AUDIT_ORIGIN, 'https://motion.example.org');
 	} finally { await rm(root, { recursive: true, force: true }); }
 });
 

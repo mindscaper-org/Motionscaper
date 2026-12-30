@@ -32,8 +32,8 @@ function fixture() {
 	const project = normalizeFramescaperSuccessorProject({ ...withImage, compositionLinks: [linked.link] });
 	const reads: string[] = [];
 	const store: FramescaperSuccessorPortableExportStore = {
-		getMediaAssetMetadata: async (id: string) => id === image.source.storageKey ? { sourceId: id, size: image.bytes.length, sha256: image.source.contentSha256 } : null,
-		loadMediaAsset: async (id: string) => { reads.push(id); if (id !== image.source.storageKey) throw new Error('Virtual body lookup is forbidden'); return new Blob([image.bytes.slice()]); },
+		getMediaAssetMetadata: async (id) => id === image.source.storageKey ? { sourceId: id, size: image.bytes.length, sha256: image.source.contentSha256 } : null,
+		loadMediaAsset: async (id) => { reads.push(id); if (id !== image.source.storageKey) throw new Error('Virtual body lookup is forbidden'); return new Blob([image.bytes.slice()]); },
 		async *readSourceChunks() { yield []; throw new Error('Virtual PCM lookup is forbidden'); },
 	};
 	return { project, sources: project.sources as readonly Readonly<Record<string, unknown>>[], linked, image, reads, store, options: { readAsset: async () => ({ size: bytes.length, stream: () => new Blob([bytes]).stream() }) } };

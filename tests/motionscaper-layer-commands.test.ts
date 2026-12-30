@@ -17,11 +17,11 @@ test('M06 layer duplication remaps selected parent and expression identities wit
 	const child = { ...layer('child'), parentId: 'animated', transform: { ...layer('child').transform, opacity: { ...motionScalar(1), expression: { source: 'reference("parent")', enabled: false, references: [{ id: 'parent', layerId: 'animated', propertyPath: 'transform.opacity' }] } } } };
 	const h = history([child, animated]); const before = h.snapshot().project;
 	const commands = createMotionscaperLayerCommands({ project: before, compositionId: 'main', edit: { type: 'duplicate', copies: [{ layerId: 'animated', newLayerId: 'parent-copy' }, { layerId: 'child', newLayerId: 'child-copy' }] } });
-	const result = h.commit(commands); const layers = result.compositions[0]!.layers;
+	const result = h.commit(commands); const layers = result.compositions[0].layers;
 	assert.deepEqual(layers.map(({ id }) => id), ['child-copy', 'parent-copy', 'child', 'animated']);
-	assert.equal(layers[0]!.parentId, 'parent-copy'); assert.equal(layers[0]!.transform.opacity.expression!.references[0]!.layerId, 'parent-copy');
-	assert.deepEqual(layers[1]!.transform, before.compositions[0]!.layers[1]!.transform);
-	assert.deepEqual(layers.slice(2), before.compositions[0]!.layers); assert.equal(result.revision, before.revision + 1);
+	assert.equal(layers[0].parentId, 'parent-copy'); assert.equal(layers[0].transform.opacity.expression!.references[0].layerId, 'parent-copy');
+	assert.deepEqual(layers[1].transform, before.compositions[0].layers[1].transform);
+	assert.deepEqual(layers.slice(2), before.compositions[0].layers); assert.equal(result.revision, before.revision + 1);
 });
 
 test('M06 moving, trimming and splitting retain complete local animation authority with one undo step', () => {
@@ -29,9 +29,9 @@ test('M06 moving, trimming and splitting retain complete local animation authori
 	h.commit(createMotionscaperLayerCommands({ project: original, compositionId: 'main', edit: { type: 'move', layerIds: ['animated'], deltaFrames: r(30) } }));
 	const moved = h.snapshot().project;
 	const before = compileMotionscaperProject(original).evaluate({ compositionId: 'main', time: r(2) });
-	const after = compileMotionscaperProject(moved).evaluate({ compositionId: 'main', time: r(3) }); assert.deepEqual(after.layers[0]!.worldMatrix, before.layers[0]!.worldMatrix);
+	const after = compileMotionscaperProject(moved).evaluate({ compositionId: 'main', time: r(3) }); assert.deepEqual(after.layers[0].worldMatrix, before.layers[0].worldMatrix);
 	h.commit(createMotionscaperLayerCommands({ project: moved, compositionId: 'main', edit: { type: 'split', layerId: 'animated', atFrame: r(150), newLayerId: 'right' } }));
-	const split = h.snapshot().project; assert.deepEqual(split.compositions[0]!.layers[0]!.transform, split.compositions[0]!.layers[1]!.transform);
+	const split = h.snapshot().project; assert.deepEqual(split.compositions[0].layers[0].transform, split.compositions[0].layers[1].transform);
 	assert.equal(h.undo(), true); assert.deepEqual(h.snapshot().project.compositions, moved.compositions); assert.equal(h.redo(), true);
 });
 
@@ -50,7 +50,7 @@ test('M06 inserting an identity null between a shared animated parent and select
 	const parent = { ...animated, id: 'parent' }; const first = { ...layer('first'), parentId: 'parent' }; const second = { ...layer('second'), parentId: 'parent' };
 	const h = history([first, second, parent]); const before = h.snapshot().project;
 	const grouped = h.commit(createMotionscaperLayerCommands({ project: before, compositionId: 'main', edit: { type: 'add-null', newLayerId: 'group', name: 'Group', layerIds: ['first', 'second'] } }));
-	assert.equal(grouped.compositions[0]!.layers[0]!.kind, 'null'); assert.equal(grouped.compositions[0]!.layers[0]!.parentId, 'parent');
+	assert.equal(grouped.compositions[0].layers[0].kind, 'null'); assert.equal(grouped.compositions[0].layers[0].parentId, 'parent');
 	for (const time of [r(0), r(1), r(9)]) {
 		const prior = compileMotionscaperProject(before).evaluate({ compositionId: 'main', time }); const current = compileMotionscaperProject(grouped).evaluate({ compositionId: 'main', time });
 		for (const id of ['first', 'second']) assert.deepEqual(current.layers.find(({ state }) => state.id === id)!.worldMatrix, prior.layers.find(({ state }) => state.id === id)!.worldMatrix);
@@ -60,11 +60,11 @@ test('M06 inserting an identity null between a shared animated parent and select
 test('M06 precomposition creation moves a closed contiguous selection at its original local time and supports atomic undo', () => {
 	const child = { ...layer('child'), parentId: 'animated' }; const h = history([child, animated, layer('backdrop')]); const before = h.snapshot().project;
 	const grouped = h.commit(createMotionscaperLayerCommands({ project: before, compositionId: 'main', edit: { type: 'precompose', layerIds: ['child', 'animated'], newCompositionId: 'nested', newLayerId: 'precomp', name: 'Nested' } }));
-	assert.equal(grouped.compositions.length, 2); assert.deepEqual(grouped.compositions[1]!.layers, before.compositions[0]!.layers.slice(0, 2));
-	assert.deepEqual(grouped.compositions[0]!.layers.map(({ id }) => id), ['precomp', 'backdrop']);
-	const nested = compileMotionscaperProject(grouped).evaluate({ compositionId: 'main', time: r(3) }).layers[0]!.precomposition!;
+	assert.equal(grouped.compositions.length, 2); assert.deepEqual(grouped.compositions[1].layers, before.compositions[0].layers.slice(0, 2));
+	assert.deepEqual(grouped.compositions[0].layers.map(({ id }) => id), ['precomp', 'backdrop']);
+	const nested = compileMotionscaperProject(grouped).evaluate({ compositionId: 'main', time: r(3) }).layers[0].precomposition!;
 	const original = compileMotionscaperProject(before).evaluate({ compositionId: 'main', time: r(3) });
-	assert.deepEqual(nested.layers[0]!.worldMatrix, original.layers[0]!.worldMatrix); assert.equal(h.undo(), true); assert.deepEqual(h.snapshot().project.compositions, before.compositions);
+	assert.deepEqual(nested.layers[0].worldMatrix, original.layers[0].worldMatrix); assert.equal(h.undo(), true); assert.deepEqual(h.snapshot().project.compositions, before.compositions);
 });
 
 test('M06 relationship-changing operations reject cycles, open nesting dependencies and noncontiguous isolation before publication', () => {

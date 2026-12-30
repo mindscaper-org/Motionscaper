@@ -30,9 +30,9 @@ test('closed maximum scene decoder evidence refuses geometry, sample/PTS gaps, f
 test('independent picture checks reject stale/reordered native pictures, invalid values, changed alpha endpoints and excessive colors', () => {
 	const bytes = new Float32Array(3 * 16 * 16 * 4);
 	for (const [index, frame] of [0, 16384, 32767].entries()) for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
-		const source = motionMaximumIndexPixel(frame, x, y), offset = (index * 256 + y * 16 + x) * 4, alpha = source[3]!;
+		const source = motionMaximumIndexPixel(frame, x, y), offset = (index * 256 + y * 16 + x) * 4, alpha = source[3];
 		for (let c = 0; c < 3; c++) {
-			const value = alpha ? source[c]! / alpha : 0;
+			const value = alpha ? source[c] / alpha : 0;
 			bytes[offset + c] = value < .018 ? value * 4.5 : 1.099 * value ** .45 - .099;
 		}
 		bytes[offset + 3] = alpha;
@@ -51,10 +51,10 @@ test('independent picture checks reject stale/reordered native pictures, invalid
 test('preview check preserves the original one-code premultiplied bound and exact quantized alpha', () => {
 	const bytes = new Uint8Array(1024);
 	for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
-		const source = motionMaximumIndexPixel(0, x, y), alpha = source[3]!, offset = (y * 16 + x) * 4;
+		const source = motionMaximumIndexPixel(0, x, y), alpha = source[3], offset = (y * 16 + x) * 4;
 		bytes[offset + 3] = Math.round(alpha * 255);
 		for (let c = 0; c < 3; c++) {
-			const value = alpha ? source[c]! / alpha : 0;
+			const value = alpha ? source[c] / alpha : 0;
 			bytes[offset + c] = Math.round(255 * (value <= .0031308 ? value * 12.92 : 1.055 * value ** (1 / 2.4) - .055));
 		}
 	}

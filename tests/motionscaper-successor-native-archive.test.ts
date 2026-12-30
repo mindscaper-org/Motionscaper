@@ -22,7 +22,7 @@ test('M10 actual successor File Save/Open preserves virtual picture and PCM with
 	const first = await environment(); let saved: Blob | null = null;
 	const writer = createFramescaperSuccessorController(first, { locale: 'en', copy: COPY, fileService: {
 		...createAudioEditorFileService({ bridge: null, document: null }),
-		prepareSave: async () => ({ mode: 'blob' as const, target: {}, fileName: 'linked.fscape' }),
+		prepareSave: async () => ({ mode: 'blob', target: {}, fileName: 'linked.fscape' }),
 		saveFile: async (request: unknown = {}) => {
 			assert.ok(request && typeof request === 'object'); const blob: unknown = Reflect.get(request, 'blob'); assert.ok(blob instanceof Blob);
 			saved = blob; return { method: 'blob', fileName: 'linked.fscape', size: saved.size };
@@ -38,7 +38,7 @@ test('M10 actual successor File Save/Open preserves virtual picture and PCM with
 		const result = await writer.actions.project.saveScape();
 		assert.ok(saved); assert.ok(result && 'manifest' in result); assert.equal((result.manifest as ScapeManifest).project.schemaVersion, 2);
 		const project = normalizeFramescaperSuccessorProject(writer.project); id = project.id; digest = revision.digest;
-		assert.equal(await first.store.getMediaAssetMetadata(project.compositionLinks[0]!.sourceId), null);
+		assert.equal(await first.store.getMediaAssetMetadata(project.compositionLinks[0].sourceId), null);
 	} finally { await writer.dispose(); await first.close(); }
 	assert.ok(saved);
 	const second = await environment(); const reader = createFramescaperSuccessorController(second, { locale: 'en', copy: COPY });
@@ -48,7 +48,7 @@ test('M10 actual successor File Save/Open preserves virtual picture and PCM with
 		assert.equal(inspection.id, id); assert.equal(inspection.schemaVersion, 2); assert.equal(inspection.exists, false);
 		await reader.actions.project.openScape(saved);
 		assert.equal(reader.project!.id, id); assert.equal(reader.project!.schemaVersion, 2);
-		assert.equal(normalizeFramescaperSuccessorProject(reader.project).compositionLinks[0]!.acceptedDigest, digest);
+		assert.equal(normalizeFramescaperSuccessorProject(reader.project).compositionLinks[0].acceptedDigest, digest);
 		const owner = await second.owners.loadOwner(id); assert.equal(owner?.project.compositionLinks.length, 1);
 		const original = await second.owners.readAsset(asset); assert.ok(original);
 		assert.deepEqual(new Uint8Array(await new Response(original.stream()).arrayBuffer()), bytes);
@@ -57,7 +57,7 @@ test('M10 actual successor File Save/Open preserves virtual picture and PCM with
 		assert.equal((await second.owners.loadOwner(id))?.ownerDigest, owner?.ownerDigest);
 		const copied = await reader.actions.project.openScape(saved, { collision: 'copy' }); assert.equal(copied?.collision, 'copy'); assert.notEqual(reader.project!.id, id);
 		assert.equal((await second.owners.loadOwner(id))?.ownerDigest, owner?.ownerDigest);
-		assert.equal(normalizeFramescaperSuccessorProject(reader.project).compositionLinks[0]!.acceptedDigest, digest);
+		assert.equal(normalizeFramescaperSuccessorProject(reader.project).compositionLinks[0].acceptedDigest, digest);
 	} finally { await reader.dispose(); await second.close(); }
 });
 

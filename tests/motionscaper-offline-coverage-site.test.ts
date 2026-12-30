@@ -117,7 +117,7 @@ test('portable offline Motion site requires independent launcher stage identity 
 		await mkdir(join(root, 'compacted')); await writeFile(join(root, 'compacted/profile.json'), JSON.stringify(compacted));
 		execFileSync(process.execPath, [resolve('node_modules/c8/bin/c8.js'), 'report', `--temp-directory=${join(root, 'compacted')}`, `--report-dir=${join(root, 'report')}`, '--reporter=json-summary', '--include=**/src/motionscaper/editor-project.ts', '--allow-external', '--exclude-after-remap'], { cwd: root });
 		const summary = JSON.parse(await readFile(join(root, 'report/coverage-summary.json'), 'utf8')) as Record<string, { lines: { covered: number } }>;
-		assert.ok(summary[`/__soundscaper_repo__/${productionPath}`]!.lines.covered > 0, 'portable cached map still measures actual Motion production source after clone cleanup');
+		assert.ok(summary[`/__soundscaper_repo__/${productionPath}`].lines.covered > 0, 'portable cached map still measures actual Motion production source after clone cleanup');
 		await writeFile(`${directory}-source-maps/app.js.map`, '{}');
 		await assert.rejects(open(), /source map changed/u);
 		await assert.rejects(createMotionscaperOfflineSite(undefined, { repositoryRoot: root, environment: { ...environment, SCAPE_PLAYWRIGHT_PRODUCT_ORIGINS: '{"motionscaper":"http://127.0.0.1:4999"}' } }), /authority/u);

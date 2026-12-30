@@ -15,7 +15,7 @@ const camera = (projection: 'perspective' | 'orthographic' = 'perspective') => {
 	if (layer.kind !== 'camera') throw new Error('Unexpected camera fixture.'); return layer;
 };
 const evaluate = (layers: readonly ReturnType<typeof createMotionLayer>[] = []) => compileMotionscaperProject({ ...project, compositions: [{ ...project.compositions[0], layers }] }).evaluate({ compositionId: 'main', time: 0 });
-const near = (a: readonly number[], b: readonly number[]) => a.forEach((value, index) => assert.ok(Math.abs(value - b[index]!) < 1e-8, `${a} differs from ${b}`));
+const near = (a: readonly number[], b: readonly number[]) => a.forEach((value, index) => assert.ok(Math.abs(value - b[index]) < 1e-8, `${a} differs from ${b}`));
 
 test('the implicit camera preserves the z=0 composition grid and projects positive depth farther away', () => {
 	const view = createMotionCamera(evaluate());

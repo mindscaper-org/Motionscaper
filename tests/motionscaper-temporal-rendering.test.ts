@@ -8,7 +8,7 @@ import { renderMotionTemporalSamples } from '../src/common/editor/motion-tempora
 import { createMotionSurface, validateMotionSurface } from '../src/common/editor/motion-surface.ts';
 const r = (num: number, den = 1) => ({ num, den });
 const project = createMotionscaperProject({ id: 'p', title: 'Shutter', compositionId: 'main', width: 1, height: 1 });
-const composition = { ...project.compositions[0]!, temporal: { shutterOpenFrames: r(-1, 2), shutterCloseFrames: r(1, 2), samples: 4 } };
+const composition = { ...project.compositions[0], temporal: { shutterOpenFrames: r(-1, 2), shutterCloseFrames: r(1, 2), samples: 4 } };
 const evaluator = compileMotionscaperProject({ ...project, compositions: [composition] });
 
 test('M09 temporal rasterization averages premultiplied linear samples and verifies every subframe ledger', async () => {

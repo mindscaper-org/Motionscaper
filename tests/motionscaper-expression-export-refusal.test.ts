@@ -21,14 +21,14 @@ const runtime = CanvasKitInit();
 for (const source of ['window.fetch("/")', '1 / 0']) test(`M08 final rendering refuses retained ${source} without publication and succeeds after correction`, async () => {
 	const base = createMotionscaperProject({ id: 'invalid', title: 'Invalid source', compositionId: 'main', width: 8, height: 8 });
 	const layer = createMotionLayer({ id: 'solid', name: 'Responsible solid', durationFrames: 300, content: { kind: 'solid', size: motionVector([8, 8]), color: motionColor([1, 0, 0, 1]) } });
-	const history = createMotionscaperHistory({ ...base, compositions: [{ ...base.compositions[0]!, layers: [layer] }] });
+	const history = createMotionscaperHistory({ ...base, compositions: [{ ...base.compositions[0], layers: [layer] }] });
 	const address = { compositionId: 'main', layerId: 'solid', propertyPath: 'transform.opacity' };
 	const invalid = history.commit(createMotionscaperExpressionCommands({ project: history.snapshot().project, ...address, expression: { source, enabled: true, references: [] } }));
 	const before = createMotionscaperRevision(invalid); const kit = await runtime;
 	let writes = 0, finishes = 0, releases = 0, aborts = 0, alpha: number | null = null;
 	const render = (project: typeof invalid) => renderMotionFrameSequence(createMotionscaperRenderRequest({ project, compositionId: 'main', firstFrame: 0, endFrame: 1,
 		acquire: () => Promise.resolve({ rasterizer: createCanvasKitMotionRasterizer(kit, { assets: [], fallbackFonts: [], loadAsset: () => Promise.reject(new Error('No assets.')) }), release: () => { releases++; return Promise.resolve(); } }),
-		sink: { write(output) { writes++; alpha = output.surface.pixels[3]!; return Promise.resolve(); }, finish() { finishes++; return Promise.resolve('published'); }, abort() { aborts++; return Promise.resolve(); } },
+		sink: { write(output) { writes++; alpha = output.surface.pixels[3]; return Promise.resolve(); }, finish() { finishes++; return Promise.resolve('published'); }, abort() { aborts++; return Promise.resolve(); } },
 	}));
 	await assert.rejects(render(invalid), (error: unknown) => {
 		assert.ok(error instanceof MotionExpressionPropertyError); assert.equal(error.compositionId, 'main'); assert.equal(error.layerId, 'solid'); assert.equal(error.propertyPath, 'transform.opacity');
@@ -37,14 +37,14 @@ for (const source of ['window.fetch("/")', '1 / 0']) test(`M08 final rendering r
 	assert.deepEqual([writes, finishes, releases, aborts], [0, 0, 1, 1]);
 	assert.equal(history.snapshot().project, invalid); assert.equal(createMotionscaperRevision(invalid).digest, before.digest);
 	const reopened = createMotionscaperRevision(JSON.parse(JSON.stringify(invalid)) as unknown).project;
-	assert.equal(reopened.compositions[0]!.layers[0]!.transform.opacity.expression!.source, source);
+	assert.equal(reopened.compositions[0].layers[0].transform.opacity.expression!.source, source);
 	const queue = createMotionscaperDeliveryQueue({ store: { readAsset: () => Promise.resolve(null) }, deliver: async () => { await render(invalid); return null; } });
 	try {
 		const job = queue.enqueue({ project: invalid, compositionId: 'main', firstFrame: 0, endFrame: 1, format: 'png' }); await assert.rejects(job.completion, MotionExpressionPropertyError);
-		assert.match(queue.snapshot()[0]!.error!, /Responsible solid.*transform\.opacity/u); assert.equal(queue.output(job.id), null);
+		assert.match(queue.snapshot()[0].error!, /Responsible solid.*transform\.opacity/u); assert.equal(queue.output(job.id), null);
 	} finally { await queue.dispose(); }
 	const corrected = history.commit(createMotionscaperExpressionCommands({ project: invalid, ...address, expression: { source: '0.5', enabled: true, references: [] } }));
-	assert.equal(history.undo(), true); assert.equal(history.snapshot().project.compositions[0]!.layers[0]!.transform.opacity.expression!.source, source);
+	assert.equal(history.undo(), true); assert.equal(history.snapshot().project.compositions[0].layers[0].transform.opacity.expression!.source, source);
 	assert.equal(history.redo(), true); assert.equal((await render(corrected)).output, 'published');
 	assert.deepEqual([writes, finishes, releases, aborts, alpha], [1, 1, 3, 2, 0.5]);
 });
@@ -69,7 +69,7 @@ test('expression aggregate presentation bounds cyclic graphs and never invokes e
 test('expression export diagnostics survive actual pipeline cleanup aggregation without losing the owned cleanup capability', async () => {
 	const base = createMotionscaperProject({ id: 'cleanup', title: 'Cleanup', compositionId: 'main', width: 8, height: 8 });
 	const layer = createMotionLayer({ id: 'solid', name: 'Responsible solid', durationFrames: 300, content: { kind: 'solid', size: motionVector([8, 8]), color: motionColor([1, 0, 0, 1]) } });
-	const project = { ...base, compositions: [{ ...base.compositions[0]!, layers: [{ ...layer, transform: { ...layer.transform, opacity: { ...layer.transform.opacity, expression: { source: '1 / 0', enabled: true, references: [] } } } }] }] };
+	const project = { ...base, compositions: [{ ...base.compositions[0], layers: [{ ...layer, transform: { ...layer.transform, opacity: { ...layer.transform.opacity, expression: { source: '1 / 0', enabled: true, references: [] } } } }] }] };
 	let released = 0, cleaned = 0, rasterized = 0, failed: unknown;
 	const cleanup = new MotionDeliveryCleanupFailure([new Error('Owned destination remains open.')], 'Destination cleanup failed.', () => { cleaned++; return Promise.resolve(); });
 	try {
@@ -83,10 +83,10 @@ test('expression export diagnostics survive actual pipeline cleanup aggregation 
 	const queue = createMotionscaperDeliveryQueue({ store: { readAsset: () => Promise.resolve(null) }, deliver: () => Promise.reject(nested) });
 	try {
 		const job = queue.enqueue({ project, compositionId: 'main', firstFrame: 0, endFrame: 1, format: 'png' }); await assert.rejects(job.completion, error => error === nested);
-		const message = queue.snapshot()[0]!.error!;
+		const message = queue.snapshot()[0].error!;
 		assert.match(message, /Responsible solid.*transform\.opacity/u); assert.match(message, /Destination cleanup failed/u); assert.match(message, /Secondary destination shutdown failed/u);
-		assert.deepEqual(pendingMotionDeliveryCleanup(nested), [cleanup]); assert.equal(queue.snapshot()[0]!.cleanupRequired, true);
+		assert.deepEqual(pendingMotionDeliveryCleanup(nested), [cleanup]); assert.equal(queue.snapshot()[0].cleanupRequired, true);
 		assert.throws(() => queue.retry(job.id), /failed or cancelled/u); await queue.cancel(job.id);
-		assert.equal(cleaned, 1); assert.equal(queue.snapshot()[0]!.cleanupRequired, false); assert.deepEqual(pendingMotionDeliveryCleanup(nested), []);
+		assert.equal(cleaned, 1); assert.equal(queue.snapshot()[0].cleanupRequired, false); assert.deepEqual(pendingMotionDeliveryCleanup(nested), []);
 	} finally { await queue.dispose(); }
 });

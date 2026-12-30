@@ -24,16 +24,16 @@ test('native qualification modules load in Node without a TypeScript transform l
 	assert.equal(stdout.trim(), 'Motion qualification imports ready');
 });
 
-function commandStep(source: string, command: string): string {
+function commandStep(source: string, command: string) {
 	const lines = source.split('\n');
 	const index = lines.findIndex(line => line.includes(command));
 	assert.ok(index >= 0, `Workflow does not invoke ${command}.`);
 	let start = index;
-	while (start >= 0 && !/^\s+- (?:name|uses):/u.test(lines[start]!)) start--;
+	while (start >= 0 && !/^\s+- (?:name|uses):/u.test(lines[start])) start--;
 	assert.ok(start >= 0);
-	const indentation = lines[start]!.match(/^\s*/u)![0].length;
+	const indentation = lines[start].match(/^\s*/u)![0].length;
 	let end = start + 1;
-	while (end < lines.length && !(lines[end]!.startsWith(`${' '.repeat(indentation)}- `))) end++;
+	while (end < lines.length && !(lines[end].startsWith(`${' '.repeat(indentation)}- `))) end++;
 	return lines.slice(start, end).join('\n');
 }
 

@@ -15,7 +15,7 @@ interface Command {
 }
 const vpxPhases = new Set(['libvpx-configure', 'libvpx-build', 'libvpx-install']);
 const targets = ['linux-x64', 'linux-arm64', 'mac-arm64', 'win-x64', 'win-arm64'] as const;
-function commands(target: typeof targets[number], root: string, nasm: string, path: string): readonly Command[] {
+function commands(target: typeof targets[number], root: string, nasm: string, path: string) {
 	const roles = ['ar', 'c', 'cmake', 'cxx', 'make', 'msbuild', 'nasm', 'ninja', 'pkgConfig', 'ranlib', 'rc', 'shell'];
 	const executables = Object.fromEntries(roles.map(role => [role, { path: role === 'nasm' ? nasm
 		: role === 'shell' ? 'C:/Program Files/Git/bin/bash.exe' : join(root, 'native-tools', role) }]));

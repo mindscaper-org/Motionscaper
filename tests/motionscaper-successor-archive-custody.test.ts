@@ -26,10 +26,10 @@ test('M10 successor custody stores bounded typed chunks and publishes only with 
 		const unpublished = readFramescaperArchiveCustody(stage.reference, digest, f.indexedDB);
 		assert.ok(!(unpublished instanceof Blob)); await assert.rejects(unpublished.read({ offset: 0, length: 4 }), /unavailable/u);
 		await assert.rejects(transact(f.database, [...FRAMESCAPER_ARCHIVE_STORES, 'projects'], 'readwrite', async stores => {
-			await stage.publish(stores); await request(stores.projects!.add({ id: 'owner', archive: stage.reference })); throw new Error('owner failed');
+			await stage.publish(stores); await request(stores.projects.add({ id: 'owner', archive: stage.reference })); throw new Error('owner failed');
 		}), /owner failed/u);
 		assert.equal(f.factory.recordCount(f.database.name, 'archiveBodies'), 0);
-		await transact(f.database, [...FRAMESCAPER_ARCHIVE_STORES, 'projects'], 'readwrite', async stores => { await stage.publish(stores); await request(stores.projects!.add({ id: 'owner', archive: stage.reference })); });
+		await transact(f.database, [...FRAMESCAPER_ARCHIVE_STORES, 'projects'], 'readwrite', async stores => { await stage.publish(stores); await request(stores.projects.add({ id: 'owner', archive: stage.reference })); });
 		await stage.rollback(); // A late cleanup cannot destroy published custody.
 		assert.equal(f.factory.recordCount(f.database.name, 'archiveStages'), 0);
 		f.database.close(); const reopened = readFramescaperArchiveCustody(stage.reference, digest, f.indexedDB); assert.ok(!(reopened instanceof Blob));
@@ -56,8 +56,8 @@ test('M10 successor custody validates immutable chunk size/digest and keeps lega
 		const stage = await stageFramescaperArchiveCustody(f.database, blob, digest); await transact(f.database, FRAMESCAPER_ARCHIVE_STORES, 'readwrite', stores => stage.publish(stores));
 		const source = readFramescaperArchiveCustody(stage.reference, digest, f.indexedDB); assert.ok(!(source instanceof Blob));
 		await transact(f.database, ['archiveChunks'], 'readwrite', async stores => {
-			const row = await request(stores.archiveChunks!.get(`${stage.reference.token}:0`)) as { key: string; token: string; bytes: Uint8Array; sha256: string };
-			await request(stores.archiveChunks!.put({ ...row, bytes: new Uint8Array([9, 2, 3, 4]) }));
+			const row = await request(stores.archiveChunks.get(`${stage.reference.token}:0`)) as { key: string; token: string; bytes: Uint8Array; sha256: string };
+			await request(stores.archiveChunks.put({ ...row, bytes: new Uint8Array([9, 2, 3, 4]) }));
 		});
 		await assert.rejects(source.read({ offset: 0, length: 4 }), /digest/u);
 		const wrongSize = readFramescaperArchiveCustody({ ...stage.reference, size: stage.reference.size + 1 }, digest, f.indexedDB); assert.ok(!(wrongSize instanceof Blob));
@@ -72,8 +72,8 @@ test('M10 successor archive orphan recovery removes expired private chunks and l
 		const privateStage = await stageFramescaperArchiveCustody(f.database, source); const published = await stageFramescaperArchiveCustody(f.database, source);
 		await transact(f.database, FRAMESCAPER_ARCHIVE_STORES, 'readwrite', async stores => {
 			await published.publish(stores);
-			const row = await request(stores.archiveStages!.get(privateStage.reference.token)) as Record<string, unknown>;
-			await request(stores.archiveStages!.put({ ...row, expiresAt: 0 }));
+			const row = await request(stores.archiveStages.get(privateStage.reference.token)) as Record<string, unknown>;
+			await request(stores.archiveStages.put({ ...row, expiresAt: 0 }));
 		});
 		await reclaimFramescaperArchiveStaging(f.database);
 		assert.equal(f.factory.recordCount(f.database.name, 'archiveChunks'), 1); assert.equal(f.factory.recordCount(f.database.name, 'archiveBodies'), 1);

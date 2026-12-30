@@ -46,7 +46,7 @@ test('reference authority retains the SVT-AV1 recipe prefix and rejects its body
 	const expected = await captureMotionReferencePrefixClosure(expectedRoots);
 	assert.equal(expected.length, 7);
 	assert.deepEqual(expected[4]?.files.map(file => file.path), ['lib/libSvtAv1Enc.a']);
-	await writeFile(join(expectedRoots[4]!, 'lib', 'libSvtAv1Enc.a'), 'substituted SVT encoder library\n');
+	await writeFile(join(expectedRoots[4], 'lib', 'libSvtAv1Enc.a'), 'substituted SVT encoder library\n');
 	const changed = await captureMotionReferencePrefixClosure(expectedRoots);
 	assert.throws(() => { requireMotionReferencePrefixClosure(expected, changed); }, /closure/u);
 	await assert.rejects(captureMotionReferencePrefixClosure([...expectedRoots, join(root, 'foreign-install')]), /closed/u);

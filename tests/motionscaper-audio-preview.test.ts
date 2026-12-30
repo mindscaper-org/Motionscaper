@@ -21,7 +21,7 @@ function fixtures(decode?: (request: MotionAudioBlockRequest, signal?: AbortSign
 }
 function block(request: MotionAudioBlockRequest): MotionAudioMixBlock { return { ...request, startSample: normalizeRational(request.startSample), interleaved: new Float32Array(request.sampleCount * request.channels), projectId: revision.projectId, revision: revision.revision, revisionDigest: revision.digest }; }
 
-function installAudioContext(t: TestContext, create: () => AudioContext): void {
+function installAudioContext(t: TestContext, create: () => AudioContext) {
 	const previous = Object.getOwnPropertyDescriptor(globalThis, 'AudioContext');
 	Object.defineProperty(globalThis, 'AudioContext', { configurable: true, value: function () { return create(); } });
 	t.after(() => { if (previous) Object.defineProperty(globalThis, 'AudioContext', previous); else Reflect.deleteProperty(globalThis, 'AudioContext'); });
@@ -33,7 +33,7 @@ function webContext(sampleRate = 11025) {
 		resume() { resumes++; return Promise.resolve(); }, close() { closes++; return Promise.resolve(); },
 		createBuffer(channels: number, count: number, rate: number) {
 			buffers.push({ channels, count, rate }); const data = Array.from({ length: channels }, () => new Float32Array(count));
-			return { getChannelData: (channel: number) => data[channel]! };
+			return { getChannelData: (channel: number) => data[channel] };
 		},
 		createBufferSource() { return { buffer: null, onended: null, connect() {}, disconnect() {}, start(when: number) { starts.push(when); }, stop() {} }; },
 	} as unknown as AudioContext;
@@ -62,7 +62,7 @@ test('M05 first valid play opens and resumes once before yielding, using the act
 	await playing;
 	assert.deepEqual(fixture.requests.map((value) => ({ rate: value.sampleRate, start: value.startSample })), [{ rate: 11025, start: { num: 3675, den: 1 } }, { rate: 11025, start: { num: 3931, den: 1 } }]);
 	assert.deepEqual(audio.buffers, [{ channels: 2, count: 256, rate: 11025 }, { channels: 2, count: 256, rate: 11025 }]);
-	audio.setTime(audio.starts[0]! + 176 / 11025);
+	audio.setTime(audio.starts[0] + 176 / 11025);
 	assert.equal(preview.clock.now(), 176 / 11025 * 1000); assert.deepEqual(preview.snapshot().position, { num: 3851, den: 11025 });
 	preview.pause(); const held = preview.clock.now(); audio.setTime(20); assert.equal(preview.clock.now(), held);
 	await preview.play(request); assert.equal(constructions, 1); assert.equal(audio.resumes(), 2);
@@ -92,7 +92,7 @@ test('M05 preview primes a bounded queue before starting and its video clock fol
 	const fixture = fixtures(); const preview = createMotionAudioPreview({ mixer: fixture.mixer, output: fixture.output, blockSamples: 256, maximumQueuedBlocks: 3 });
 	await preview.play(range); assert.equal(fixture.scheduled.length, 3); assert.equal(preview.clock.now(), 0);
 	assert.deepEqual(fixture.requests.map((request) => request.startSample), [{ num: 1, den: 2 }, { num: 513, den: 2 }, { num: 1025, den: 2 }]);
-	const first = fixture.scheduled[0]!; fixture.setTime(first.when + 0.016); assert.ok(Math.abs(preview.clock.now() - 16) < 0.13);
+	const first = fixture.scheduled[0]; fixture.setTime(first.when + 0.016); assert.ok(Math.abs(preview.clock.now() - 16) < 0.13);
 	fixture.setTime(first.when + 0.032); first.ended(); await turn(); assert.equal(preview.snapshot().queuedBlocks, 3); assert.equal(fixture.scheduled.length, 4);
 	preview.pause(); const position = preview.clock.now(); fixture.setTime(20); assert.equal(preview.clock.now(), position); assert.ok(fixture.scheduled.every((item) => item.stopped));
 	preview.dispose(); assert.equal(fixture.closed(), true);
@@ -102,11 +102,11 @@ test('M05 audio starvation freezes the shared clock and resumes from the next ex
 	let release!: (value: MotionAudioMixBlock) => void; let held: MotionAudioBlockRequest | undefined; let calls = 0;
 	const fixture = fixtures((request) => { calls++; if (calls <= 2) return Promise.resolve(block(request)); held = request; return new Promise((resolve) => { release = resolve; }); });
 	const preview = createMotionAudioPreview({ mixer: fixture.mixer, output: fixture.output, blockSamples: 256, maximumQueuedBlocks: 2 }); await preview.play(range);
-	fixture.setTime(fixture.scheduled[0]!.when + 0.033); fixture.scheduled[0]!.ended(); await turn();
-	fixture.setTime(20); fixture.scheduled[1]!.ended(); assert.equal(preview.clock.now(), 64);
+	fixture.setTime(fixture.scheduled[0].when + 0.033); fixture.scheduled[0].ended(); await turn();
+	fixture.setTime(20); fixture.scheduled[1].ended(); assert.equal(preview.clock.now(), 64);
 	fixture.setTime(30); assert.equal(preview.clock.now(), 64); release(block(held!)); await turn();
-	assert.equal(preview.snapshot().underruns, 1); assert.deepEqual(fixture.scheduled[2]!.block.startSample, { num: 1025, den: 2 });
-	fixture.setTime(fixture.scheduled[2]!.when + 0.016); assert.ok(Math.abs(preview.clock.now() - 80) < 0.13); preview.dispose();
+	assert.equal(preview.snapshot().underruns, 1); assert.deepEqual(fixture.scheduled[2].block.startSample, { num: 1025, den: 2 });
+	fixture.setTime(fixture.scheduled[2].when + 0.016); assert.ok(Math.abs(preview.clock.now() - 80) < 0.13); preview.dispose();
 });
 
 test('M05 closing while priming aborts decoding and never schedules a late audio block', async () => {
@@ -125,7 +125,7 @@ test('M05 replacing a priming playback waits for cancelled decoding and starts t
 	const preview = createMotionAudioPreview({ mixer: fixture.mixer, output: fixture.output, blockSamples: 256 });
 	const previous = preview.play(range); await loading;
 	await preview.play({ ...range, startTime: { num: 1, den: 2 } }); await previous;
-	assert.equal(fixture.scheduled.length, 3); assert.deepEqual(fixture.scheduled[0]!.block.startSample, { num: 4000, den: 1 }); preview.dispose();
+	assert.equal(fixture.scheduled.length, 3); assert.deepEqual(fixture.scheduled[0].block.startSample, { num: 4000, den: 1 }); preview.dispose();
 });
 
 for (const late of ['resolve', 'reject'] as const) {
@@ -141,7 +141,7 @@ for (const late of ['resolve', 'reject'] as const) {
 			next = preview.play({ ...range, startTime: { num: 1, den: 2 } }, () => { newStarts++; }); await turn();
 			assert.equal(resumes, 2, 'A cancelled resume must not block the next Play.');
 			await next; assert.equal(preview.snapshot().status, 'playing'); assert.equal(fixture.scheduled.length, 1);
-			assert.deepEqual(fixture.scheduled[0]!.block.startSample, { num: 4000, den: 1 });
+			assert.deepEqual(fixture.scheduled[0].block.startSample, { num: 4000, den: 1 });
 			if (late === 'resolve') resolve(); else reject(new Error('Late old resume failure.'));
 			await first; await turn();
 			assert.equal(fixture.scheduled.length, 1); assert.equal(preview.snapshot().status, 'playing'); assert.deepEqual(failures, []);
@@ -161,7 +161,7 @@ test('M05 Pause keeps a cancelled mixer flight drained before the next playback 
 	const next = preview.play({ ...range, startTime: { num: 1, den: 2 } }); await turn();
 	assert.equal(fixture.requests.length, 1, 'Resume cancellation must not detach an actual PCM mixer flight.');
 	release(block(pending)); await Promise.all([first, next]);
-	assert.equal(fixture.requests.length, 2); assert.deepEqual(fixture.scheduled[0]!.block.startSample, { num: 4000, den: 1 }); preview.dispose();
+	assert.equal(fixture.requests.length, 2); assert.deepEqual(fixture.scheduled[0].block.startSample, { num: 4000, den: 1 }); preview.dispose();
 });
 
 test('M05 primed start callback sees clock zero before any PCM output is scheduled', async () => {

@@ -18,7 +18,7 @@ test('M05 audio-only evaluation shares exact nested source mapping and composes 
 	const evaluator = createMotionSceneEvaluator(project); const request = { compositionId: 'main', time: r(1, 2) };
 	const audio = evaluator.evaluateAudio(request);
 	assert.deepEqual(audio, [{ occurrenceId: 'main/nested/placement', assetId: 'sound', sourceTime: r(5), gain: 0.25, playbackRate: r(-2) }]);
-	assert.deepEqual(audio[0]!.sourceTime, evaluator.evaluate(request).layers[0]!.precomposition!.audio[0]!.sourceTime);
+	assert.deepEqual(audio[0].sourceTime, evaluator.evaluate(request).layers[0].precomposition!.audio[0].sourceTime);
 	assert.deepEqual(evaluator.evaluateAudio({ compositionId: 'main', time: r(-1) }), []);
 });
 

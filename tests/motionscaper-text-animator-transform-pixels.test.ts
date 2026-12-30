@@ -30,24 +30,24 @@ async function render(own: ReturnType<typeof layer>) {
 }
 async function shaped(text: string) {
 	const frame = compileMotionscaperProject({ ...project, assets: [font], compositions: [{ ...project.compositions[0], layers: [layer(text)] }] }).evaluate({ compositionId: 'main', time: 0 });
-	const state = frame.layers[0]!.state; if (state.kind !== 'text') throw new Error('Expected text.');
+	const state = frame.layers[0].state; if (state.kind !== 'text') throw new Error('Expected text.');
 	return rasterizer.shapeText(state.document);
 }
-function assertPixels(actual: Readonly<Uint8Array | Uint8ClampedArray>, reference: Readonly<Uint8Array | Uint8ClampedArray>): void {
+function assertPixels(actual: Readonly<Uint8Array | Uint8ClampedArray>, reference: Readonly<Uint8Array | Uint8ClampedArray>) {
 	assert.equal(actual.length, reference.length);
 	let maximum = 0; let visible = 0;
-	for (let i = 0; i < actual.length; i++) { maximum = Math.max(maximum, Math.abs(actual[i]! - reference[i]!)); if (i % 4 === 3 && reference[i]) visible++; }
+	for (let i = 0; i < actual.length; i++) { maximum = Math.max(maximum, Math.abs(actual[i] - reference[i])); if (i % 4 === 3 && reference[i]) visible++; }
 	assert.ok(visible > 100, 'The reference must contain readable shaped coverage.');
 	assert.ok(maximum <= 1, `Independent reference differs by ${maximum} channel codes.`);
 }
 
 for (const mode of ['scale', 'rotation'] as const) test(`M06 whole-line text ${mode} matches the independent layer-transform pixel path`, async () => {
 	const text = 'office'; const own = layer(text); const baseline = await render(own);
-	const shape = await shaped(text); const run = shape.lines[0]!.runs[0]!;
-	assert.ok(run.clusters.some((offset, i) => i > 0 && offset - run.clusters[i - 1]! > 1), 'Keep the shaped ligature in the transform fixture.');
+	const shape = await shaped(text); const run = shape.lines[0].runs[0];
+	assert.ok(run.clusters.some((offset, i) => i > 0 && offset - run.clusters[i - 1] > 1), 'Keep the shaped ligature in the transform fixture.');
 	// Move the shaped-line pivot to the document origin. The reference has no
 	// animator: the existing layer transform owns its independent matrix path.
-	const anchor = motionVector([-run.positions[0]!, -run.positions[1]!]);
+	const anchor = motionVector([-run.positions[0], -run.positions[1]]);
 	const scale = mode === 'scale' ? [2, 1.5] as const : [1, 1] as const;
 	const rotation = mode === 'rotation' ? 90 : 0; const position = mode === 'rotation' ? [70, 0] as const : [20, 10] as const;
 	const actual = await render(layer(text, [{ ...animator, selector: { ...animator.selector, unit: 'line' }, anchor, scale: motionVector(scale), rotation: motionScalar(rotation), position: motionVector(position) }]));
@@ -58,7 +58,7 @@ for (const mode of ['scale', 'rotation'] as const) test(`M06 whole-line text ${m
 
 test('M06 word tracking preserves the shaped first word and translates the second coverage by exactly twelve pixels', async () => {
 	const text = 'office office'; const baseline = await render(layer(text)); const shape = await shaped(text);
-	const second = shape.lines[0]!.runs.flatMap(run => run.clusters.map((offset, index) => ({ offset, x: run.positions[index * 2]! }))).filter(glyph => glyph.offset >= 7);
+	const second = shape.lines[0].runs.flatMap(run => run.clusters.map((offset, index) => ({ offset, x: run.positions[index * 2] }))).filter(glyph => glyph.offset >= 7);
 	assert.ok(second.length > 0); const boundary = Math.floor(Math.min(...second.map(glyph => glyph.x)));
 	const reference = new Uint8Array(baseline.length);
 	for (let y = 0; y < 180; y++) for (let x = 0; x < 320; x++) {

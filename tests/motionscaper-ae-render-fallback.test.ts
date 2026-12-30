@@ -23,7 +23,7 @@ test('AE fallback renders one whole composition with user-selected template and 
 	assert.deepEqual(operations, ['begin', 'User PNG RGBA:1', 'render', 'retain:10', 'retain:11', 'remove']);
 	assert.equal(result.footage.length, 2); assert.deepEqual(result.report.map((entry) => entry.propertyPath), ['frame/0', 'frame/1']);
 	assert.ok(result.report.every((entry) => entry.status === 'rendered' && entry.mediaId));
-	assert.match(result.report[0]!.message, /unqualified/iu);
+	assert.match(result.report[0].message, /unqualified/iu);
 });
 test('AE fallback refuses existing queue work and excessive frame/surface budgets before mutation', () => {
 	const busy = fixture({ queued: 1 }); assert.throws(() => renderMotionAeHostComposition(composition, busy.host), /empty render queue/iu); assert.equal(busy.operations.length, 0);

@@ -21,11 +21,11 @@ test('M05 preview permits one render plus one replaceable seek and publishes onl
 	const first = client.seek({ compositionId: 'main', time: 0 }); await settle();
 	const discarded = client.seek({ compositionId: 'main', time: 1 });
 	const latest = client.seek({ compositionId: 'main', time: 2 });
-	assert.equal(renders.length, 1); assert.equal(renders[0]!.signal.aborted, true);
-	renders[0]!.resolve(pixels(renders[0]!.request)); await settle();
-	assert.equal(renders.length, 2); assert.deepEqual(renders[1]!.request.time, { num: 2, den: 1 });
-	renders[1]!.resolve(pixels(renders[1]!.request)); await Promise.all([first, discarded, latest]);
-	assert.equal(frames.length, 1); assert.deepEqual(frames[0]!.time, { num: 2, den: 1 });
+	assert.equal(renders.length, 1); assert.equal(renders[0].signal.aborted, true);
+	renders[0].resolve(pixels(renders[0]!.request)); await settle();
+	assert.equal(renders.length, 2); assert.deepEqual(renders[1].request.time, { num: 2, den: 1 });
+	renders[1].resolve(pixels(renders[1]!.request)); await Promise.all([first, discarded, latest]);
+	assert.equal(frames.length, 1); assert.deepEqual(frames[0].time, { num: 2, den: 1 });
 	client.dispose();
 });
 
@@ -33,7 +33,7 @@ test('M05 preview frame cache is bounded, evicts oldest entries and never expose
 	let renderCount = 0; const observed: number[] = [];
 	const backend: MotionPreviewBackend = { setProject: () => Promise.resolve('host-cpu'), dispose() {}, render: (request) => { renderCount++; return Promise.resolve(pixels(request)); } };
 	const client = await createMotionPreviewClient({ maximumCacheBytes: 32, backendFactory: () => Promise.resolve(backend), onState() {},
-		onFrame(frame) { observed.push(frame.rgba[0]!); frame.rgba[0] = 0; } });
+		onFrame(frame) { observed.push(frame.rgba[0]); frame.rgba[0] = 0; } });
 	await client.setProject(project(), assets);
 	for (const time of [0, 1, 0, 2, 0, 1]) await client.seek({ compositionId: 'main', time });
 	assert.equal(renderCount, 4); assert.deepEqual(observed, [42, 42, 42, 42, 42, 42]);
@@ -62,9 +62,9 @@ test('M05 preview playback uses exact rational composition frames and skips late
 		clock: { now: () => now, schedule(callback) { callbacks.push(callback); return callback; }, cancel(token) { const index = callbacks.indexOf(token as () => void); if (index >= 0) callbacks.splice(index, 1); } } });
 	await client.setProject(project(), assets);
 	client.play({ compositionId: 'main', startTime: { num: 1, den: 3 }, endTime: 1 }); await settle();
-	assert.deepEqual(frames[0]!.time, { num: 1, den: 3 });
+	assert.deepEqual(frames[0].time, { num: 1, den: 3 });
 	now = 100; callbacks.shift()!(); await settle();
-	assert.deepEqual(frames[1]!.time, { num: 6001, den: 15000 });
+	assert.deepEqual(frames[1].time, { num: 6001, den: 15000 });
 	now = 1000; callbacks.shift()!(); await settle();
 	assert.equal(client.snapshot().status, 'paused'); assert.equal(callbacks.length, 0);
 	client.dispose();
@@ -88,8 +88,8 @@ test('M09 preview cache separates explicit temporal and lens quality and validat
 	const backend: MotionPreviewBackend = { setProject: () => Promise.resolve('host-cpu'), dispose() {}, render: request => {
 		requested.push(request.quality); const frame = pixels(request); frame.rgba[0] = request.quality?.temporalSamples ?? 4; return Promise.resolve(frame);
 	} };
-	const client = await createMotionPreviewClient({ backendFactory: () => Promise.resolve(backend), onState() {}, onFrame: frame => { red.push(frame.rgba[0]!); } });
-	const base = project(); await client.setProject({ ...base, compositions: [{ ...base.compositions[0]!, temporal: { shutterOpenFrames: { num: -1, den: 2 }, shutterCloseFrames: { num: 1, den: 2 }, samples: 4 }, depthOfFieldSamples: 8 }] }, assets);
+	const client = await createMotionPreviewClient({ backendFactory: () => Promise.resolve(backend), onState() {}, onFrame: frame => { red.push(frame.rgba[0]); } });
+	const base = project(); await client.setProject({ ...base, compositions: [{ ...base.compositions[0], temporal: { shutterOpenFrames: { num: -1, den: 2 }, shutterCloseFrames: { num: 1, den: 2 }, samples: 4 }, depthOfFieldSamples: 8 }] }, assets);
 	try {
 		await client.seek({ compositionId: 'main', time: 0 });
 		await client.seek({ compositionId: 'main', time: 0, quality: { temporalSamples: 1 } });

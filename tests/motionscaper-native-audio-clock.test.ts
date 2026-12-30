@@ -11,7 +11,7 @@ test('Motion native PCM preserves every sample without a sink-driven suspend/res
 		const samples: number[][] = [[], []];
 		const result = await renderNative(4800, async channels => {
 			await new Promise<void>(resolve => setImmediate(resolve));
-			for (const [channel, values] of channels.entries()) samples[channel]!.push(...values);
+			for (const [channel, values] of channels.entries()) samples[channel].push(...values);
 		});
 		assert.deepEqual(result, { sampleRate: 48000, channelCount: 2, frameCount: 4800, chunkCount: 2 });
 		for (let channel = 0; channel < 2; channel++) {

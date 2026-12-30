@@ -38,7 +38,7 @@ test('a failed sender disconnect does not skip cleanup of a later connection', a
 	const store = createMotionscaperProjectStore({ indexedDB: createInstrumentedIndexedDB() as unknown as IDBFactory }); let id = 0, disposed = 0;
 	const session = new MotionscaperDocumentSession(store, () => `item-${++id}`); await session.create(settings);
 	const sender = createMotionscaperLinkSender({ session, store, senderOrigin: 'http://localhost:1001', receiverOrigin: 'http://localhost:1002', openConnection: async () => ({
-		send: async value => normalizeMotionCompositionOffer(value).revision.digest, closed: new Promise<void>(() => undefined), async dispose() { if (++disposed === 1) throw new Error('Disconnect failed'); },
+		send: async value => normalizeMotionCompositionOffer(value).revision.digest, closed: new Promise(() => undefined), async dispose() { if (++disposed === 1) throw new Error('Disconnect failed'); },
 	}) });
 	try {
 		await sender.connect('pair', session.getSnapshot().project!.primaryCompositionId); await assert.rejects(sender.disconnect(), /Disconnect failed/u);

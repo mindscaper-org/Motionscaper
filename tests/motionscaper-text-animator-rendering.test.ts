@@ -42,16 +42,16 @@ test('whole shaped-line position, color and opacity animation preserves glyph co
 	let count = 0;
 	for (let y = 0; y < 96; y++) for (let x = 0; x < 86; x++) {
 		const src = (y * 256 + x) * 4; const dst = (y * 256 + x + 170) * 4;
-		assert.equal(moved.pixels[dst], baseline.pixels[src]! * 0.5); assert.equal(moved.pixels[dst + 1], 0); assert.equal(moved.pixels[dst + 2], 0);
-		assert.equal(moved.pixels[dst + 3], baseline.pixels[src + 3]! * 0.5); if (moved.pixels[dst + 3]) count++;
+		assert.equal(moved.pixels[dst], baseline.pixels[src] * 0.5); assert.equal(moved.pixels[dst + 1], 0); assert.equal(moved.pixels[dst + 2], 0);
+		assert.equal(moved.pixels[dst + 3], baseline.pixels[src + 3] * 0.5); if (moved.pixels[dst + 3]) count++;
 	}
 	assert.ok(count > 100);
 });
 
 test('cluster selectors retain a ligature as one shaped group and Unicode word selectors use UTF-8 shaping offsets', async () => {
-	const own = frame([], 'office'); const state = own.layers[0]!.state; if (state.kind !== 'text') throw new Error('Unexpected fixture.');
+	const own = frame([], 'office'); const state = own.layers[0].state; if (state.kind !== 'text') throw new Error('Unexpected fixture.');
 	const shaped = await raster.shapeText(state.document); const offsets = [...new Set(shaped.lines.flatMap((line) => line.runs.flatMap((run) => run.clusters.slice(0, run.glyphs.length))))].sort((a, b) => a - b);
-	const ligature = offsets.findIndex((offset, i) => i + 1 < offsets.length && offsets[i + 1]! - offset > 1); assert.ok(ligature >= 0);
+	const ligature = offsets.findIndex((offset, i) => i + 1 < offsets.length && offsets[i + 1] - offset > 1); assert.ok(ligature >= 0);
 	const hidden = await render([{ ...animator, selector: { ...animator.selector, start: motionScalar(ligature / offsets.length), end: motionScalar((ligature + 1) / offsets.length) }, opacity: motionScalar(0) }], 'office');
 	const original = await render([], 'office'); assert.ok(hidden.pixels.some((v, i) => v !== original.pixels[i]));
 	const firstWord = await render([{ ...animator, selector: { ...animator.selector, unit: 'word', start: motionScalar(0), end: motionScalar(0.5) }, opacity: motionScalar(0) }], 'éé office');
@@ -72,8 +72,8 @@ test('animated text parameter and shaping-work budgets refuse before target allo
 });
 
 test('text selectors wrap offset ranges and ramp weights at shaped-unit centers', () => {
-	const state = frame([animator]).layers[0]!.state; if (state.kind !== 'text') throw new Error('Unexpected fixture.');
-	const own = state.document.animators![0]!;
+	const state = frame([animator]).layers[0].state; if (state.kind !== 'text') throw new Error('Unexpected fixture.');
+	const own = state.document.animators![0];
 	const shifted = { ...own, selector: { ...own.selector, start: 0, end: 0.5, offset: 0.75 } };
 	assert.deepEqual([0, 1, 2, 3].map((index) => motionTextSelectorWeight(shifted, index, 4)), [1, 0, 0, 1]);
 	const ramp = { ...own, selector: { ...own.selector, shape: 'ramp-up' as const } };
@@ -81,7 +81,7 @@ test('text selectors wrap offset ranges and ramp weights at shaped-unit centers'
 });
 
 test('paragraph disposal releases the retained shaped typefaces once, including metric-only consumers', () => {
-	const state = frame().layers[0]!.state; if (state.kind !== 'text') throw new Error('Unexpected fixture.');
+	const state = frame().layers[0].state; if (state.kind !== 'text') throw new Error('Unexpected fixture.');
 	const paragraph = createMotionParagraph(kit, state.document, [{ id: font.id, bytes }], []);
 	const faces = paragraph.shapedLines.flatMap((line) => line.runs.map((run) => run.typeface)); assert.ok(faces.length);
 	assert.ok(faces.every((face) => !face.isDeleted())); paragraph.dispose(); paragraph.dispose();

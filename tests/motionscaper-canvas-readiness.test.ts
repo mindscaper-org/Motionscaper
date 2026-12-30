@@ -14,7 +14,7 @@ import { installReactTestDom, reactProps, ReactTestElement } from './helpers/rea
 function project(title = 'Canvas') {
 	const value = createMotionscaperProject({ id: 'canvas', title, compositionId: 'main', width: 100, height: 100 });
 	const layer = createMotionLayer({ id: 'solid', name: 'Solid', durationFrames: 300, content: { kind: 'solid', size: motionVector([20, 20]), color: motionColor([1, 0, 0, 1]) } });
-	const composition = { ...value.compositions[0]!, layers: [{ ...layer, transform: { ...layer.transform, position: motionVector([30, 30, 0]) } }] };
+	const composition = { ...value.compositions[0], layers: [{ ...layer, transform: { ...layer.transform, position: motionVector([30, 30, 0]) } }] };
 	return { ...value, compositions: [composition, { ...composition, id: 'second', name: 'Second' }] };
 }
 const copy = motionscaperCopy('en');
@@ -79,19 +79,19 @@ async function mountedCanvas(immediate = false) {
 	};
 	await render(); await act(async () => { await started; });
 	const controls = () => dom.one('.motionscaper-preview-controls');
-	const change = async (element: ReactTestElement, next: string) => { await act(async () => { reactProps(element).onChange!({ currentTarget: { value: next } }); }); };
+	const change = async (element: ReactTestElement, next: string) => { await act(async () => { reactProps(element).onChange({ currentTarget: { value: next } }); }); };
 	const overlay = () => dom.one('[data-motion-canvas-overlay]');
 	const pointer = async (handler: string, x: number, y: number, pointerId = 1) => {
-		await act(async () => { reactProps(overlay())[handler]!({ target: dom.one('[data-motion-canvas-handle="move"]'), pointerId, button: 0, clientX: x, clientY: y, preventDefault() {} }); });
+		await act(async () => { reactProps(overlay())[handler]({ target: dom.one('[data-motion-canvas-handle="move"]'), pointerId, button: 0, clientX: x, clientY: y, preventDefault() {} }); });
 	};
 	return {
 		dom, workers, edits, render, captured, pointer, paints: () => paints, failPaint: () => { failPaint = true; },
 		status: () => dom.one('[role="status"]').textContent,
-		select: () => change(controls().querySelectorAll('select')[1]!, 'solid'),
-		composition: () => change(controls().querySelectorAll('select')[0]!, 'second'),
+		select: () => change(controls().querySelectorAll('select')[1], 'solid'),
+		composition: () => change(controls().querySelectorAll('select')[0], 'second'),
 		seek: (frame: string) => change(controls().querySelector('input')!, frame),
 		async paint() { await act(async () => workers.at(-1)!.paint()); },
-		async key(key = 'ArrowRight') { await act(async () => { reactProps(overlay()).onKeyDown!({ key, target: overlay(), shiftKey: false, preventDefault() {}, stopPropagation() {} }); }); },
+		async key(key = 'ArrowRight') { await act(async () => { reactProps(overlay()).onKeyDown({ key, target: overlay(), shiftKey: false, preventDefault() {}, stopPropagation() {} }); }); },
 		start: () => pointer('onPointerDown', 30, 30), move: (x: number) => pointer('onPointerMove', x, 30), finish: (x: number) => pointer('onPointerUp', x, 30),
 		async close() {
 			await act(async () => root.unmount());
@@ -136,9 +136,9 @@ test('Canvas frame and composition seeks retain an unchanged installed project',
 		await canvas.paint();
 		await canvas.seek('1'); await canvas.paint();
 		await canvas.composition(); await canvas.paint();
-		assert.equal(canvas.workers[0]!.projectLoads, 1);
+		assert.equal(canvas.workers[0].projectLoads, 1);
 		await canvas.render(project('Replacement')); await canvas.paint();
-		assert.equal(canvas.workers[0]!.projectLoads, 2);
+		assert.equal(canvas.workers[0].projectLoads, 2);
 	} finally { await canvas.close(); }
 });
 
@@ -160,7 +160,7 @@ test('Canvas keeps one pointer gesture alive while coalescing unpainted draft tr
 		await canvas.move(40); await canvas.paint(); await canvas.move(50); assert.equal(canvas.edits.length, 0);
 		assert.equal(canvas.status(), copy.motionscaperCanvasDraft); assert.equal(canvas.paints(), 2);
 		await canvas.finish(50); assert.equal(canvas.captured.size, 0); assert.equal(canvas.edits.length, 1);
-		const command = canvas.edits[0]!.find(item => item.type === 'layer/replace'); assert.ok(command);
+		const command = canvas.edits[0].find(item => item.type === 'layer/replace'); assert.ok(command);
 		assert.deepEqual(command.layer.transform.position.value, [50, 30, 0], 'The final pointer position, rather than the last rendered draft, is committed.');
 	} finally { await canvas.close(); }
 });
@@ -179,7 +179,7 @@ test('Canvas keeps a drag with the pointer that started it', async () => {
 		assert.deepEqual([...canvas.captured], [1]);
 		await canvas.finish(42);
 		assert.equal(canvas.edits.length, 1);
-		const command = canvas.edits[0]!.find(item => item.type === 'layer/replace');
+		const command = canvas.edits[0].find(item => item.type === 'layer/replace');
 		assert.deepEqual(command?.layer.transform.position.value, [42, 30, 0]);
 	} finally { await canvas.close(); }
 });

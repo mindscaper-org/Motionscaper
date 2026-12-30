@@ -33,12 +33,12 @@ test('native reference camera animation has independently calculated world and p
 });
 
 test('native camera motion changes reference pixels with the caster frozen and a frozen camera removes that change', async () => {
-	const base = createMotionNativeScene(); const composition = base.compositions[0]!;
+	const base = createMotionNativeScene(); const composition = base.compositions[0];
 	const stillSubjects = { ...base, compositions: [{ ...composition, layers: composition.layers.map(layer => layer.id === 'caster'
 		? { ...layer, transform: { ...layer.transform, position: motionVector([12, 12, 0]) } } : layer) }] };
 	const live = await renderMotionNativeSceneReference(stillSubjects, 1);
 	assert.notDeepEqual(live.pixels, (await renderMotionNativeSceneReference(stillSubjects, 2)).pixels, 'Moving caster cannot satisfy the camera-motion reference.');
-	const frozenCamera = { ...stillSubjects, compositions: [{ ...stillSubjects.compositions[0]!, layers: stillSubjects.compositions[0]!.layers.map(layer => layer.kind === 'camera'
+	const frozenCamera = { ...stillSubjects, compositions: [{ ...stillSubjects.compositions[0], layers: stillSubjects.compositions[0].layers.map(layer => layer.kind === 'camera'
 		? { ...layer, transform: { ...layer.transform, position: motionVector([34, 24, -64]) } } : layer) }] };
 	const frozen = await renderMotionNativeSceneReference(frozenCamera, 1);
 	assert.deepEqual(frozen.pixels, (await renderMotionNativeSceneReference(frozenCamera, 2)).pixels);

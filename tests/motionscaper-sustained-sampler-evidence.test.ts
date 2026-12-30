@@ -31,7 +31,7 @@ function procFixture(context: TestContext, memory: readonly [Memory, Memory]): v
 				const fields = ['S', String(identity.parentPid), String(owner.pid), String(owner.pid), ...Array<string>(15).fill('0'), identity.startTicks];
 				return Promise.resolve(`${identity.pid} (synthetic process) ${fields.join(' ')}\n`);
 			}
-			if (path === `/proc/${identity.pid}/smaps_rollup`) return Promise.resolve(`Rss: ${memory[index]!.rssBytes / 1024} kB\nPss: ${memory[index]!.pssBytes / 1024} kB\n`);
+			if (path === `/proc/${identity.pid}/smaps_rollup`) return Promise.resolve(`Rss: ${memory[index].rssBytes / 1024} kB\nPss: ${memory[index].pssBytes / 1024} kB\n`);
 		}
 		return read(path, 'utf8');
 	});
@@ -65,7 +65,7 @@ test('Motion sampler retains the exact rejected process/isolate operands and eve
 		}), { message: 'Declared memory ceiling exceeded.' });
 		const recorded = await rows(path);
 		assert.equal(recorded.length, 1, 'The refusing sample must be retained before its original cap error escapes.');
-		const row = recorded[0]!;
+		const row = recorded[0];
 		assert.equal(row.phase, 'synthetic-memory-refusal');
 		assert.deepEqual(retained, [owner, child]);
 		assert.deepEqual(row.memory.processes, memory.map((value, index) => ({ identity: [owner, child][index], ...value, details: motionProcessMemoryDetails('') })));
@@ -124,7 +124,7 @@ test('Motion sampler stop retains one in-flight rejecting row and the same termi
 		});
 		const recorded = await rows(path);
 		assert.equal(recorded.length, 2, 'One accepted prefix and the rejecting row must be durable before failed rejects.');
-		assert.equal(recorded[0]!.rejection, undefined); assert.ok(recorded[1]!.rejection);
+		assert.equal(recorded[0].rejection, undefined); assert.ok(recorded[1].rejection);
 		assert.deepEqual(recorded.map(row => row.summary.telemetrySequence), [1, 2]);
 		assert.equal(calls, 2, 'Stopping must not resample or retry a terminal refusal.');
 		assert.throws(() => sampler.assertHealthy(), error => error === refusal);

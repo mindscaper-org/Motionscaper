@@ -75,8 +75,8 @@ test('Motion finishing planar encode retains close and cancellation semantics', 
 	for (const mode of ['abort', 'failure'] as const) {
 		const h = harness([0, 0, 255, 255], mode === 'abort' ? { abort: new AbortController() } : { failEncode: true });
 		await assert.rejects(produceVideoWebCodecsChunks({ ...h.request, ...{ rgbaOutput: output } }), mode === 'abort' ? /abort/iu : /encode refused/u);
-		assert.equal(h.frames.length, 1); assert.equal(h.frames[0]!.init.format, 'I420');
-		assert.equal(h.frames[0]!.closed, 1); assert.deepEqual(h.counts(), { closed: 1, writes: 0 });
+		assert.equal(h.frames.length, 1); assert.equal(h.frames[0].init.format, 'I420');
+		assert.equal(h.frames[0].closed, 1); assert.deepEqual(h.counts(), { closed: 1, writes: 0 });
 	}
 });
 
@@ -112,8 +112,8 @@ test('Motion finishing snapshots only closed data color contracts and refuses ma
 test('Motion converts declared sRGB and refuses an invalid contract before producing frames', async () => {
 	const h = harness([128, 128, 128, 255]);
 	await produceVideoWebCodecsChunks({ ...h.request, rgbaOutput: { ...output, encoding: 'srgb' } });
-	assert.equal(h.frames[0]!.init.format, 'I420');
-	assert.deepEqual([...h.frames[0]!.bytes], [115, 115, 115, 115, 115, 115, 115, 115, 128, 128, 128, 128]);
+	assert.equal(h.frames[0].init.format, 'I420');
+	assert.deepEqual([...h.frames[0].bytes], [115, 115, 115, 115, 115, 115, 115, 115, 128, 128, 128, 128]);
 	const invalid = harness([0, 0, 0, 0]);
 	await assert.rejects(produceVideoWebCodecsChunks({ ...invalid.request, rgbaOutput: { ...output, alphaMode: 'premultiplied' } as never }), /contract/u);
 	assert.equal(invalid.frames.length, 0); assert.equal(invalid.counts().writes, 0);
@@ -142,13 +142,13 @@ test('Motion finishing contract survives common admission and actual browser exe
 		});
 		assert.equal(result.frameCount, 2); assert.equal(disposed, 1); assert.equal(chunks, 2);
 		assert.deepEqual([...h.frames[0]!.bytes], [...Array<number>(8).fill(encoding === 'srgb' ? 115 : 126), 128, 128, 128, 128]);
-		assert.deepEqual(h.frames[0]!.init.colorSpace, colorSpace);
+		assert.deepEqual(h.frames[0].init.colorSpace, colorSpace);
 	}
 });
 
 
 test('Motion finishing picture-only export forwards the exact midtone output transfer', async () => {
-	const options = framescaperV20Options() as Record<string, unknown>;
+	const options = framescaperV20Options();
 	const clips = options.clips as Record<string, unknown>[];
 	const tracks = options.tracks as Record<string, unknown>[];
 	const project = createFramescaperProjectFinishing(finishingProfile, {
@@ -166,7 +166,7 @@ test('Motion finishing picture-only export forwards the exact midtone output tra
 			const rgba = new Uint8Array(request.producer.byteLength);
 			await request.producer.produce(request.frameSource.frame(0), rgba, { signal: request.signal! });
 			assert.deepEqual([...rgba.subarray(0, 4)], [115, 115, 115, 255]);
-			assert.equal(videoRgbaI420Pixels(rgba, 4, 2, request.rgbaOutput!)[0], 115);
+			assert.equal(videoRgbaI420Pixels(rgba, 4, 2, request.rgbaOutput)[0], 115);
 			seen = true;
 			return { bytes: Uint8Array.of(1), byteLength: 1, videoEncoder: 'webcodecs', format: 'mp4', extension: '.mp4', mimeType: 'video/mp4', frameCount: request.frameSource.frameCount, rgbaChunkCount: request.frameSource.frameCount, outputChunkCount: 1 };
 		},

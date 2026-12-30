@@ -25,12 +25,12 @@ interface NativeClosure {
 const nativeOnly = { skip: process.platform !== 'win32', timeout: 60000 };
 const root = resolve(import.meta.dirname, '..');
 
-async function readClosure(directory: string, id: string): Promise<NativeClosure> {
+async function readClosure(directory: string, id: string) {
 	const value: unknown = JSON.parse(await readFile(join(directory, `${id}.closure.json`), 'utf8'));
 	assert.ok(value && typeof value === 'object' && !Array.isArray(value));
 	return value as NativeClosure;
 }
-function assertPhysicalClosure(closure: NativeClosure): void {
+function assertPhysicalClosure(closure: NativeClosure) {
 	assert.equal(closure.physicalClosed, true);
 	assert.equal(closure.details.ownershipResolved, true);
 	assert.equal(closure.details.stdoutClosed, true);
@@ -38,7 +38,7 @@ function assertPhysicalClosure(closure: NativeClosure): void {
 	assert.equal(closure.details.accounting.activeProcesses, 0);
 	assert.deepEqual(closure.details.survivorsAfterCleanup, []);
 }
-async function fixtureDirectory(context: TestContext, ids: readonly string[]): Promise<string> {
+async function fixtureDirectory(context: TestContext, ids: readonly string[]) {
 	const directory = await mkdtemp(join(tmpdir(), 'motionscaper-win-native-'));
 	context.after(async () => {
 		const closures = await Promise.all(ids.map(id => readClosure(directory, id))).catch(() => null);
@@ -56,7 +56,7 @@ test('Windows native commands preserve exact UTF-8 argv and retain unique succes
 	const invoke = (id: string) => runMotionQualificationCommand({ command: process.execPath,
 		args: ['-e', 'process.stdout.write(JSON.stringify(process.argv.slice(1)))', ...values],
 		cwd: root, directory, id, timeoutMs: 10000 });
-	const first = await invoke(ids[0]!), second = await invoke(ids[1]!);
+	const first = await invoke(ids[0]), second = await invoke(ids[1]);
 	assert.deepEqual(JSON.parse(first.stdout) as unknown, values);
 	assert.deepEqual(JSON.parse(second.stdout) as unknown, values);
 	assert.notEqual(first.receipt.path, second.receipt.path);
@@ -153,8 +153,8 @@ test('Windows owned signal projects an actual rich inspection before the unchang
 		requests.push(JSON.parse(await readFile(join(directory, name), 'utf8')) as { action: string; owner?: unknown });
 	}
 	const signals = requests.filter(request => request.action === 'signal'); assert.equal(signals.length, 1);
-	assert.deepEqual(signals[0]!.owner, owner);
-	assert.deepEqual(Object.keys(signals[0]!.owner as object).sort(), ['birth', 'executable', 'parent', 'pid', 'platform']);
+	assert.deepEqual(signals[0].owner, owner);
+	assert.deepEqual(Object.keys(signals[0].owner as object).sort(), ['birth', 'executable', 'parent', 'pid', 'platform']);
 	assert.equal((await native.inspect(owner.pid))?.birth, owner.birth, 'The expected TERM refusal leaves the owned PING alive for caller-EOF cleanup.');
 	launch.child.stdin.end();
 	const terminal = await launch.closed; assert.deepEqual(terminal, { code: 125, signal: null });

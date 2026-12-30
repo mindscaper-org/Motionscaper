@@ -46,7 +46,7 @@ test('successor frame routing uses retained composition ordinals for forward, re
 test('successor source cache evicts within its budget and failed renders remain retryable without replacing pinned revision', async () => {
 	const { project, rasterizer } = fixture(); let fail = true, leases = 0, releases = 0;
 	const source = createFramescaperCompositionFrameSource({ project, purpose: 'preview', maximumCacheBytes: 32, acquire: async (offer) => {
-		assert.equal(offer.revision.digest, project.compositionLinks[0]!.acceptedDigest); leases++;
+		assert.equal(offer.revision.digest, project.compositionLinks[0].acceptedDigest); leases++;
 		return { rasterizer: fail ? { ...rasterizer, async rasterize() { throw new Error('Planned scene failure'); } } : rasterizer, async release() { releases++; } };
 	} }); const signal = new AbortController().signal;
 	try {
@@ -84,7 +84,7 @@ test('a completed linked-frame request frees capacity before handing back its pi
 	const queued = Array.from({ length: 8 }, () => source.resolve(request));
 	try {
 		await assert.rejects(source.resolve(request), /queue is full/u);
-		const first = await queued[0]!;
+		const first = await queued[0];
 		const replacement = await source.resolve(request);
 		assert.deepEqual(replacement.pixels, first.pixels);
 		assert.equal((await Promise.all(queued)).length, 8);
@@ -118,7 +118,7 @@ test('a stale tracking application in a different saved link does not prevent re
 	const applied = applyMotionscaperCommands(tracked, createMotionscaperTrackingCommands(tracked, {
 		type: 'apply-point', compositionId: 'comp', analysisId: 'tracker', targetLayerId: 'overlay', replaceAnimation: false,
 	}));
-	const layer = applied.compositions[0]!.layers.find(candidate => candidate.id === 'overlay')!;
+	const layer = applied.compositions[0].layers.find(candidate => candidate.id === 'overlay')!;
 	const stale = applyMotionscaperCommands(applied, [{ type: 'layer/replace', compositionId: 'comp',
 		layer: { ...layer, transform: { ...layer.transform, position: motionVector([12, 0, 0]) } },
 	}]);

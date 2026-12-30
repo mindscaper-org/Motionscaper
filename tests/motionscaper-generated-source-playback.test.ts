@@ -24,8 +24,8 @@ test('M10 latest seeks stay bounded behind one pending render and cancelled resu
 	const playback = createGeneratedSourcePlayback({ frameRate: { num: 24, den: 1 }, frameCount: 100,
 		render: (frame, signal) => new Promise<number>(resolve => pending.push({ frame, signal, resolve })), present: (_, frame) => painted.push(frame) });
 	playback.seek(0); await settle(); for (let frame = 1; frame < 100; frame++) playback.seek(frame);
-	assert.equal(pending.length, 1); assert.equal(pending[0]!.signal.aborted, true); assert.equal(playback.snapshot().pendingFrames, 2);
-	pending.shift()!.resolve(0); await settle(); assert.equal(pending.length, 1); assert.equal(pending[0]!.frame, 99); assert.deepEqual(painted, []);
+	assert.equal(pending.length, 1); assert.equal(pending[0].signal.aborted, true); assert.equal(playback.snapshot().pendingFrames, 2);
+	pending.shift()!.resolve(0); await settle(); assert.equal(pending.length, 1); assert.equal(pending[0].frame, 99); assert.deepEqual(painted, []);
 	pending.shift()!.resolve(99); await settle(); assert.deepEqual(painted, [99]); assert.equal(playback.snapshot().pendingFrames, 0);
 	playback.seek(99); await settle(); assert.equal(pending.length, 0); await playback.dispose();
 });

@@ -29,7 +29,7 @@ test('creating spatial handles preserves existing easing and refuses discontinuo
 		{ anchors: [{ position: frame(0), value: 0 }, { position: frame(30), value: 100 }], segments: [{ kind: 'linear' }] },
 	] }, 'vector2');
 	const changed = enableMotionSpatialBezier(initial, frame(0)); const before = compileMotionProperty(initial), after = compileMotionProperty(changed);
-	for (const at of [3, 15, 27]) { const a = before(frame(at)) as readonly number[], b = after(frame(at)) as readonly number[]; assert.ok(Math.abs(a[0]! - b[0]!) < 1e-8); assert.ok(Math.abs(a[1]! - b[1]!) < 1e-8); }
+	for (const at of [3, 15, 27]) { const a = before(frame(at)) as readonly number[], b = after(frame(at)) as readonly number[]; assert.ok(Math.abs(a[0] - b[0]) < 1e-8); assert.ok(Math.abs(a[1] - b[1]) < 1e-8); }
 	const held = motionPropertyOfKind({ ...initial, curves: [{ ...initial.curves[0], segments: [{ kind: 'hold' }] }, initial.curves[1]] }, 'vector2');
 	assert.throws(() => enableMotionSpatialBezier(held, frame(0)), /hold/iu);
 });

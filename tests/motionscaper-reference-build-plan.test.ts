@@ -52,8 +52,8 @@ for (const target of ['linux-x64', 'linux-arm64', 'mac-arm64', 'win-x64', 'win-a
 		const plan = createMotionReferenceCompilePlan(input);
 		assert.equal(plan.compileBudgetMs, 60_000);
 		const cmakePath = (value: string) => windows ? value.replaceAll('\\', '/') : value;
-		assert.ok(plan.commands[0]!.args.includes(`-DMOTION_REFERENCE_INCLUDE_DIRECTORIES=${installRoots.map(root => cmakePath(path.join(root, 'include'))).join(';')}`));
-		assert.ok(plan.commands[0]!.args.includes(`-DMOTION_REFERENCE_LIBRARY_DIRECTORIES=${installRoots.map(root => cmakePath(path.join(root, 'lib'))).join(';')}`));
+		assert.ok(plan.commands[0].args.includes(`-DMOTION_REFERENCE_INCLUDE_DIRECTORIES=${installRoots.map(root => cmakePath(path.join(root, 'include'))).join(';')}`));
+		assert.ok(plan.commands[0].args.includes(`-DMOTION_REFERENCE_LIBRARY_DIRECTORIES=${installRoots.map(root => cmakePath(path.join(root, 'lib'))).join(';')}`));
 		const environment = createMotionReferenceCompileEnvironment({ PATH: '/tools', PKG_CONFIG_PATH: '/ambient', NODE_V8_COVERAGE: '/ambient-coverage' }, installRoots, target);
 		assert.equal(environment.PKG_CONFIG_LIBDIR, installRoots.flatMap(root => [path.join(root, 'lib/pkgconfig'), path.join(root, 'share/pkgconfig')]).join(windows ? ';' : ':'));
 		assert.equal(environment.PKG_CONFIG_PATH, ''); assert.equal(environment.PKG_CONFIG_SYSROOT_DIR, ''); assert.equal(environment.NODE_V8_COVERAGE, undefined);
@@ -72,7 +72,7 @@ test('reference compiler refuses foreign, reordered, duplicated and extra static
 	const installRoots = roots('/native');
 	for (const changed of [installRoots.map(root => root.replace('svt-av1-install', 'foreign-install')),
 		installRoots.map(root => root.endsWith('/svt-av1-install') ? '/other/svt-av1-install' : root),
-		[...installRoots].reverse(), [...installRoots.slice(0, -1), installRoots[0]!], [...installRoots, '/native/foreign-install']]) {
+		[...installRoots].reverse(), [...installRoots.slice(0, -1), installRoots[0]], [...installRoots, '/native/foreign-install']]) {
 		assert.throws(() => createMotionReferenceCompileEnvironment({ PATH: '/tools' }, changed, 'linux-x64'), /install|closure/u);
 	}
 });

@@ -20,7 +20,7 @@ function fixture(count = 2) {
 	return { exchange, options: { projectId: 'new-project', allocateId: () => `new-${++serial}`, bindings: assets.map((asset, index) => ({ footageId: `frame-${index}`, asset })) } };
 }
 test('AE rendered fallback consumes every exact frame while retaining original authored layers in custody', () => {
-	const { exchange, options } = fixture(), result = convertMotionscaperAeExchange(exchange, options), layers = result.project.compositions[0]!.layers;
+	const { exchange, options } = fixture(), result = convertMotionscaperAeExchange(exchange, options), layers = result.project.compositions[0].layers;
 	assert.equal(layers.length, 2); assert.deepEqual(layers.map(layer => layer.kind), ['image', 'image']);
 	assert.deepEqual(layers.map(layer => [layer.inFrame, layer.outFrame]), [[{ num: 0, den: 1 }, { num: 1, den: 1 }], [{ num: 1, den: 1 }, { num: 2, den: 1 }]]);
 	assert.deepEqual(layers.map(layer => layer.kind === 'image' ? layer.assetId : null), ['asset-0', 'asset-1']);
@@ -38,6 +38,6 @@ test('AE rendered fallback refuses partial, duplicate, mismatched and undecoded 
 test('AE rendered sequences retain a finite project traversal admission', () => {
 	const accepted = fixture(256), converted = convertMotionscaperAeExchange(accepted.exchange, accepted.options);
 	const retained = normalizeMotionscaperProject({ ...converted.project, interchangeCustody: { format: 'org.motionscaper.ae-project-custody', version: 1, exchange: converted.exchange, report: converted.report, media: accepted.options.bindings.map(({ footageId, asset }) => ({ sourceId: footageId, assetId: asset.id, sha256: asset.sha256, byteLength: asset.byteLength })) } });
-	assert.equal(retained.compositions[0]!.layers.length, 256);
+	assert.equal(retained.compositions[0].layers.length, 256);
 	const bounded = fixture(2048); assert.throws(() => convertMotionscaperAeExchange(bounded.exchange, bounded.options), /budget|traversal/u);
 });

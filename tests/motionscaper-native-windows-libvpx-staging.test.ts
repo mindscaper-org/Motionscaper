@@ -26,7 +26,7 @@ const stage = (...args: Parameters<StagingDriver['stageFramescaperMediaHostExter
 	assert.equal(typeof production.stageFramescaperMediaHostExternalSourceRoot, 'function');
 	production.stageFramescaperMediaHostExternalSourceRoot(...args);
 };
-const readJson = <T>(path: string): T => JSON.parse(readFileSync(path, 'utf8')) as T;
+const readJson = <T>(path: string) => JSON.parse(readFileSync(path, 'utf8')) as T;
 const writeJson = (path: string, value: unknown) => writeFileSync(path, `${JSON.stringify(value, null, '\t')}\n`);
 const sha256 = (value: Uint8Array) => createHash('sha256').update(value).digest('hex');
 const treePin = (tree: TreePin): TreePin => ({ algorithm: tree.algorithm, fileCount: tree.fileCount, sha256: tree.sha256, ...(tree.roots ? { roots: tree.roots } : {}) });

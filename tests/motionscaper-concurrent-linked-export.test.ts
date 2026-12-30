@@ -21,11 +21,11 @@ test('M10 a compatible durable saved update preserves the active native export r
 		const active = context.nativeInput.begin();
 		try {
 			const updated = await context.links.receive(createMotionCompositionOffer('main', second.revision), { readAsset });
-			assert.equal(updated.project.compositionLinks[0]!.acceptedDigest, second.revision.digest);
-			assert.equal((await environment.owners.loadOwner(received.project.id))!.project.compositionLinks[0]!.acceptedDigest, second.revision.digest);
+			assert.equal(updated.project.compositionLinks[0].acceptedDigest, second.revision.digest);
+			assert.equal((await environment.owners.loadOwner(received.project.id))!.project.compositionLinks[0].acceptedDigest, second.revision.digest);
 			assert.equal(active.signal.aborted, false, 'compatible acceptance must not abort the captured native export');
 			active.assertCurrent();
-			assert.equal((active.project.compositionLinks as { acceptedDigest: string }[])[0]!.acceptedDigest, first.revision.digest);
+			assert.equal((active.project.compositionLinks as { acceptedDigest: string }[])[0].acceptedDigest, first.revision.digest);
 		} finally { await active.finish(); }
 	} finally { await controller.dispose(); await environment.close(); }
 });
@@ -86,8 +86,8 @@ test('M10 a failed committed revision adoption revokes its exact native export p
 		const failure = new Error('Refused document adoption after durable receive');
 		f.controller.actions = { ...actions, project: { ...actions.project, openById: async () => { throw failure; } } };
 		await assert.rejects(f.context.links.receive(createMotionCompositionOffer('main', f.second.revision), { readAsset: f.readAsset }), error => error === failure);
-		assert.equal((await f.environment.owners.loadOwner(f.received.project.id))!.project.compositionLinks[0]!.acceptedDigest, f.second.revision.digest);
-		assert.equal(normalizeFramescaperSuccessorProject(f.controller.project).compositionLinks[0]!.acceptedDigest, f.first.revision.digest);
+		assert.equal((await f.environment.owners.loadOwner(f.received.project.id))!.project.compositionLinks[0].acceptedDigest, f.second.revision.digest);
+		assert.equal(normalizeFramescaperSuccessorProject(f.controller.project).compositionLinks[0].acceptedDigest, f.first.revision.digest);
 		assert.equal(active.signal.aborted, true); assert.throws(active.assertCurrent);
 	} finally { f.controller.actions = actions; await active.finish(); await f.close(); }
 });

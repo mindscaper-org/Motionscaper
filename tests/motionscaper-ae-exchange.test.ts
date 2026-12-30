@@ -24,7 +24,7 @@ test('AE package media paths remain relative, closed and unique before any files
 	const source = fixture();
 	const item = { id: 'source-one', name: 'Picture', path: 'media/source-one.png', byteLength: 4, sha256: null,
 		width: 64, height: 64, pixelAspect: 1, frameRate: 1, duration: 0, hasVideo: true, hasAudio: false, still: true };
-	assert.equal(normalizeMotionAeExchange({ ...source, footage: [item] }).footage[0]!.path, item.path);
+	assert.equal(normalizeMotionAeExchange({ ...source, footage: [item] }).footage[0].path, item.path);
 	for (const path of ['../source.png', '/source.png', 'C:/source.png', 'media/../source.png', 'media/a\\b.png', 'media/%2e%2e.png', 'media/.hidden', 'media/CON.png']) {
 		assert.throws(() => normalizeMotionAeExchange({ ...source, footage: [{ ...item, path }] }), /path/u);
 	}
@@ -32,10 +32,10 @@ test('AE package media paths remain relative, closed and unique before any files
 	assert.throws(() => normalizeMotionAeExchange({ ...source, footage: [{ ...item, path: null }] }), /missing-media/u);
 	assert.equal(normalizeMotionAeExchange({ ...source, footage: [{ ...item, path: null, byteLength: null }], report: [
 		{ scopeId: item.id, propertyPath: '', status: 'unsupported', code: 'missing-media', message: 'Relink the original media before transfer.' },
-	] }).footage[0]!.path, null);
+	] }).footage[0].path, null);
 });
 test('AE property custody is inert, dimension checked and covered by a truthful expression report', () => {
-	const source = fixture(), comp = (source.compositions as Record<string, unknown>[])[0]!;
+	const source = fixture(), comp = (source.compositions as Record<string, unknown>[])[0];
 	const property = { kind: 'numeric', matchName: 'ADBE Position', name: 'Position', value: [32, 32], spatial: true,
 		keys: [], expression: { source: 'throw new Error("never execute")', enabled: true, disposition: 'unsupported' } };
 	const layer = { id: 'layer-one', name: 'Control', kind: 'null', sourceId: null, parentId: null, matte: null,
@@ -56,7 +56,7 @@ test('AE exchange rejects oversized input, unresolved composition sources, and f
 	assert.throws(() => normalizeMotionAeExchange({ ...source, report: [{ scopeId: 'comp-one', propertyPath: '', status: 'rendered', code: 'bake', message: 'Done' }] }), /rendered.*media/u);
 });
 test('AE color keys retain the single temporal ease documented for non-vector value types', () => {
-	const source = fixture(), comp = (source.compositions as Record<string, unknown>[])[0]!;
+	const source = fixture(), comp = (source.compositions as Record<string, unknown>[])[0];
 	const color = [1, 0, 0, 1], ease = [{ speed: 0, influence: 33.333 }];
 	const property = { kind: 'numeric', matchName: 'ADBE Vector Fill Color', name: 'Color', value: color, spatial: false, expression: null,
 		keys: [{ time: 0, value: color, inInterpolation: 'bezier', outInterpolation: 'bezier', inEase: ease, outEase: ease, inSpatialTangent: null, outSpatialTangent: null, roving: false }] };
@@ -75,13 +75,13 @@ test('Motion AE Gaussian profile custody preserves optional absence and exact in
 });
 
 test('AE exchange rejects stretches outside the host range before any source-time division', () => {
-	const source = fixture(), comp = (source.compositions as Record<string, unknown>[])[0]!;
+	const source = fixture(), comp = (source.compositions as Record<string, unknown>[])[0];
 	const exchange = (stretch: number) => ({ ...source, compositions: [{ ...comp, layers: [{ id: 'timed-layer', name: 'Timed', kind: 'null', sourceId: null,
 		parentId: null, matte: null, startTime: 0, inPoint: 0, outPoint: 2, stretch, enabled: true, threeD: false, adjustment: false, blendMode: 'normal', properties: [] }] }] });
 	for (const stretch of [0, -0, 0.5, -0.5, Number.MIN_VALUE, -Number.MIN_VALUE, 1e-300, -1e-300, 9900.01, -9900.01, NaN, Infinity, -Infinity]) {
 		assert.throws(() => normalizeMotionAeExchange(exchange(stretch)), /stretch|timing/iu, String(stretch));
 	}
 	for (const stretch of [1, -1, 100, -100, 9900, -9900]) {
-		assert.equal(normalizeMotionAeExchange(exchange(stretch)).compositions[0]!.layers[0]!.stretch, stretch);
+		assert.equal(normalizeMotionAeExchange(exchange(stretch)).compositions[0].layers[0].stretch, stretch);
 	}
 });

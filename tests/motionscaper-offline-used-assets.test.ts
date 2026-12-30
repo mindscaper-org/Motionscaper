@@ -15,7 +15,7 @@ test('Motion linked first load replays actual completed JavaScript and fonts bef
 	let disconnected = 0;
 	const worker = Object.assign(new EventTarget(), { controller: { scriptURL: `${origin}/service-worker.js` } });
 	class Observer {
-		observe(): void {} disconnect(): void { disconnected += 1; } takeRecords() { return []; }
+		observe() {} disconnect() { disconnected += 1; } takeRecords() { return []; }
 	}
 	const replacement: Record<string, unknown> = {
 		document: { documentElement: { dataset }, fonts: { ready: Promise.resolve() } }, location: new URL(origin),
@@ -29,9 +29,9 @@ test('Motion linked first load replays actual completed JavaScript and fonts bef
 		await replayDocumentApplicationFonts(worker, { active: worker.controller }, '/service-worker.js');
 		assert.deepEqual(calls, [font, script]);
 		assert.equal(dataset.offlineUsedAssets, 'settled');
-		assert.deepEqual(JSON.parse(dataset.offlineUsedAssetUrls!), [font, script]);
+		assert.deepEqual(JSON.parse(dataset.offlineUsedAssetUrls), [font, script]);
 		assert.equal(dataset.offlineUsedFonts, 'complete');
-		assert.deepEqual(JSON.parse(dataset.offlineUsedFontUrls!), [font]);
+		assert.deepEqual(JSON.parse(dataset.offlineUsedFontUrls), [font]);
 		assert.equal(disconnected, 1);
 		let signal: AbortSignal | null | undefined;
 		globalThis.fetch = (_url, options) => { signal = options?.signal; return new Promise(() => {}); };
@@ -110,8 +110,8 @@ function observationFixture() {
 	const entries: PerformanceEntry[] = [];
 	class Observer {
 		constructor(value: Callback) { callback = value; }
-		observe(options: PerformanceObserverInit): void { assert.deepEqual(options, { type: 'resource', buffered: true }); }
-		disconnect(): void { disconnected += 1; }
+		observe(options: PerformanceObserverInit) { assert.deepEqual(options, { type: 'resource', buffered: true }); }
+		disconnect() { disconnected += 1; }
 		takeRecords(): PerformanceEntryList { const values = pending; pending = []; return values; }
 	}
 	const performance = { getEntriesByType: () => entries,

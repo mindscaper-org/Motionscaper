@@ -24,7 +24,7 @@ const root = join(tmpdir(), 'motionscaper-libvpx-command-plan');
 const paths = framescaperMediaHostBuildPaths(join(root, 'work'));
 const roles = ['ar', 'c', 'cmake', 'cxx', 'make', 'msbuild', 'nasm', 'ninja', 'pkgConfig', 'ranlib', 'rc', 'shell'];
 
-function commandPlan(target: typeof targets[number], planRoot = root, workRoot = join(planRoot, 'work')): readonly NativeCommand[] {
+function commandPlan(target: typeof targets[number], planRoot = root, workRoot = join(planRoot, 'work')) {
 	const windows = target.startsWith('win-');
 	const planPaths = framescaperMediaHostBuildPaths(workRoot);
 	const executables = Object.fromEntries(roles.map(role => [role, {
@@ -43,7 +43,7 @@ function commandPlan(target: typeof targets[number], planRoot = root, workRoot =
 	}) as unknown as readonly NativeCommand[];
 }
 
-function phase(commands: readonly NativeCommand[], name: string): NativeCommand {
+function phase(commands: readonly NativeCommand[], name: string) {
 	const command = commands.find(candidate => candidate.phase === name);
 	assert.ok(command, `Missing ${name} command`);
 	return command;

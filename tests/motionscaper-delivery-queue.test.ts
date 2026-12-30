@@ -15,8 +15,8 @@ test('delivery queue pins revisions and serializes preparation through one share
 	const a = queue.enqueue(intent); const b = queue.enqueue({ ...intent, project: { ...project, title: 'Later revision', revision: 1 } });
 	await Promise.resolve(); assert.equal(calls.length, 1); assert.deepEqual(queue.snapshot().map(job => job.status), ['rendering', 'queued']);
 	gate.resolve(); await Promise.all([a.completion, b.completion]);
-	assert.equal(calls[0]!.project.title, 'Queued project'); assert.equal(calls[1]!.project.title, 'Later revision');
-	assert.equal(calls[0]!.queue, calls[1]!.queue); assert.ok(calls[0]!.queue); assert.notEqual(queue.snapshot()[0]!.revisionDigest, queue.snapshot()[1]!.revisionDigest);
+	assert.equal(calls[0].project.title, 'Queued project'); assert.equal(calls[1].project.title, 'Later revision');
+	assert.equal(calls[0].queue, calls[1].queue); assert.ok(calls[0].queue); assert.notEqual(queue.snapshot()[0].revisionDigest, queue.snapshot()[1].revisionDigest);
 	assert.deepEqual(queue.snapshot().map(job => job.completed), [2, 2]); await queue.dispose();
 });
 
@@ -26,7 +26,7 @@ test('queued cancellation aborts its destination immediately, then retry retains
 	const first = queue.enqueue(intent); const second = queue.enqueue({ ...intent, writable: new WritableStream({ abort() { aborted += 1; } }) });
 	await queue.cancel(second.id); assert.equal(aborted, 1); assert.equal(queue.snapshot()[1]!.status, 'cancelled'); await assert.rejects(second.completion, /cancelled/);
 	const retry = queue.retry(second.id); gate.resolve(); await Promise.all([first.completion, retry.completion]);
-	assert.deepEqual(titles, ['Queued project', 'Queued project']); assert.equal(queue.snapshot()[1]!.attempt, 2); await queue.dispose();
+	assert.deepEqual(titles, ['Queued project', 'Queued project']); assert.equal(queue.snapshot()[1].attempt, 2); await queue.dispose();
 });
 
 test('queue admissions bound job count and retained Blob bytes without evicting completed output', async () => {
@@ -54,8 +54,8 @@ test('queued destination cleanup failure remains reviewable and cannot be remove
 	const gate = deferred(); const queue = createMotionscaperDeliveryQueue({ store: { readAsset: async () => null }, deliver: async () => { await gate.promise; return null; } });
 	const active = queue.enqueue(intent); const job = queue.enqueue({ ...intent, writable: new WritableStream({ abort() { throw new Error('Destination cleanup failed'); } }) });
 	await assert.rejects(queue.cancel(job.id), /Destination cleanup failed/); await assert.rejects(job.completion, /Destination cleanup failed/);
-	assert.equal(queue.snapshot()[1]!.cleanupRequired, true); assert.throws(() => queue.remove(job.id)); assert.throws(() => queue.retry(job.id));
-	await queue.cancel(job.id); assert.equal(queue.snapshot()[1]!.cleanupRequired, false); queue.remove(job.id);
+	assert.equal(queue.snapshot()[1].cleanupRequired, true); assert.throws(() => queue.remove(job.id)); assert.throws(() => queue.retry(job.id));
+	await queue.cancel(job.id); assert.equal(queue.snapshot()[1].cleanupRequired, false); queue.remove(job.id);
 	gate.resolve(); await active.completion; await queue.dispose(); assert.equal(queue.snapshot().length, 0);
 });
 

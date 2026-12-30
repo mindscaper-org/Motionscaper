@@ -19,7 +19,7 @@ test('Motion AE package retains exact source project and all original media alon
 	try {
 		const entries = await zip.getEntries(); assert.deepEqual(entries.map(entry => entry.filename).sort(), ['README.txt', 'conversion-report.json', 'media/media-0.png', 'motionae.json', 'original.mscape']);
 		const read = async (name: string) => { const entry = entries.find(item => item.filename === name)!; if (entry.directory) throw new Error('Expected file'); return entry.getData(new BlobWriter()); };
-		const manifest = entries.find(entry => entry.filename === 'motionae.json')!; if (manifest.directory) throw new Error('Expected manifest file'); assert.deepEqual(JSON.parse(await manifest.getData!(new TextWriter())) as unknown, prepared.exchange);
+		const manifest = entries.find(entry => entry.filename === 'motionae.json')!; if (manifest.directory) throw new Error('Expected manifest file'); assert.deepEqual(JSON.parse(await manifest.getData(new TextWriter())) as unknown, prepared.exchange);
 		const retained: string[] = [];
 		const opened = await importMotionscaperArchive(await read('original.mscape'), () => ({
 			async writeAssetChunk(asset, chunk) { assert.deepEqual(chunk, body); retained.push(asset.name); }, async finishAsset() {}, async commit() {}, async rollback() {},
@@ -55,7 +55,7 @@ test('Motion AE export rejects media changed between retained source and exchang
 test('Motion AE export abort cancels a blocked media reader without producing a partial download', async () => {
 	const prepared = prepareMotionscaperAeExport(project()), abort = new AbortController(); let pictures = 0, cancelled = false;
 	await assert.rejects(createMotionscaperAeExportPackage(prepared, asset => {
-		if (asset.id === 'image' && ++pictures === 2) return { size: 4, stream: () => new ReadableStream<Uint8Array>({
+		if (asset.id === 'image' && ++pictures === 2) return { size: 4, stream: () => new ReadableStream({
 			start(controller) { controller.enqueue(body.slice(0, 1)); globalThis.setTimeout(() => abort.abort(), 5); },
 			cancel() { cancelled = true; },
 		}) };

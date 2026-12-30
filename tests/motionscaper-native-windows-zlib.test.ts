@@ -27,7 +27,7 @@ const upstreamHeader = (newline: string) => ['/* retained notice @copyright@ */'
 	'#  endif', '#endif', ''].join(newline);
 const normalizeHeader = (header: string) => spawnSync(process.execPath, [helper, header], { encoding: 'utf8', timeout: 5000 });
 
-function commands(target: string): readonly Command[] {
+function commands(target: string) {
 	const roles = ['ar', 'c', 'cmake', 'cxx', 'make', 'msbuild', 'nasm', 'ninja', 'pkgConfig', 'ranlib', 'rc', 'shell'];
 	return createFramescaperMediaHostBuildCommands({
 		target: { id: target, cmakePreset: target }, hostRoot: join(root, 'host'),

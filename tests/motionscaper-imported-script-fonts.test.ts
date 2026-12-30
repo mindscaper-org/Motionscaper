@@ -25,8 +25,8 @@ async function fixture(id: 'arabic' | 'cjk', text: string, width = 240) {
 		runs: [{ text, fontAssetId: id, fontSize: motionScalar(32), color: motionColor([1, 1, 1, 1]), tracking: motionScalar(0) }],
 		align: 'left', lineHeight: motionScalar(1.2), boxSize: motionVector([width, 160]),
 	} } });
-	const frame = compileMotionscaperProject({ ...project, assets: [font.asset], compositions: [{ ...project.compositions[0]!, layers: [layer] }] }).evaluate({ compositionId: 'main', time: 0 });
-	const state = frame.layers[0]!.state; if (state.kind !== 'text') throw new Error('Expected text.');
+	const frame = compileMotionscaperProject({ ...project, assets: [font.asset], compositions: [{ ...project.compositions[0], layers: [layer] }] }).evaluate({ compositionId: 'main', time: 0 });
+	const state = frame.layers[0].state; if (state.kind !== 'text') throw new Error('Expected text.');
 	const fontProviders = createMotionFontProviderOwner(kit);
 	const raster = createCanvasKitMotionRasterizer(kit, { fontProviders, assets: [font.asset], fallbackFonts: [], async loadAsset() { return font.bytes; } });
 	try {
@@ -38,11 +38,11 @@ test('M04 retained Arabic font shapes joined RTL clusters without a system font 
 	const joined = await fixture('arabic', 'سَلَام مرحبا');
 	assert.deepEqual(joined.shaped.unresolvedCodepoints, []);
 	const clusters = joined.shaped.lines.flatMap(line => line.runs.flatMap(run => run.clusters));
-	assert.ok(clusters.some((value, index) => index > 0 && value < clusters[index - 1]!), 'Arabic clusters follow RTL visual order');
+	assert.ok(clusters.some((value, index) => index > 0 && value < clusters[index - 1]), 'Arabic clusters follow RTL visual order');
 	const separated = await fixture('arabic', 'سَ لَ ا م م ر ح ب ا');
 	const isolatedGlyphs = new Set(separated.shaped.lines.flatMap(line => line.runs.flatMap(run => run.glyphs)));
 	assert.ok(joined.shaped.lines.some(line => line.runs.some(run => run.glyphs.some(glyph => !isolatedGlyphs.has(glyph)))), 'joining chooses contextual glyph forms absent from isolated letters');
-	assert.ok(clusters.some((value, index) => index > 0 && value === clusters[index - 1]!), 'combining marks keep the shared shaped cluster');
+	assert.ok(clusters.some((value, index) => index > 0 && value === clusters[index - 1]), 'combining marks keep the shared shaped cluster');
 	assert.ok(joined.pixels.some((value, index) => index % 4 === 3 && value > 0));
 	assert.equal(createHash('sha256').update(joined.pixels).digest('hex'), '6afd9c4adac82e2e93400809983908f17e56d06323d3cd91c1d5ea90025bad2e');
 });
@@ -51,7 +51,7 @@ test('M04 retained CJK font wraps ideographs and draws distinct glyphs from expl
 	assert.deepEqual(result.shaped.unresolvedCodepoints, []); assert.ok(result.shaped.lines.length >= 3);
 	assert.ok(new Set(result.shaped.lines.flatMap(line => line.runs.flatMap(run => run.glyphs))).size >= 7);
 	assert.ok(result.pixels.some((value, index) => index % 4 === 3 && value > 0));
-	assert.deepEqual(result.shaped.lines[0]!.runs[0]!.clusters, [0, 3, 6, 9]);
+	assert.deepEqual(result.shaped.lines[0].runs[0].clusters, [0, 3, 6, 9]);
 	assert.equal(createHash('sha256').update(result.pixels).digest('hex'), '0d9350471b7af016751608eb6adcd03b626e59b4903ba1e84fc500e23e1c9e91');
 });
 test('M04 script font fixtures retain licensed package byte hashes', async () => {

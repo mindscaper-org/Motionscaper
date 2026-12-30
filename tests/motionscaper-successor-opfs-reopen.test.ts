@@ -37,7 +37,7 @@ test('Motion mixed-image owner closes and reopens with exact concurrent retained
 		await environment.close();
 		environment = await createFramescaperSuccessorEnvironment(options);
 		assert.deepEqual(await environment.controllerStore.loadProject(project.id), project);
-		assert.equal(typeof originalMetadata?.path, 'string'); const path = originalMetadata!.path as string;
+		assert.equal(typeof originalMetadata?.path, 'string'); const path = originalMetadata.path as string;
 		const hold = opfs.pause(path); const first = environment.store.loadMediaAsset(image.source.storageKey); await hold.entered;
 		const submitted = opfs.nextSnapshot(path), second = environment.store.loadMediaAsset(image.source.storageKey);
 		const bodies = Promise.allSettled([first, second]); await submitted; hold.release();
@@ -60,7 +60,7 @@ test('Motion same-path snapshots and ranges share acquisition order while other 
 		assert.deepEqual(opfs.acquired, ['image', 'other']);
 	} finally { hold.release(); }
 	assert.equal((await first).size, 3);
-	const result = (await settledSecond)[0]!; assert.equal(result.status, 'fulfilled');
+	const result = (await settledSecond)[0]; assert.equal(result.status, 'fulfilled');
 	if (result.status === 'fulfilled') assert.deepEqual(new Uint8Array(result.value.bytes as ArrayBuffer), Uint8Array.of(2, 3));
 	assert.deepEqual(opfs.acquired, ['image', 'other', 'image']); assert.equal(opfs.held.size, 0);
 });
@@ -70,7 +70,7 @@ test('Motion queued OPFS cancellation never acquires a handle or poisons the nex
 	const first = runtime.handle(snapshot('first')); await hold.entered;
 	const cancelled = runtime.handle(read('cancelled')); const result = Promise.allSettled([cancelled]);
 	await runtime.handle({ id: 'cancelled', type: 'cancel' }); hold.release(); await first;
-	const failure = (await result)[0]!; assert.equal(failure.status, 'rejected');
+	const failure = (await result)[0]; assert.equal(failure.status, 'rejected');
 	if (failure.status === 'rejected') assert.equal((failure.reason as Error).name, 'AbortError');
 	assert.deepEqual(opfs.acquired, ['image']);
 	assert.equal((await runtime.handle(snapshot('later'))).size, 3); assert.equal(opfs.held.size, 0);
@@ -80,8 +80,8 @@ test('Motion failed same-path read closes its handle and preserves its error wit
 	const { opfs, runtime } = await runtimeFixture(); const failure = new Error('native size read failed');
 	opfs.failures.set('image', failure); const first = runtime.handle(snapshot('first'));
 	const second = runtime.handle(snapshot('second')); const results = await Promise.allSettled([first, second]);
-	assert.equal(results[0]!.status, 'rejected'); if (results[0]!.status === 'rejected') assert.equal(results[0]!.reason, failure);
-	assert.equal(results[1]!.status, 'fulfilled'); assert.equal(opfs.held.size, 0); assert.equal(opfs.closed.length, 2);
+	assert.equal(results[0].status, 'rejected'); if (results[0].status === 'rejected') assert.equal(results[0].reason, failure);
+	assert.equal(results[1].status, 'fulfilled'); assert.equal(opfs.held.size, 0); assert.equal(opfs.closed.length, 2);
 	await assert.rejects(runtime.handle(snapshot('missing', 'missing')), { name: 'NotFoundError' });
 	assert.equal((await runtime.handle(read('after-missing'))).size, 3);
 });

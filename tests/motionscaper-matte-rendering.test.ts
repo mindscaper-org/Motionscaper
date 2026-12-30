@@ -9,15 +9,14 @@ import { compileMotionscaperProject } from '../src/motionscaper/editor-project-e
 import { motionColor, motionScalar, motionVector } from '../src/common/editor/motion-property.ts';
 import { motionRectanglePath } from '../src/common/editor/motion-shape-primitives.ts';
 import type { MotionLayer } from '../src/common/editor/motion-composition.ts';
-import type { MotionCompositionFrame } from '../src/common/editor/motion-composition-evaluation.ts';
 
 const kit = await CanvasKitInit();
 const project = createMotionscaperProject({ id: 'matte', compositionId: 'main', title: 'Mattes', width: 32, height: 32 });
 const rasterizer = () => createCanvasKitMotionRasterizer(kit, { assets: [], fallbackFonts: [], async loadAsset() { throw new Error('No assets.'); } });
-const solid = (id: string, color: readonly [number, number, number, number]): MotionLayer => createMotionLayer({ id, name: id, durationFrames: 300,
+const solid = (id: string, color: readonly [number, number, number, number]) => createMotionLayer({ id, name: id, durationFrames: 300,
 	content: { kind: 'solid', color: motionColor(color), size: motionVector([16, 16]) } });
-const frame = (layers: readonly MotionLayer[], time: number = 0): MotionCompositionFrame => compileMotionscaperProject({ ...project, compositions: [{ ...project.compositions[0], layers }] }).evaluate({ compositionId: 'main', time });
-const alpha = (result: Awaited<ReturnType<typeof renderMotionCompositionFrame>>, x = 8, y = 8) => result.pixels[(y * result.width + x) * 4 + 3]!;
+const frame = (layers: readonly MotionLayer[], time = 0) => compileMotionscaperProject({ ...project, compositions: [{ ...project.compositions[0], layers }] }).evaluate({ compositionId: 'main', time });
+const alpha = (result: Awaited<ReturnType<typeof renderMotionCompositionFrame>>, x = 8, y = 8) => result.pixels[(y * result.width + x) * 4 + 3];
 const red = solid('red', [1, 0, 0, 0.5]); const green = solid('green', [0, 1, 0, 0.5]);
 
 test('alpha mattes consume source masks/effects/transform/opacity but do not paint the matte layer into the composition', async () => {

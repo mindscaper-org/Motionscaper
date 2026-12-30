@@ -23,7 +23,7 @@ test('timeline audio placement labels resolve the retained library in one pass',
 		id: `placement-${index}`, assetId: asset.id, startFrame: zero, inFrame: zero, outFrame: one,
 		sourceStart: zero, timeScale: one, enabled: true, gain: motionScalar(1),
 	}));
-	const composition = { ...base.compositions[0]!, audio: placements };
+	const composition = { ...base.compositions[0], audio: placements };
 	const labels: string[] = [];
 	let assetReads = 0;
 	const assets = new Proxy(library, { get(target, key, receiver) {
@@ -32,7 +32,7 @@ test('timeline audio placement labels resolve the retained library in one pass',
 	} });
 	const view = renderToStaticMarkup(<MotionTimelineAudio copy={{}} project={{ ...base, assets, compositions: [composition] }}
 		composition={composition} busy={false} onEdit={() => Promise.resolve()} />);
-	for (const match of view.matchAll(/<option[^>]*>([^<]*)<\/option>/gu)) labels.push(match[1]!);
+	for (const match of view.matchAll(/<option[^>]*>([^<]*)<\/option>/gu)) labels.push(match[1]);
 	assert.deepEqual(labels, library.map((asset, index) => `${index + 1}: ${asset.name}`));
 	assert.equal(assetReads, library.length);
 });

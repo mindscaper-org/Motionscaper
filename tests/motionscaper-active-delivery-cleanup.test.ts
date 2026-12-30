@@ -71,16 +71,16 @@ test('native cancellation carried through Electron remains Cancelled even withou
 for (const startupFailure of [false, true]) test(`active native ${startupFailure ? 'header' : 'publication'} failure retains cleanup authority before retry or removal`, async () => {
 	const native = nativeFixture(startupFailure); const queue = createMotionscaperDeliveryQueue({ store: { readAsset: async () => null }, deliver: native.deliver });
 	const job = queue.enqueue(intent); await assert.rejects(job.completion, /cancellation failed/u);
-	assert.equal(queue.snapshot()[0]!.cleanupRequired, true);
+	assert.equal(queue.snapshot()[0].cleanupRequired, true);
 	assert.throws(() => queue.retry(job.id)); assert.throws(() => queue.remove(job.id));
 	await assert.rejects(queue.cancel(job.id), /Native cleanup unavailable/u);
-	assert.equal(queue.snapshot()[0]!.cleanupRequired, true); const beforeRecovery = native.counts().cancellations;
+	assert.equal(queue.snapshot()[0].cleanupRequired, true); const beforeRecovery = native.counts().cancellations;
 	native.recoverCleanup(); await queue.cancel(job.id); assert.equal(native.counts().cancellations, beforeRecovery + 1);
-	const recovered = queue.snapshot()[0]!;
+	const recovered = queue.snapshot()[0];
 	assert.equal(recovered.cleanupRequired, false);
 	assert.equal(recovered.status, 'failed');
 	assert.equal(recovered.error, startupFailure ? 'Native header failed' : 'Native publication failed');
-	if (!startupFailure) { native.recoverPublication(); const retry = queue.retry(job.id); await retry.completion; assert.equal(native.counts().begins, 2); assert.equal(queue.snapshot()[0]!.attempt, 2); }
+	if (!startupFailure) { native.recoverPublication(); const retry = queue.retry(job.id); await retry.completion; assert.equal(native.counts().begins, 2); assert.equal(queue.snapshot()[0].attempt, 2); }
 	else queue.remove(job.id);
 	await queue.dispose();
 });
@@ -88,7 +88,7 @@ for (const startupFailure of [false, true]) test(`active native ${startupFailure
 test('failed queue disposal keeps native cleanup authority and can finish after the destination recovers', async () => {
 	const native = nativeFixture(); const queue = createMotionscaperDeliveryQueue({ store: { readAsset: async () => null }, deliver: native.deliver });
 	const job = queue.enqueue(intent); await assert.rejects(job.completion);
-	await assert.rejects(queue.dispose(), /queue cleanup failed/u); assert.equal(queue.snapshot().length, 1); assert.equal(queue.snapshot()[0]!.cleanupRequired, true);
+	await assert.rejects(queue.dispose(), /queue cleanup failed/u); assert.equal(queue.snapshot().length, 1); assert.equal(queue.snapshot()[0].cleanupRequired, true);
 	native.recoverCleanup(); await queue.dispose(); assert.equal(queue.snapshot().length, 0);
 });
 
@@ -100,11 +100,11 @@ test('active cancellation waits for cleanup and refuses disposal while native au
 		throw new AggregateError([options.signal.reason, new AggregateError([cleanup], 'Pipeline cleanup failed')], 'Delivery failed');
 	} });
 	const job = queue.enqueue(intent); await started; await assert.rejects(queue.dispose(), /queue cleanup failed/u); await assert.rejects(job.completion);
-	assert.equal(queue.snapshot()[0]!.cleanupRequired, true);
+	assert.equal(queue.snapshot()[0].cleanupRequired, true);
 	cleanupFails = false; await queue.cancel(job.id);
 	assert.equal(queue.snapshot()[0]!.status, 'cancelled');
-	assert.equal(queue.snapshot()[0]!.error, null);
-	assert.equal(queue.snapshot()[0]!.cleanupRequired, false);
+	assert.equal(queue.snapshot()[0].error, null);
+	assert.equal(queue.snapshot()[0].cleanupRequired, false);
 	await queue.dispose(); assert.equal(queue.snapshot().length, 0);
 });
 

@@ -14,8 +14,8 @@ test('Motion sustained durations share exact project/assets and changing full-sp
 	const font = new Uint8Array(await readFile(new URL('../node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2', import.meta.url)));
 	const first = createMotionSustainedFixture(font), again = createMotionSustainedFixture(font);
 	assert.equal(first.revision.digest, again.revision.digest);
-	assert.equal(first.revision.project.compositions[0]!.durationFrames, 1200);
-	assert.deepEqual(first.revision.project.compositions[0]!.frameRate, { num: 30, den: 1 });
+	assert.equal(first.revision.project.compositions[0].durationFrames, 1200);
+	assert.deepEqual(first.revision.project.compositions[0].frameRate, { num: 30, den: 1 });
 	assert.deepEqual(first.revision.project.assets.map(asset => asset.sha256), again.revision.project.assets.map(asset => asset.sha256));
 	const wav = first.bodies.get('sound')!; assert.equal(wav.byteLength, 44 + 1920000 * 4);
 	const view = new DataView(wav.buffer, wav.byteOffset, wav.byteLength);
@@ -23,7 +23,7 @@ test('Motion sustained durations share exact project/assets and changing full-sp
 		assert.equal(view.getInt16(44 + index * 4, true), (index % 127 - 63) * 256);
 		assert.equal(view.getInt16(46 + index * 4, true), -(index % 127 - 63) * 256);
 	}
-	assert.notEqual(first.revision.project.compositions[0]!.layers[1]!.transform.position.curves[0], null);
+	assert.notEqual(first.revision.project.compositions[0].layers[1].transform.position.curves[0], null);
 	assert.throws(() => createMotionSustainedFixture(new Uint8Array()), /font/u);
 });
 

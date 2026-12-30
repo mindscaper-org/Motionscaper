@@ -61,9 +61,9 @@ function fakeC8(context: TestContext, onRun: (args: readonly string[]) => void =
 
 test('Motion union spools the first rebased profile before parsing the next profile', context => {
 	const data = fixture();
-	const later = join(data.surfaces[0]!.surfaceDirectory, 'v8/b.json');
+	const later = join(data.surfaces[0].surfaceDirectory, 'v8/b.json');
 	writeFileSync(later, JSON.stringify({ ...profile(), 'motion-memory-boundary': 'parse-second-profile' }));
-	data.surfaces[0]!.manifest.coverage.files = coverageFileRecords(join(data.surfaces[0]!.surfaceDirectory, 'v8'));
+	data.surfaces[0].manifest.coverage.files = coverageFileRecords(join(data.surfaces[0].surfaceDirectory, 'v8'));
 	let firstWritten = false;
 	let boundaryObserved = false;
 	fakeC8(context);
@@ -140,7 +140,7 @@ test('Motion incremental surface validation preserves Array API diagnostics and 
 
 test('Motion invalid surfaces retain observed URLs but cannot enter the c8 union', context => {
 	const data = fixture();
-	const first = data.surfaces[0]!;
+	const first = data.surfaces[0];
 	writeFileSync(join(first.surfaceDirectory, 'v8/a.json'), JSON.stringify(profile(secondUrl)));
 	first.manifest.coverage.files = coverageFileRecords(join(first.surfaceDirectory, 'v8'));
 	let invoked = false;
@@ -165,7 +165,7 @@ test('Motion topology failures still materialize accepted profiles with unchange
 	const data = fixture();
 	for (const item of data.surfaces) {
 		for (const name of ['a.json', 'b.json']) writeFileSync(join(item.surfaceDirectory, 'v8', name),
-			JSON.stringify({ result: [{ url: data.inventory.scripts[data.surfaces.indexOf(item)]!.coverageUrl, functions: [] }] }));
+			JSON.stringify({ result: [{ url: data.inventory.scripts[data.surfaces.indexOf(item)].coverageUrl, functions: [] }] }));
 		item.manifest.coverage.files = coverageFileRecords(join(item.surfaceDirectory, 'v8'));
 	}
 	let invoked = false;
@@ -192,7 +192,7 @@ test('Motion disk topology groups preserve alias order and map-only observations
 	data.inventory.scripts.push({ id: 'other', surface: 'other', coverageUrl: otherUrl, coverageKey: 'independent-body',
 		artifactPath: 'executables/other.js', sourceMapSha256: null, sources: ['generated/other.js'] });
 	const other = profile(otherUrl);
-	other.result[0]!.functions[0]!.ranges[0]!.endOffset = otherSource.length;
+	other.result[0].functions[0].ranges[0].endOffset = otherSource.length;
 	const profiles: RawV8Profile[] = [other, profile(secondUrl), profile(firstUrl), { result: [], 'source-map-cache': {
 		[firstUrl]: { data: map }, [secondUrl]: { data: map },
 	} }];
@@ -217,7 +217,7 @@ test('Motion late parse errors remove staged groups while preserving prior rebas
 	const previous = join(data.reportDirectory, 'v8-rebased');
 	mkdirSync(previous, { recursive: true });
 	writeFileSync(join(previous, 'prior.json'), 'prior authenticated output\n');
-	const later = data.surfaces[1]!;
+	const later = data.surfaces[1];
 	writeFileSync(join(later.surfaceDirectory, 'v8/b.json'), '{');
 	later.manifest.coverage.files = coverageFileRecords(join(later.surfaceDirectory, 'v8'));
 	let invoked = false;
@@ -236,7 +236,7 @@ test('Motion late parse errors remove staged groups while preserving prior rebas
 
 test('Motion each parsed raw buffer remains bound to the manifest after integrity discovery', context => {
 	const data = fixture();
-	const first = data.surfaces[0]!;
+	const first = data.surfaces[0];
 	const later = join(first.surfaceDirectory, 'v8/b.json');
 	const original = readFileSync(later, 'utf8');
 	writeFileSync(join(first.surfaceDirectory, 'v8/a.json'), JSON.stringify({ ...profile(), 'motion-rewrite-next': true }));

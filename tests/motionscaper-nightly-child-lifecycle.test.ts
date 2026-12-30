@@ -27,14 +27,14 @@ class FakeChild extends EventEmitter {
 	closed = false;
 	unrefs = 0;
 	constructor(pid: number) { super(); this.pid = pid; }
-	kill(signal: NodeJS.Signals = 'SIGTERM'): boolean { this.signals.push(signal); this.killed = true; return true; }
-	unref(): void { this.unrefs++; }
-	exit(code: number | null = 0, signal: NodeJS.Signals | null = null): void {
+	kill(signal: NodeJS.Signals = 'SIGTERM') { this.signals.push(signal); this.killed = true; return true; }
+	unref() { this.unrefs++; }
+	exit(code: number | null = 0, signal: NodeJS.Signals | null = null) {
 		if (this.exited) return;
 		this.exited = true;
 		this.exitCode = code; this.signalCode = signal; this.emit('exit', code, signal);
 	}
-	close(code: number | null = 0, signal: NodeJS.Signals | null = null): void {
+	close(code: number | null = 0, signal: NodeJS.Signals | null = null) {
 		if (this.closed) return;
 		this.closed = true; this.stdout.end(); this.stderr.end(); this.exit(code, signal);
 		this.emit('close', code, signal);
@@ -79,7 +79,7 @@ function fixture(context: TestContext) {
 	context.mock.timers.enable({ apis: ['setTimeout'] });
 	return {
 		child, log, calls,
-		failSpawn(error: Error): void { spawnFailure = error; },
+		failSpawn(error: Error) { spawnFailure = error; },
 		start(onItems?: () => void) {
 			let outcome: Outcome = { state: 'pending' };
 			const completed = runDesktopNightlyTestsPlaywrightChild({
@@ -93,7 +93,7 @@ function fixture(context: TestContext) {
 	};
 }
 
-function rejectedWith(outcome: Outcome, error: Error): void {
+function rejectedWith(outcome: Outcome, error: Error) {
 	assert.equal(outcome.state, 'rejected');
 	if (outcome.state === 'rejected') assert.equal(outcome.error, error, 'The first failure must retain its identity.');
 }
@@ -121,7 +121,7 @@ test('Motion nightly observer failure escalates an ignored TERM after 250ms and 
 	const operation = f.start(() => { updates++; throw primary; }); await turn();
 	f.child.stdout.write(progress); f.child.stdout.write(progress); await turn();
 	assert.equal(updates, 1); assert.equal(operation.outcome().state, 'pending');
-	assert.equal(Reflect.get(f.calls[0]!.options as object, 'detached'), false);
+	assert.equal(Reflect.get(f.calls[0].options as object, 'detached'), false);
 	assert.deepEqual(f.child.signals, ['SIGTERM']);
 	assert.equal(f.child.killed, true, 'Signal delivery does not prove that the child exited.');
 	assert.equal(f.child.exitCode, null); assert.equal(f.child.signalCode, null);

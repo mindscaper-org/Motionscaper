@@ -17,16 +17,16 @@ function history() {
 test('M06 property-addressed commands edit one field through one undoable transaction and reject arbitrary paths', () => {
 	const h = history(); const initial = h.snapshot().project;
 	h.commit(createMotionscaperPropertyCommands({ project: initial, compositionId: 'main', layerId: 'shape', propertyPath: 'transform.position', edit: { type: 'set-key', position: r(12), value: [10, 20, 0] } }));
-	const changed = h.snapshot().project.compositions[0]!.layers[0]!;
-	assert.equal(changed.transform.position.curves[0]!.anchors.length, 1); assert.deepEqual(changed.transform.scale, initial.compositions[0]!.layers[0]!.transform.scale);
+	const changed = h.snapshot().project.compositions[0].layers[0];
+	assert.equal(changed.transform.position.curves[0]!.anchors.length, 1); assert.deepEqual(changed.transform.scale, initial.compositions[0].layers[0].transform.scale);
 	assert.throws(() => createMotionscaperPropertyCommands({ project: h.snapshot().project, compositionId: 'main', layerId: 'shape', propertyPath: '__proto__.polluted', edit: { type: 'set-base', value: 1 } }), /missing/iu);
 	assert.equal(h.undo(), true); assert.deepEqual(h.snapshot().project.compositions, initial.compositions);
 });
 
 test('M06 property paste converts clipboard frame coordinates once using the destination composition rate', () => {
 	const h = history(); h.commit(createMotionscaperPropertyCommands({ project: h.snapshot().project, compositionId: 'main', layerId: 'shape', propertyPath: 'transform.opacity', edit: { type: 'set-key', position: r(15), value: 0.5 } }));
-	const source = h.snapshot().project.compositions[0]!.layers[0]!.transform.opacity;
+	const source = h.snapshot().project.compositions[0].layers[0].transform.opacity;
 	const clipboard = copyMotionKeyframes(source, [r(15)], r(24));
 	h.commit(createMotionscaperPropertyCommands({ project: h.snapshot().project, compositionId: 'main', layerId: 'shape', propertyPath: 'transform.opacity', edit: { type: 'paste-keys', clipboard, atFrame: r(30), mode: 'merge' } }));
-	assert.deepEqual(h.snapshot().project.compositions[0]!.layers[0]!.transform.opacity.curve!.anchors.map(({ position }) => position), [r(15), r(30)]);
+	assert.deepEqual(h.snapshot().project.compositions[0].layers[0].transform.opacity.curve!.anchors.map(({ position }) => position), [r(15), r(30)]);
 });

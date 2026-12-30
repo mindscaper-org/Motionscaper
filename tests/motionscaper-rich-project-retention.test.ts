@@ -16,11 +16,11 @@ function assertSavedAuthority(project: MotionscaperProject): void {
 	const find = (id: string) => { const layer = frame.layers.find(layer => layer.state.id === id); assert.ok(layer); return layer; };
 	const text = find('text').state; assert.equal(text.kind, 'text');
 	if (text.kind !== 'text') throw new Error('Text authority was lost.');
-	assert.equal(text.document.runs[0]!.fontAssetId, 'font'); assert.equal(text.document.runs[0]!.fontSize, 20);
-	assert.deepEqual(text.document.runs[0]!.color, [0.5, 0.25, 0.5, 0.75]); assert.deepEqual(text.document.boxSize, [150, 80]);
+	assert.equal(text.document.runs[0].fontAssetId, 'font'); assert.equal(text.document.runs[0].fontSize, 20);
+	assert.deepEqual(text.document.runs[0].color, [0.5, 0.25, 0.5, 0.75]); assert.deepEqual(text.document.boxSize, [150, 80]);
 	const shape = find('shapes').state; assert.equal(shape.kind, 'shapes');
 	if (shape.kind !== 'shapes') throw new Error('Path authority was lost.');
-	assert.deepEqual(shape.shapes[0]!.path.vertices[0]!.point, [2, 0]); assert.equal(shape.shapes[0]!.stroke!.width, 2);
+	assert.deepEqual(shape.shapes[0].path.vertices[0].point, [2, 0]); assert.equal(shape.shapes[0].stroke!.width, 2);
 	assert.deepEqual(find('null').state.transform.position, [15, 4, 0]);
 	assert.deepEqual([...find('image').worldMatrix.slice(12, 15)], [15, 4, 0]);
 	assert.deepEqual(find('precomp').sourceTime, rational(5, 2)); assert.deepEqual(find('precomp').precomposition!.frame, rational(60));
@@ -51,7 +51,7 @@ test('M02 every declared layer and animated property survives durable reopen and
 			const body = await reopened.loadAsset(asset); assert.ok(body); assert.deepEqual(new Uint8Array(await body.arrayBuffer()), originals.get(asset.id));
 		}
 		assert.equal(await exportMotionscaperArchive(saved.project, asset => reopened.readAsset(asset), {
-			writable: new WritableStream<Uint8Array>({ write(chunk) { chunks.push(chunk.slice()); } }),
+			writable: new WritableStream({ write(chunk) { chunks.push(chunk.slice()); } }),
 		}), null);
 	} finally { await reopened.close(); }
 	const targetFactory = createInstrumentedIndexedDB() as unknown as IDBFactory;

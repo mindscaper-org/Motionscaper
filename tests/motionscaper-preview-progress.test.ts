@@ -10,7 +10,7 @@ import { createMotionscaperProject } from '../src/motionscaper/editor-project.ts
 const project = createMotionscaperProject({ id: 'progress', title: 'Progress', compositionId: 'main', width: 16, height: 16 });
 const frame: MotionPreviewFrame = { width: 16, height: 16, rgba: new Uint8ClampedArray(16 * 16 * 4), time: { num: 0, den: 1 }, compositionId: 'main', revision: 0, generation: 1, backend: 'worker-cpu' };
 const request = { compositionId: 'main', time: { num: 0, den: 1 }, generation: 1 };
-async function reactions(): Promise<void> { await Promise.resolve(); await Promise.resolve(); await Promise.resolve(); }
+async function reactions() { await Promise.resolve(); await Promise.resolve(); await Promise.resolve(); }
 
 async function fixture(context: TestContext) {
 	context.mock.timers.enable({ apis: ['setTimeout'] });

@@ -37,7 +37,7 @@ test('M10 native saved-file replacements drive the real successor owner, Undo/pe
 	try {
 		await controller.ready; await connection.connect();
 		const ownerId = controller.project!.id;
-		const sourceId = normalizeFramescaperSuccessorProject(controller.project).compositionLinks[0]!.sourceId;
+		const sourceId = normalizeFramescaperSuccessorProject(controller.project).compositionLinks[0].sourceId;
 		assert.equal(connection.state().receipt?.digest, first.digest);
 		assert.equal((await environment.owners.loadOwner(ownerId))?.project.compositionLinks[0]?.acceptedDigest, first.digest);
 		const original = await environment.owners.readAsset(asset); assert.ok(original);

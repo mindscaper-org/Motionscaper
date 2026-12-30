@@ -26,8 +26,8 @@ test('Motion repairs only the owned native duplicate-header record with matching
 	assert.deepEqual(received.metadata!.decoderConfig!.description, completeVideoAvcColorDescription(canonical, { width: 96, height: 64 }));
 	assert.equal(received.metadata!.decoderConfig!.codec, 'avc1.4d000a');
 	const output = new Uint8Array(received.chunk.byteLength); received.chunk.copyTo(output);
-	const repaired = new Uint8Array(received.metadata!.decoderConfig!.description as Uint8Array);
-	const length = repaired[6]! * 256 + repaired[7]!;
+	const repaired = new Uint8Array(received.metadata!.decoderConfig!.description);
+	const length = repaired[6] * 256 + repaired[7];
 	assert.deepEqual(output, body(repaired.slice(8, 8 + length), pps, picture), 'only separately authorized SPS color completion changes packet bytes');
 	assert.deepEqual(input, raw); assert.deepEqual(description, original);
 	assert.deepEqual([received.chunk.type, received.chunk.timestamp, received.chunk.duration], ['key', 0, 500_000]);

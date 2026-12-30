@@ -37,12 +37,12 @@ test('AE original names, unsupported intent and unused original media survive sa
 		assert.equal(saved.project.compositions[0]!.layers[0]!.kind, 'null');
 		assert.deepEqual(saved.project.interchangeCustody, prepared.project.interchangeCustody);
 		assert.equal(saved.project.interchangeCustody?.exchange.footage[0]?.name, 'Original unused picture.png');
-		assert.equal(saved.project.assets[0]!.name, 'Original unused picture.png');
-		assert.deepEqual(new Uint8Array(await (await reopened.loadAsset(saved.project.assets[0]!))!.arrayBuffer()), bytes);
+		assert.equal(saved.project.assets[0].name, 'Original unused picture.png');
+		assert.deepEqual(new Uint8Array(await (await reopened.loadAsset(saved.project.assets[0]))!.arrayBuffer()), bytes);
 		const archive = await exportMotionscaperArchive(saved.project, (asset) => reopened.readAsset(asset)); assert.ok(archive);
 		const imported = await importMotionscaperArchive(archive, (project) => destination.beginImport(project)); assert.equal(imported.kind, 'current');
 		assert.deepEqual((await destination.load(saved.project.id))?.project.interchangeCustody, saved.project.interchangeCustody);
-		assert.deepEqual(new Uint8Array(await (await destination.loadAsset(saved.project.assets[0]!))!.arrayBuffer()), bytes);
+		assert.deepEqual(new Uint8Array(await (await destination.loadAsset(saved.project.assets[0]))!.arrayBuffer()), bytes);
 		await reopened.close();
 	} finally { await store.close(); await destination.close(); }
 });
@@ -52,7 +52,7 @@ test('custody is absent from prior projects and binds original byte descriptors 
 	assert.equal(createMotionscaperRevision(baseline).digest, createMotionscaperRevision(normalizeMotionscaperProject(baseline)).digest);
 	const prepared = await preparation(), project = prepared.project;
 	assert.throws(() => normalizeMotionscaperProject({ ...project, assets: [] }), /custody.*media/iu);
-	assert.throws(() => normalizeMotionscaperProject({ ...project, assets: [{ ...project.assets[0]!, sha256: 'b'.repeat(64), storageKey: `motion-sha256:${'b'.repeat(64)}` }] }), /custody.*media/iu);
+	assert.throws(() => normalizeMotionscaperProject({ ...project, assets: [{ ...project.assets[0], sha256: 'b'.repeat(64), storageKey: `motion-sha256:${'b'.repeat(64)}` }] }), /custody.*media/iu);
 	assert.throws(() => normalizeMotionscaperProject({ ...project, interchangeCustody: { ...project.interchangeCustody, executableScript: 'run()' } }), /unknown|unsupported/u);
 	assert.throws(() => normalizeMotionscaperProject({ ...project, interchangeCustody: { ...project.interchangeCustody, report: [{ scopeId: 'absent', propertyPath: '', code: 'forged', status: 'editable', message: 'No' }] } }), /report|scope/u);
 	assert.throws(() => normalizeMotionscaperProject({ ...project, interchangeCustody: { ...project.interchangeCustody, oversized: 'a'.repeat(16_777_217) } }), /budget/u);

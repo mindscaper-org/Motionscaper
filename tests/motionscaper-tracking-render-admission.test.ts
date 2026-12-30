@@ -17,7 +17,7 @@ test('stale tracking application refuses compilation, preview and export before 
 		samples: [0, 1].map((frame) => ({ frame, status: 'tracked', points: [[20 + frame, 20]], confidence: 1, error: 0 })) });
 	const tracked = applyMotionscaperCommands(base, createMotionscaperTrackingCommands(base, { type: 'accept', compositionId: 'comp', result }));
 	const applied = applyMotionscaperCommands(tracked, createMotionscaperTrackingCommands(tracked, { type: 'apply-point', compositionId: 'comp', analysisId: 'track', targetLayerId: 'overlay', replaceAnimation: false }));
-	const target = applied.compositions[0]!.layers.find((layer) => layer.id === 'overlay')!;
+	const target = applied.compositions[0].layers.find((layer) => layer.id === 'overlay')!;
 	const stale = applyMotionscaperCommands(applied, [{ type: 'layer/replace', compositionId: 'comp', layer: { ...target, transform: { ...target.transform, position: motionVector([90, 0, 0]) } } }]);
 	assert.throws(() => compileMotionscaperProject(stale), /reapply|detach/u);
 	let acquired = 0; const signal = new AbortController().signal;

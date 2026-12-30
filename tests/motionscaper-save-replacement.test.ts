@@ -20,15 +20,15 @@ test('native Save uses its replacement port for preparation and rollback with th
 		const writer = await files.beginSave({ projectId: 'motion', suggestedName: 'saved.mscape', saveAs: true }); assert.ok(writer);
 		const bytes = new TextEncoder().encode('next archive'); await files.write({ token: writer.token, offset: 0, bytes });
 		await files.commit({ token: writer.token, byteLength: bytes.length, phase: 'prepare' });
-		assert.equal(replacements.length, 1); assert.equal(replacements[0]!.destination, path);
-		assert.equal(replacements[0]!.source.startsWith(join(directory, '.saved.mscape.motionscaper-')), true);
-		assert.ok(replacements[0]!.expected); assert.notEqual(replacements[0]!.candidate.ino, replacements[0]!.expected.ino);
+		assert.equal(replacements.length, 1); assert.equal(replacements[0].destination, path);
+		assert.equal(replacements[0].source.startsWith(join(directory, '.saved.mscape.motionscaper-')), true);
+		assert.ok(replacements[0].expected); assert.notEqual(replacements[0].candidate.ino, replacements[0].expected.ino);
 		assert.equal(await readFile(path, 'utf8'), 'next archive');
 		await files.cancel({ token: writer.token });
-		assert.equal(replacements.length, 3); assert.equal(replacements[1]!.destination, path);
-		assert.deepEqual(replacements[1]!.parent, replacements[0]!.parent);
-		assert.equal(replacements[1]!.expected!.ino, replacements[0]!.candidate.ino);
-		assert.notEqual(replacements[1]!.candidate.ino, replacements[0]!.expected.ino);
+		assert.equal(replacements.length, 3); assert.equal(replacements[1].destination, path);
+		assert.deepEqual(replacements[1].parent, replacements[0].parent);
+		assert.equal(replacements[1].expected!.ino, replacements[0].candidate.ino);
+		assert.notEqual(replacements[1].candidate.ino, replacements[0].expected.ino);
 		assert.equal(await readFile(path, 'utf8'), 'previous archive');
 	} finally { await files.dispose(); await rm(directory, { recursive: true, force: true }); }
 });

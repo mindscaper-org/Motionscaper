@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { captureMotionAeGaussianCalibration, prepareMotionAeGaussianCalibration, type MotionAeGaussianCalibrationHost, type MotionAeGaussianSample } from '../src/common/editor/motion-ae-gaussian-calibration.ts';
+import { captureMotionAeGaussianCalibration, prepareMotionAeGaussianCalibration, type MotionAeGaussianCalibrationHost } from '../src/common/editor/motion-ae-gaussian-calibration.ts';
 import { gaussianHost, motionAeGaussianProfileFixture } from './helpers/motionscaper-ae-gaussian-fixture.ts';
 import { motionAeGaussianHostFixture, motionAeGaussianHostKind } from './helpers/motionscaper-ae-gaussian-host-fixture.ts';
 function fixture(unavailable = false, cleanupFailure = false) {
@@ -13,7 +13,7 @@ function fixture(unavailable = false, cleanupFailure = false) {
 		openInViewer: () => { calls.push('open'); }, remove: () => { calls.push('remove-owned-sample'); if (cleanupFailure) throw new Error('sample remove failed'); state.removed = true; } };
 	let selected: readonly (readonly string[])[] = [motionAeGaussianProfileFixture().blurrinessPath, motionAeGaussianProfileFixture().effectOpacityPath];
 	const host: MotionAeGaussianCalibrationHost = { identity: gaussianHost, begin: () => { calls.push('begin'); }, end: () => { calls.push('end'); }, create: () => { calls.push('create-owned-sample'); return sample; },
-		kind: motionAeGaussianHostKind, selection: (value: MotionAeGaussianSample) => { assert.equal(value, sample); return selected; } };
+		kind: motionAeGaussianHostKind, selection: (value) => { assert.equal(value, sample); return selected; } };
 	return { host, sample, state, layer, controls, calls, select: (paths: readonly (readonly string[])[]) => { selected = paths; } };
 }
 test('Motion AE Gaussian calibration owns one sample only and captures its exact reviewed controls without source writes', () => {

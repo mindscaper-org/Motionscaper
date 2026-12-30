@@ -49,7 +49,7 @@ test('Timeline publishes the exact recovery candidate after one document transac
 		const layers = Array.from({ length: 48 }, (_, index) => createMotionLayer({
 			id: `layer-${index}`, name: `Layer ${index}`, durationFrames: 60, content: { kind: 'null' },
 		}));
-		await session.edit([{ type: 'composition/replace', composition: { ...initial.compositions[0]!, layers } }]);
+		await session.edit([{ type: 'composition/replace', composition: { ...initial.compositions[0], layers } }]);
 		await session.save();
 		const before = session.getSnapshot().project!;
 		const commands = createMotionscaperLayerCommands({

@@ -45,15 +45,15 @@ test('Motion nightly ships the actual browser reference and dynamic decoder clos
 	const node = await bundle(root, actualReference, 'node'), browser = await bundle(root, actualDecoder, 'browser');
 	const interaction = await bundle(root, ui, 'node');
 	const bundles = [node, browser, interaction];
-	const reached = [...new Set(bundles.flatMap(result => Object.keys(result.metafile!.inputs)))].sort();
+	const reached = [...new Set(bundles.flatMap(result => Object.keys(result.metafile.inputs)))].sort();
 	assert.deepEqual(packagedInputs(), reached, 'Every actual graph input must survive staging and the package filter.');
 	assert.deepEqual(reached, expected, 'The portable browser regression must not ship the native/process workload harness.');
 	assert.equal(actualReference, reference);
-	for (const output of bundles.flatMap(result => Object.values(result.metafile!.outputs))) {
+	for (const output of bundles.flatMap(result => Object.values(result.metafile.outputs))) {
 		for (const dependency of output.imports.filter(value => value.external)) {
 			if (builtins.has(dependency.path)) continue;
 			assert.equal(isAbsolute(dependency.path), false);
-			const parts = dependency.path.split('/'), name = dependency.path.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0]!;
+			const parts = dependency.path.split('/'), name = dependency.path.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0];
 			assert.ok(NIGHTLY_TEST_RUNTIME_PACKAGE_ROOTS.includes(name), `Missing packaged runtime ${name}`);
 		}
 	}
@@ -74,10 +74,10 @@ test('Motion nightly reference and strict decoder rebuild from only the packaged
 	await withPayload(async directory => {
 		const node = await bundle(directory, reference, 'node'), browser = await bundle(directory, decoder, 'browser');
 		const interaction = await bundle(directory, ui, 'node');
-		assert.match(node.outputFiles[0]!.text, /verifyMotionSustainedBrowserVideo/u);
-		assert.match(interaction.outputFiles[0]!.text, /motionSustainedRenderProgress/u);
-		assert.match(browser.outputFiles[0]!.text, /^"use strict";\s+var MotionSustainedVerification =/u);
-		assert.match(browser.outputFiles[0]!.text, /verifyMotionSustainedWebm/u);
+		assert.match(node.outputFiles[0].text, /verifyMotionSustainedBrowserVideo/u);
+		assert.match(interaction.outputFiles[0].text, /motionSustainedRenderProgress/u);
+		assert.match(browser.outputFiles[0].text, /^"use strict";\s+var MotionSustainedVerification =/u);
+		assert.match(browser.outputFiles[0].text, /verifyMotionSustainedWebm/u);
 	});
 });
 

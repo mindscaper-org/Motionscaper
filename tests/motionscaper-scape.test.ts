@@ -59,7 +59,7 @@ test('archive export refuses missing or changed assets and respects Blob memory 
 test('streamed archive output verifies every asset and imports after completion', async () => {
 	const output: Uint8Array[] = [];
 	const result = await exportMotionscaperArchive(project(), () => new Blob([bytes]), {
-		writable: new WritableStream<Uint8Array>({ write(chunk) { output.push(chunk.slice()); } }),
+		writable: new WritableStream({ write(chunk) { output.push(chunk.slice()); } }),
 	});
 	assert.equal(result, null);
 	const target = transaction();

@@ -16,7 +16,7 @@ test('M08 interpreter evaluates typed vector arithmetic, logical branches and ea
 test('M08 seeded random, noise and wiggle produce identical values after arbitrary seeking', () => {
 	const source = parseMotionExpression('wiggle(2, [4, 8, 12], 3, 0.5, 17) + random(3, 0, 1)');
 	const at = (time: number) => evaluateMotionExpression(source, { ...context, time });
-	const sequential = [0, 0.1, 1, 1.5, 4].map(at); for (const index of [4, 0, 2, 1, 3, 0]) assert.deepEqual(at([0, 0.1, 1, 1.5, 4][index]!), sequential[index]);
+	const sequential = [0, 0.1, 1, 1.5, 4].map(at); for (const index of [4, 0, 2, 1, 3, 0]) assert.deepEqual(at([0, 0.1, 1, 1.5, 4][index]), sequential[index]);
 	assert.notDeepEqual(at(0.1), at(1)); assert.notDeepEqual(at(0.1), evaluateMotionExpression(source, { ...context, time: 0.1, seed: 'another-property' }));
 	assert.equal(evaluate('noise(1.25, 7)'), evaluate('noise(1.25, 7)'));
 });

@@ -43,7 +43,7 @@ test('M10 linked successor archives retain unchanged baseline custody and one ve
 		const envelope = await readScapeArchiveEnvelope(entries, {}, undefined, ['framescaper-image-asset', 'motion-linked-original']);
 		assert.equal(envelope.manifest.project.schemaVersion, 2); assert.deepEqual(JSON.parse(envelope.projectText) as unknown, record.project); assert.equal(envelope.manifest.assets.length, 2);
 		for (const [entry, expected] of [[descriptor.entry, image.bytes], [`motion-links/sha256/${sha256}/original`, bytes]] as const) {
-			const chunks: Uint8Array<ArrayBuffer>[] = []; await envelope.entryByName.get(entry)!.getData!(new WritableStream<Uint8Array>({ write(chunk) { chunks.push(new Uint8Array(chunk)); } }));
+			const chunks: Uint8Array<ArrayBuffer>[] = []; await envelope.entryByName.get(entry)!.getData!(new WritableStream({ write(chunk) { chunks.push(new Uint8Array(chunk)); } }));
 			assert.deepEqual(new Uint8Array(await new Blob(chunks).arrayBuffer()), expected);
 		}
 	});
@@ -64,7 +64,7 @@ test('M10 linked archive metadata/custody admission refuses before acquiring lin
 	await assert.rejects(exportFramescaperLinkedSuccessorArchive({ ...record, archiveDigest: '0'.repeat(64) }, { readAsset }), /custody/u);
 	await assert.rejects(exportFramescaperLinkedSuccessorArchive({ ...record, project: { ...record.project, title: 'Unassembled edit' } }, { readAsset }), /unchanged baseline/u);
 	assert.equal(reads, 0); const chunks: Uint8Array<ArrayBuffer>[] = [];
-	const result = await exportFramescaperLinkedSuccessorArchive(record, { readAsset, writable: new WritableStream<Uint8Array>({ async write(chunk) { await new Promise<void>((resolve) => setTimeout(resolve, 0)); chunks.push(new Uint8Array(chunk)); } }) });
+	const result = await exportFramescaperLinkedSuccessorArchive(record, { readAsset, writable: new WritableStream({ async write(chunk) { await new Promise<void>((resolve) => setTimeout(resolve, 0)); chunks.push(new Uint8Array(chunk)); } }) });
 	assert.equal(result, null); assert.equal(reads, 1); assert.ok(new Blob(chunks).size > 0);
 });
 
@@ -76,7 +76,7 @@ async function replaceEntry(archive: Blob, filename: string, replacement: Uint8A
 	return withScapeArchiveReader(archive, undefined, async (entries) => {
 		const writer = new ZipWriter(new BlobWriter(), { level: 0, useWebWorkers: false });
 		for (const entry of entries) {
-			const chunks: Uint8Array<ArrayBuffer>[] = []; await entry.getData!(new WritableStream<Uint8Array>({ write(chunk) { chunks.push(new Uint8Array(chunk)); } }));
+			const chunks: Uint8Array<ArrayBuffer>[] = []; await entry.getData!(new WritableStream({ write(chunk) { chunks.push(new Uint8Array(chunk)); } }));
 			await writer.add(entry.filename, new Blob(entry.filename === filename ? [new Uint8Array(replacement)] : chunks).stream());
 		}
 		return writer.close();
@@ -120,7 +120,7 @@ test('M10 linked archive project, states, revisions and original bytes publish i
 		await receiver.importArchive(archive); await receiver.close(); const reopened = await openFramescaperCompositionLinkRepository({ indexedDB, line: 'successor' });
 		const owners = await openFramescaperSuccessorRepository({ indexedDB, line: 'successor' });
 		try {
-			assert.deepEqual((await owners.load(record.id))?.project, record.project); const link = record.project.compositionLinks[0]!;
+			assert.deepEqual((await owners.load(record.id))?.project, record.project); const link = record.project.compositionLinks[0];
 			assert.equal((await reopened.load(record.id, link.sourceId))?.accepted.revision.digest, link.acceptedDigest);
 			assert.equal((await reopened.loadRevision(link.projectId, link.acceptedDigest))?.digest, link.acceptedDigest);
 			const body = await reopened.readAsset(asset); assert.ok(body); assert.deepEqual(new Uint8Array(await new Response(body.stream()).arrayBuffer()), bytes);

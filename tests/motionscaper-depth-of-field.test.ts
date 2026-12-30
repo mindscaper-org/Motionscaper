@@ -29,7 +29,7 @@ test('thin-lens samples converge exactly at the focus plane and one-sample quali
 test('out-of-focus translucent depth rays spread coverage without blurring 2D overlays or remembering prior seeks', async () => {
 	const far = { ...card, transform: { ...card.transform, position: motionVector([12, 12, 32]) } }; const input = frame([far, camera]);
 	const result = await renderMotionCompositionFrame(input, { rasterizer }); const pinhole = await renderMotionCompositionFrame(input, { rasterizer, depthOfFieldSamples: 1 });
-	assert.equal(pixel(pinhole, 12)[3], 0); assert.ok(pixel(result, 12)[3]! > 0); assert.ok(pixel(result, 12)[3]! < 1);
+	assert.equal(pixel(pinhole, 12)[3], 0); assert.ok(pixel(result, 12)[3] > 0); assert.ok(pixel(result, 12)[3] < 1);
 	for (let i = 0; i < result.pixels.length; i += 4) assert.equal(result.pixels[i], result.pixels[i + 3], 'premultiplied white edges retain coverage');
 	const overlay = { ...card, id: 'overlay', is3D: false, transform: { ...card.transform, position: motionVector([0, 0, 0]) } };
 	const withOverlay = await renderMotionCompositionFrame(frame([overlay, far, camera]), { rasterizer }); assert.deepEqual(pixel(withOverlay, 4, 4), [1, 1, 1, 1]);

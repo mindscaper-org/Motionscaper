@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 interface Selection { testIgnore?: readonly string[]; testMatch?: readonly string[] }
-async function config(name: string): Promise<Selection> {
+async function config(name: string) {
 	return (await import(new URL(`../${name}`, import.meta.url).href) as { default: Selection }).default;
 }
 test('Motion successor preview and native cleanup workflows run only against the explicit successor site', async () => {
