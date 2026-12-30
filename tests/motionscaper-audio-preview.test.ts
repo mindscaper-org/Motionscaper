@@ -8,6 +8,7 @@ import { createMotionscaperProject } from '../src/motionscaper/editor-project.ts
 import type { MotionAudioBlockRequest, MotionAudioMixBlock, MotionAudioMixer } from '../src/common/editor/motion-audio-contract.ts';
 import { normalizeRational } from '../src/common/editor/timeline-time.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 const revision = createMotionscaperRevision(createMotionscaperProject({ id: 'audio', title: 'Audio', compositionId: 'main', sampleRate: 8000 }));
 const range = { compositionId: 'main', startTime: { num: 1, den: 16000 }, endTime: { num: 1, den: 1 } };
 const turn = () => new Promise<void>((resolve) => setImmediate(resolve));
@@ -111,14 +112,14 @@ test('M05 audio starvation freezes the shared clock and resumes from the next ex
 });
 
 test('M05 closing while priming aborts decoding and never schedules a late audio block', async () => {
-	let started!: () => void; const loading = new Promise<void>((resolve) => { started = resolve; });
+	const { promise: loading, resolve: started } = deferredSignal();
 	const fixture = fixtures((_request, signal) => { started(); return new Promise((_resolve, reject) => signal!.addEventListener('abort', () => reject(new DOMException('Cancelled', 'AbortError')), { once: true })); });
 	const preview = createMotionAudioPreview({ mixer: fixture.mixer, output: fixture.output }); const playing = preview.play(range); await loading;
 	preview.dispose(); await playing; assert.equal(fixture.scheduled.length, 0); assert.equal(preview.snapshot().status, 'disposed');
 });
 
 test('M05 replacing a priming playback waits for cancelled decoding and starts the new exact range', async () => {
-	let started!: () => void; const loading = new Promise<void>((resolve) => { started = resolve; }); let first = true;
+	const { promise: loading, resolve: started } = deferredSignal(); let first = true;
 	const fixture = fixtures((request, signal) => {
 		if (!first) return Promise.resolve(block(request)); first = false; started();
 		return new Promise((_resolve, reject) => signal!.addEventListener('abort', () => reject(new DOMException('Cancelled', 'AbortError')), { once: true }));

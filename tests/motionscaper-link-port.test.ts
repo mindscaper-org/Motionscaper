@@ -9,6 +9,7 @@ import { createMotionCompositionOffer } from '../src/common/editor/motion-link-p
 import { transferMotionCompositionOffer } from '../src/common/editor/motion-link-transfer.ts';
 import { receiveMotionCompositionPort, sendMotionCompositionPort } from '../src/common/editor/controller/composition/motion-link-port.ts';
 import type { MotionAssetBody } from '../src/common/editor/motion-asset-body.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 const session = 'ab'.repeat(32); const bytes = Uint8Array.from({ length: 64 }, (_, i) => i); const digest = bytesToHex(sha256(bytes));
 function offer() {
@@ -46,7 +47,7 @@ test('M10 port refusal rolls back corrupt bytes and cannot announce an incomplet
 
 test('M10 port cancellation releases a stalled source and awaiting receiver staging', async () => {
 	const { port1, port2 } = new MessageChannel(); const cancellation = new AbortController(); let sourceCancelled = 0; let rolledBack = 0;
-	let opened!: () => void; const ready = new Promise<void>((resolve) => { opened = resolve; });
+	const { promise: ready, resolve: opened } = deferredSignal();
 	const received = receiveMotionCompositionPort({ port: port2, session, async receive(value, options) { await transferMotionCompositionOffer(value, { ...options, async begin() { return { async write() {}, async finish() {}, async commit() { assert.fail('published cancelled transfer'); }, async rollback() { rolledBack++; } }; } }); } });
 	const sent = sendMotionCompositionPort({ port: port1, session, offer: offer(), signal: cancellation.signal, readAsset: async () => ({ size: bytes.length, stream: () => new ReadableStream({ start() { opened(); }, cancel() { sourceCancelled++; } }) }) });
 	await ready; cancellation.abort(); const results = await Promise.allSettled([sent, received]);

@@ -9,11 +9,10 @@ import { createMotionAudioMixer } from '../src/common/editor/motion-audio-mixer.
 import { addRationals, compareRationals } from '../src/common/editor/timeline-time.ts';
 import type { MotionAudioMixBlock } from '../src/common/editor/motion-audio-contract.ts';
 import { motionScalar } from '../src/common/editor/motion-property.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 function deferred<T>() {
-	let resolve!: (value: T) => void;
-	const promise = new Promise<T>((done) => { resolve = done; });
-	return { promise, resolve };
+	return deferredResolution<T>();
 }
 function fixture() {
 	const project = createMotionscaperProject({ id: 'motion-1', compositionId: 'comp-1', title: 'Render',

@@ -11,6 +11,7 @@ import { openFramescaperSuccessorRepository } from '../src/framescaper/editor-pr
 import { openFramescaperSuccessorDatabase } from '../src/framescaper/editor-project-successor-database.ts';
 import { request, transact } from '../src/common/media/indexeddb.ts';
 import type { MotionAsset } from '../src/common/editor/motion-asset.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 const bytes = new Uint8Array([1, 2, 3, 4]); const digest = digestScapeBytes(bytes);
 const asset: MotionAsset = { id: 'image', kind: 'image', name: 'Image', mimeType: 'image/png', width: 1, height: 1, hasAlpha: true,
@@ -21,8 +22,7 @@ function offer(revision: number, width = 1920) {
 }
 const readAsset = () => Promise.resolve({ size: bytes.length, stream: () => new Blob([bytes]).stream() });
 function deferred<T>() {
-	let resolve!: (value: T | PromiseLike<T>) => void;
-	const promise = new Promise<T>((callback) => { resolve = callback; }); return { promise, resolve };
+	return deferredResolution<T>();
 }
 
 test('M10 receiver durably publishes its complete closure in the successor namespace and retains historical revisions offline', async () => {

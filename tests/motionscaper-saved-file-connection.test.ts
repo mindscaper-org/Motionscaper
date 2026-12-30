@@ -6,7 +6,8 @@ import { createMotionscaperProject } from '../src/motionscaper/editor-project.ts
 import type { MotionscaperProject } from '../src/motionscaper/editor-project-types.ts';
 import { exportMotionscaperArchive } from '../src/motionscaper/editor-scape.ts';
 import type { MotionSavedFileCapabilities } from '../src/common/editor/motion-saved-file-contract.ts';
-function deferred() { let resolve!: () => void; const promise = new Promise<void>(done => { resolve = done; }); return { promise, resolve }; }
+import { deferredSignal } from './helpers/async-test-control.ts';
+function deferred() { return deferredSignal(); }
 async function fixture(projects = ['First', 'Second', 'Newest'].map(title => createMotionscaperProject({ id: 'motion-source', compositionId: 'comp', title }))) {
 	const versions: Uint8Array[] = [];
 	for (const project of projects) { const blob = await exportMotionscaperArchive(project, () => null); assert.ok(blob); versions.push(new Uint8Array(await blob.arrayBuffer())); }

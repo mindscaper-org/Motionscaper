@@ -18,6 +18,7 @@ import { inspectFramescaperSuccessorPortableArchive } from '../src/framescaper/e
 import { MOTION_LINKED_ARCHIVE_ASSET_KIND } from '../src/framescaper/editor-project-successor-link-assets.ts';
 import { createFramescaperScapeProjectAssetExtension } from '../src/framescaper/editor-scape-assets.ts';
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 const bytes = new Uint8Array([7, 8, 9]); const sha256 = digestScapeBytes(bytes);
 function fixture() {
@@ -67,8 +68,7 @@ test('M10 successor portable admission refuses forged virtual descriptors before
 
 
 test('M10 successor portable export cancels a stalled retained-original provider without exposing a completed archive', async () => {
-	const { project, store } = fixture(); const abort = new AbortController(); let ready!: () => void;
-	const started = new Promise<void>(resolve => { ready = resolve; });
+	const { project, store } = fixture(); const abort = new AbortController(); const { promise: started, resolve: ready } = deferredSignal();
 	const pending = exportFramescaperSuccessorPortableArchive(project, store, { signal: abort.signal, readAsset: () => { ready(); return new Promise(() => {}); } });
 	const rejected = assert.rejects(pending, (error: unknown) => error instanceof Error && error.name === 'AbortError'); await started; abort.abort(); await rejected;
 });

@@ -5,6 +5,7 @@ import { renderProductVideoCpuPreview } from '../src/common/editor/ui/workspace/
 import { resolveVideoPreviewRenderIssue } from '../src/common/editor/ui/workspace/video-preview-fallback.ts';
 import { createExactPreviewRenderCoordinator } from '../src/common/editor/controller/clip-video/exact-preview-render-coordinator.ts';
 import type { ProductVideoVisualPreviewFrame, ProductVideoVisualPreviewSession } from '../src/common/editor/ui/workspace/product-video-visual-preview-runtime.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 type Options = Parameters<typeof renderProductVideoCpuPreview>[0];
 const empty: ProductVideoVisualPreviewFrame = {
@@ -103,7 +104,7 @@ test('adjustment-only effects targeting ordinary media survive an unsupported CP
 
 test('asynchronous refusal snapshots the requested frame before mutable media pool reuse', async () => {
 	for (const rejects of [false, true]) {
-		let release!: () => void; const gate = new Promise<void>(resolve => { release = resolve; });
+		const { promise: gate, resolve: release } = deferredSignal();
 		const layers = media();
 		const value = capture({ ...session(), requiresAsyncFrames: true, async renderExact() {
 			await gate; if (rejects) throw new Error('Exact renderer unavailable');

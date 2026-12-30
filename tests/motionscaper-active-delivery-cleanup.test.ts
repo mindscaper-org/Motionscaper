@@ -9,7 +9,7 @@ import { MOTION_PRORES_DELIVERY_PROFILE, type MotionDesktopDelivery } from '../s
 import { createMotionSurface } from '../src/common/editor/motion-surface.ts';
 import type { MotionDeliveryOptions } from '../src/motionscaper/editor-render-delivery.ts';
 import { MotionDeliveryCleanupFailure, pendingMotionDeliveryCleanup } from '../src/common/editor/motion-delivery-cleanup.ts';
-import { deferred } from './helpers/async-test-control.ts';
+import { deferredSignal, deferred } from './helpers/async-test-control.ts';
 
 const project = createMotionscaperProject({ id: 'cleanup-project', title: 'Cleanup', compositionId: 'main', width: 2, height: 2, durationFrames: 1 });
 const intent = { project, compositionId: 'main', firstFrame: 0, endFrame: 1, format: 'prores' as const };
@@ -93,7 +93,7 @@ test('failed queue disposal keeps native cleanup authority and can finish after 
 });
 
 test('active cancellation waits for cleanup and refuses disposal while native authority remains live', async () => {
-	let entered!: () => void; const started = new Promise<void>(resolve => { entered = resolve; }); let cleanupFails = true;
+	const { promise: started, resolve: entered } = deferredSignal(); let cleanupFails = true;
 	const cleanup = new MotionDeliveryCleanupFailure([new Error('Native cleanup unavailable')], 'Cancellation cleanup failed', () => cleanupFails ? Promise.reject(new Error('Native cleanup unavailable')) : Promise.resolve());
 	const queue = createMotionscaperDeliveryQueue({ store: { readAsset: async () => null }, deliver: async options => {
 		entered(); await new Promise<void>(resolve => { options.signal.addEventListener('abort', () => { resolve(); }, { once: true }); });
@@ -109,7 +109,7 @@ test('active cancellation waits for cleanup and refuses disposal while native au
 });
 
 test('cleanup retries coalesce, nested aggregates retain one owner and completed cleanup cannot block a new attempt', async () => {
-	let release!: () => void; const gate = new Promise<void>(resolve => { release = resolve; }); let calls = 0;
+	const { promise: gate, resolve: release } = deferredSignal(); let calls = 0;
 	const cleanup = new MotionDeliveryCleanupFailure([], 'Cleanup failed', async () => { calls++; await gate; });
 	const aggregate = new AggregateError([cleanup, new AggregateError([cleanup], 'Nested')], 'Delivery failed');
 	assert.deepEqual(pendingMotionDeliveryCleanup(aggregate), [cleanup]);

@@ -127,7 +127,7 @@ test('Motion preview has a finite ten-minute frame limit even while work advance
 	const outcome = await render.outcome; assert.equal(outcome.ok, false);
 	if (outcome.ok) return;
 	assert.ok(outcome.error instanceof Error); assert.equal(outcome.error.name, 'MotionPreviewRenderDeadlineError');
-	assert.equal(outcome.error instanceof MotionPreviewWorkerUnavailableError, false, 'An exhausted frame must not select the host fallback.');
+	assert.ok(!(outcome.error instanceof MotionPreviewWorkerUnavailableError), 'An exhausted frame must not select the host fallback.');
 	assert.equal(f.terminations(), 1);
 });
 

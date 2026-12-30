@@ -9,6 +9,7 @@ import { executeMotionscaperNativeHelper } from '../desktop/motionscaper-native-
 import { createMotionNativeFrameWriter } from '../src/common/editor/motion-native-frame-carrier-v1.ts';
 import type { MotionDesktopDelivery } from '../src/motionscaper/desktop-delivery-contract.ts';
 import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 const plan = { identity: { projectId: 'p', revisionDigest: 'a'.repeat(64), compositionId: 'c' }, width: 1, height: 1,
 	frameRate: { num: 24, den: 1 }, firstFrame: 0, frameCount: 1 };
 async function upload(authority: MotionDesktopDelivery, token: string) {
@@ -45,7 +46,7 @@ await test('Motionscaper native delivery commits atomically only after exact car
 });
 await test('Motionscaper native delivery rejects concurrent destination edits and cancels in-flight encoding', async () => {
 	const root = await allocateTestTempDirectory('motionscaper-delivery-cancel-'); const path = join(root, 'output.mov');
-	await writeFile(path, 'original'); let start!: () => void; const started = new Promise<void>(resolve => { start = resolve; });
+	await writeFile(path, 'original'); const { promise: started, resolve: start } = deferredSignal();
 	const authority = createMotionscaperDeliveryAuthority({ chooseOutput: async () => path, encoder: { async encode(request) {
 		const operation = executeMotionscaperNativeHelper({ path: process.execPath, manifest: {
 			schemaVersion: 1, productId: 'motionscaper', helperContractVersion: 1, carrierVersion: 1, target: 'linux-x64', helper: null,

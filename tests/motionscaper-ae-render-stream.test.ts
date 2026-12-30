@@ -4,6 +4,7 @@ import test from 'node:test';
 import { createMotionAeRenderStream } from '../src/motionscaper/editor-ae-render-stream.ts';
 import { motionTarFileHeader, motionTarPadding } from '../src/common/editor/motion-tar.ts';
 import type { MotionRenderPlan } from '../src/common/editor/controller/export/motion-render-pipeline.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 const plan: MotionRenderPlan = { identity: { projectId: 'source', revisionDigest: 'a'.repeat(64), compositionId: 'comp' }, width: 4, height: 4, frameRate: { num: 30000, den: 1001 }, firstFrame: 0, frameCount: 2, depthOfFieldSamples: 4 };
 const png = () => { const bytes = new Uint8Array(33); bytes.set([137, 80, 78, 71, 13, 10, 26, 10]); const view = new DataView(bytes.buffer); view.setUint32(8, 13); view.setUint32(12, 0x49484452); view.setUint32(16, 4); view.setUint32(20, 4); bytes[24] = 8; bytes[25] = 6; return bytes; };
 const entry = (name: string, bytes: Uint8Array) => [motionTarFileHeader(name, bytes.length), bytes, motionTarPadding(bytes.length)];
@@ -11,7 +12,7 @@ const metadata = (overrides = {}) => new TextEncoder().encode(JSON.stringify({ f
 const sequence = (sidecar = metadata()) => [...entry('frames/frame000000000001.png', png()), ...entry('frames/frame000000000002.png', png()), ...entry('sequence.json', sidecar), new Uint8Array(1024)];
 const concatenate = (chunks: Uint8Array[]) => { const bytes = new Uint8Array(chunks.reduce((size, chunk) => size + chunk.length, 0)); let at = 0; for (const chunk of chunks) { bytes.set(chunk, at); at += chunk.length; } return bytes; };
 test('Motion AE streaming fallback accepts split chunks, exact pinned quality and backpressured complete frames', async () => {
-	const frames: number[] = []; let release!: () => void; const blocked = new Promise<void>(resolve => { release = resolve; });
+	const frames: number[] = []; const { promise: blocked, resolve: release } = deferredSignal();
 	const stream = createMotionAeRenderStream({ plan, maximumBytes: 8192, onFrame: async (index, bytes) => { frames.push(index); assert.deepEqual(bytes, png()); if (index === 0) await blocked; } });
 	const writer = stream.writable.getWriter(), bytes = concatenate(sequence()); let done = false;
 	const first = writer.write(bytes.slice(0, 1024)).then(() => { done = true; }); await new Promise(resolve => setTimeout(resolve, 5)); assert.equal(done, false); assert.deepEqual(frames, [0]); release(); await first;

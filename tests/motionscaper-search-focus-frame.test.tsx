@@ -82,7 +82,7 @@ for (const strict of [false, true]) for (const action of [
 				'a stale opening frame must not reopen a closed search');
 			const expected = action === 'activate' ? dom.one('[data-destination]')
 				: action === 'remain open' || action === 'external close' ? input : trigger;
-			assert.equal(dom.container.ownerDocument.activeElement === expected, true,
+			assert.ok(dom.container.ownerDocument.activeElement === expected,
 				'focus belongs to the activated destination, return target, or still-open input');
 			assert.equal(activations, action === 'activate' ? 1 : 0);
 		} finally {

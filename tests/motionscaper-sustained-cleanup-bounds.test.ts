@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { shutdownMotionSustainedApplication } from '../scripts/performance/motionscaper-sustained-shutdown.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 const owner = { pid: 700001, parentPid: 1, startTicks: '101' };
 const dependent = { pid: 700002, parentPid: owner.pid, startTicks: '102' };
@@ -68,8 +69,7 @@ for (const blocked of ['isAlive', 'send', 'waitGone'] as const) {
 }
 
 test('Motion cleanup never resumes signalling from an identity check resolved after retirement', async t => {
-	t.mock.timers.enable({ apis: ['setTimeout'] }); let release!: (value: boolean) => void;
-	const alive = new Promise<boolean>(resolve => { release = resolve; }); const sent: NodeJS.Signals[] = [];
+	t.mock.timers.enable({ apis: ['setTimeout'] }); const { promise: alive, resolve: release } = deferredResolution<boolean>(); const sent: NodeJS.Signals[] = [];
 	let result: Awaited<ReturnType<typeof shutdownMotionSustainedApplication>> | undefined;
 	const operation = shutdownMotionSustainedApplication(options({ isAlive: () => alive,
 		send: (_identity, signal) => { sent.push(signal); } })).then(value => { result = value; });

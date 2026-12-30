@@ -13,6 +13,7 @@ import { createMotionLayer, createMotionscaperProject } from '../src/motionscape
 import { motionColor, motionScalar, motionVector } from '../src/common/editor/motion-property.ts';
 import { createMotionSurface } from '../src/common/editor/motion-surface.ts';
 import type { MotionAsset } from '../src/common/editor/motion-asset.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 const runtime = CanvasKitInit().then((kit) => ({ kit, fallbackFonts: [] }));
 const signal = () => new AbortController().signal;
@@ -73,7 +74,7 @@ test('a preview expression error identifies the authored layer and property acro
 });
 
 test('M05 worker cancellation closes an outstanding asset request and subsequent rendering can proceed', async () => {
-	const backend = transport(); let started!: () => void; const loading = new Promise<void>((resolve) => { started = resolve; }); let first = true;
+	const backend = transport(); const { promise: loading, resolve: started } = deferredSignal(); let first = true;
 	await backend.setProject(project, (_asset, sourceSignal) => {
 		if (!first) return Promise.resolve(bytes); first = false; started();
 		return new Promise((_resolve, reject) => sourceSignal!.addEventListener('abort', () => reject(new DOMException('Cancelled', 'AbortError')), { once: true }));
@@ -105,7 +106,7 @@ test('M05 worker asks the host for exact-source-time footage pixels without tran
 
 
 test('M05 worker transport failure aborts an outstanding host asset read before fallback can start', async () => {
-	const backend = transport(); let started!: () => void; const loading = new Promise<void>((resolve) => { started = resolve; }); let aborted = false;
+	const backend = transport(); const { promise: loading, resolve: started } = deferredSignal(); let aborted = false;
 	await backend.setProject(project, (_asset, sourceSignal) => {
 		started(); return new Promise((_resolve, reject) => sourceSignal!.addEventListener('abort', () => {
 			aborted = true; reject(new DOMException('Cancelled', 'AbortError'));

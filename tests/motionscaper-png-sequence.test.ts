@@ -12,6 +12,7 @@ import { renderMotionFrameSequence, type MotionRenderFrame, type MotionRenderPla
 import { createMotionscaperProject } from '../src/motionscaper/editor-project.ts';
 import { createMotionscaperRenderRequest } from '../src/motionscaper/editor-render-task.ts';
 import { createMotionscaperRevision } from '../src/motionscaper/editor-project-revision.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 const kit = await CanvasKitInit();
 const plan: MotionRenderPlan = { identity: { projectId: 'motion-1', compositionId: 'comp-1', revisionDigest: 'a'.repeat(64) },
@@ -22,9 +23,7 @@ function frame(index: number): MotionRenderFrame {
 	return { index, time: { num: index, den: 30 }, duration: { num: 1, den: 30 }, surface: { ...surface, consumedOperationIds: [] } };
 }
 function deferred(): Readonly<{ promise: Promise<void>; resolve: () => void }> {
-	let resolve!: () => void;
-	const promise = new Promise<void>((accept) => { resolve = accept; });
-	return { promise, resolve };
+	return deferredSignal();
 }
 function tarEntries(bytes: Uint8Array): ReadonlyMap<string, Uint8Array> {
 	const entries = new Map<string, Uint8Array>(); const text = new TextDecoder();

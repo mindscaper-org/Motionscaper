@@ -8,8 +8,9 @@ import { MOTION_LINK_BRIDGE_COPY_BY_LOCALE } from '../src/common/i18n/editor-mot
 import { createReactTestRoot } from './helpers/react-test-dom.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
-function deferred<T>() { let resolve!: (value: T) => void; const promise = new Promise<T>(done => { resolve = done; }); return { promise, resolve }; }
+function deferred<T>() { return deferredResolution<T>(); }
 
 test('M10 late French bridge copy updates the connected UI without reconnecting or cancelling its owned session', async () => {
 	const { dom, root } = createReactTestRoot(createRoot);

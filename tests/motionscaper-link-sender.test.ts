@@ -6,7 +6,8 @@ import { createMotionscaperProjectStore } from '../src/motionscaper/editor-proje
 import { MotionscaperDocumentSession } from '../src/motionscaper/editor-document-session.ts';
 import { createMotionscaperLinkSender } from '../src/motionscaper/editor-link-sender.ts';
 import { normalizeMotionCompositionOffer, type MotionCompositionOffer } from '../src/common/editor/motion-link-protocol.ts';
-function deferred<T>() { let resolve!: (value: T) => void; const promise = new Promise<T>(done => { resolve = done; }); return { promise, resolve }; }
+import { deferredResolution } from './helpers/async-test-control.ts';
+function deferred<T>() { return deferredResolution<T>(); }
 const settings = { title: 'Saved', width: 2, height: 2, frameRate: { num: 30, den: 1 }, durationFrames: 2 };
 test('Motion sender publishes saved heads only and coalesces updates behind receiver backpressure', async () => {
 	const store = createMotionscaperProjectStore({ indexedDB: createInstrumentedIndexedDB() as unknown as IDBFactory }); let id = 0;

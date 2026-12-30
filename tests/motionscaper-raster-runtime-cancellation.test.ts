@@ -5,15 +5,13 @@ import { getEventListeners } from 'node:events';
 import test from 'node:test';
 import { createMotionRasterRuntimeLoader } from '../src/common/editor/controller/composition/motion-raster-runtime.ts';
 import type { MotionRasterRuntime } from '../src/common/editor/motion-canvaskit-browser.ts';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const runtime: MotionRasterRuntime = { kit: {} as MotionRasterRuntime['kit'], fallbackFonts: [] };
 const turn = () => new Promise<void>((resolve) => setImmediate(resolve));
 
 function deferred<Value>() {
-	let resolve!: (value: Value) => void;
-	let reject!: (error: unknown) => void;
-	const promise = new Promise<Value>((yes, no) => { resolve = yes; reject = no; });
-	return { promise, resolve, reject };
+	return createTestDeferred<Value>();
 }
 
 function observe<Value>(promise: Promise<Value>) {

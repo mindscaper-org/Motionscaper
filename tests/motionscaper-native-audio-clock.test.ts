@@ -5,6 +5,7 @@ import test from 'node:test';
 import { createAudioEditorEngine } from '../src/common/editor/engine.js';
 import { renderProductNativeAudioToSink } from '../src/common/editor/controller/composition/product-native-render-audio-stream.ts';
 import { MotionNativeCaptureNode, MotionNativeClockContext, motionNativeClockSample } from './helpers/motionscaper-native-clock-fixture.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 test('Motion native PCM preserves every sample without a sink-driven suspend/resume boundary', async () =>
 	withClock('sink-suspension', async context => {
@@ -32,8 +33,7 @@ test('Motion native PCM still refuses a genuinely missing running render quantum
 
 test('Motion native PCM still refuses a sink that exceeds its two-packet bound', async () =>
 	withClock('none', async context => {
-		let release!: () => void;
-		const blocked = new Promise<void>(resolve => { release = resolve; });
+		const { promise: blocked, resolve: release } = deferredSignal();
 		context.onClose = release;
 		context.onSinkSuspension = release;
 		await assert.rejects(renderNative(12288, async () => { await blocked; }), { code: 'REALTIME_CAPTURE_BACKPRESSURE' });

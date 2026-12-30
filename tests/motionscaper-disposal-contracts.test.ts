@@ -8,11 +8,10 @@ import { createMotionscaperLaunchAuthority } from '../desktop/motionscaper-launc
 import { createMotionscaperFileAuthority } from '../desktop/motionscaper-file-authority.ts';
 import { createMotionscaperDeliveryAuthority } from '../desktop/motionscaper-delivery-authority.ts';
 import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 function deferred<Value>() {
-	let resolve!: (value: Value) => void;
-	const promise = new Promise<Value>(finish => { resolve = finish; });
-	return { promise, resolve };
+	return deferredResolution<Value>();
 }
 const turn = () => new Promise<void>(resolve => { setImmediate(resolve); });
 const plan = { identity: { projectId: 'p', revisionDigest: 'a'.repeat(64), compositionId: 'c' }, width: 1, height: 1,

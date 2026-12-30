@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { MotionSustainedProcessCustody } from '../scripts/performance/motionscaper-sustained-custody.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 const identity = (index: number) => ({ pid: 700000 + index, parentPid: 1, startTicks: String(index + 1) });
 const flush = async () => { for (let count = 0; count < 20; count++) await Promise.resolve(); };
@@ -21,8 +22,7 @@ test('Motion custody bounds historical identities and retains the complete first
 
 test('Motion custody serializes discovery and refuses a queued census after the first overflows', async () => {
 	const custody = new MotionSustainedProcessCustody(2, 2); custody.retain([identity(0), identity(1)]);
-	let release!: () => void;
-	const blocked = new Promise<void>(resolve => { release = resolve; }); let started = 0;
+	const { promise: blocked, resolve: release } = deferredSignal(); let started = 0;
 	const first = custody.observe(async () => { started++; await blocked; custody.retain([identity(2), identity(3)]); });
 	const firstFailed = assert.rejects(first, /cumulative process identity admission exceeded/u);
 	const second = custody.observe(async () => { started++; custody.retain([identity(4)]); });
@@ -32,8 +32,7 @@ test('Motion custody serializes discovery and refuses a queued census after the 
 });
 
 test('Motion custody closes ordinary admission before its one serialized final census', async () => {
-	const custody = new MotionSustainedProcessCustody(4, 2); let release!: () => void;
-	const blocked = new Promise<void>(resolve => { release = resolve; }); const order: string[] = [];
+	const custody = new MotionSustainedProcessCustody(4, 2); const { promise: blocked, resolve: release } = deferredSignal(); const order: string[] = [];
 	const first = custody.observe(async () => { order.push('active'); await blocked; custody.retain([identity(0)]); });
 	await flush();
 	const queued = custody.observe(async () => { order.push('queued'); });

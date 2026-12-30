@@ -12,6 +12,7 @@ import { motionVector } from '../src/common/editor/motion-property.ts';
 import { prepareMotionMedia } from '../src/common/editor/motion-media-import.ts';
 import { createMotionMediaProvider } from '../src/common/editor/motion-media-provider.ts';
 import { motionWavFixture } from './helpers/motion-media-fixture.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 const r = (num: number, den = 1) => ({ num, den });
 function fixture(source = '[audioAmplitude("sound", time, 0.25), 0, 0]', channels: 1 | 2 = 1) {
 	const project = createMotionscaperProject({ id: 'amplitude', title: 'Amplitude', compositionId: 'main' });
@@ -84,7 +85,7 @@ test('M08 retained WAV decoding produces the same audio-driven value as direct n
 });
 
 test('M08 in-flight amplitude cancellation preserves sole-read admission and permits a later retry', async () => {
-	const revision = fixture(); let started!: () => void; const began = new Promise<void>((resolve) => { started = resolve; }); let wait = true;
+	const revision = fixture(); const { promise: began, resolve: started } = deferredSignal(); let wait = true;
 	const pcm = provider(); const blocking: MotionAudioSampleProvider = { ...pcm.result, read(request, signal) {
 		if (!wait) return pcm.result.read(request, signal); started();
 		return new Promise((_resolve, reject) => { signal!.addEventListener('abort', () => reject(new DOMException('Cancelled', 'AbortError')), { once: true }); });

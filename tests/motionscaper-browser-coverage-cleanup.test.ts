@@ -12,6 +12,7 @@ import { createBrowserCoverageCollector } from '../scripts/lib/browser-coverage-
 import { createBrowserServiceWorkerCoverageCollector } from '../scripts/lib/browser-service-worker-coverage.mjs';
 import { NAVIGATION_COVERAGE_CHECKPOINT_URL } from '../scripts/lib/navigation-coverage-checkpoint.mjs';
 import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 test('a failed page start releases the persistent browser and context listener', async t => {
 	const failure = new Error('page profiler startup');
@@ -200,9 +201,7 @@ class FakeContext extends EventEmitter {
 }
 
 function deferred<Value>() {
-	let resolve!: (value: Value) => void;
-	const promise = new Promise<Value>(done => { resolve = done; });
-	return { promise, resolve };
+	return deferredResolution<Value>();
 }
 
 function leaves(error: unknown): unknown[] {

@@ -4,10 +4,11 @@ import test from 'node:test';
 import { createMotionscaperDeliveryQueue } from '../src/motionscaper/editor-delivery-queue.ts';
 import { createMotionscaperProject } from '../src/motionscaper/editor-project.ts';
 import type { MotionDeliveryOptions } from '../src/motionscaper/editor-render-delivery.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 const project = createMotionscaperProject({ id: 'queued-project', title: 'Queued project', compositionId: 'composition', width: 2, height: 2, durationFrames: 2 });
 const intent = { project, compositionId: 'composition', firstFrame: 0, endFrame: 2, format: 'png' as const };
-function deferred() { let resolve!: () => void; const promise = new Promise<void>(yes => { resolve = yes; }); return { promise, resolve }; }
+function deferred() { return deferredSignal(); }
 
 test('delivery queue pins revisions and serializes preparation through one shared render queue', async () => {
 	const gate = deferred(); const calls: MotionDeliveryOptions[] = [];

@@ -5,6 +5,7 @@ import test, { after } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
 import { previewMotionMaximum } from '../desktop/motionscaper-native-maximum-ui.ts';
 import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 const output = await allocateTestTempDirectory('motionscaper-max-preview-admission-');
 after(async () => rm(output, { recursive: true, force: true }));
@@ -21,8 +22,7 @@ async function until(check: () => boolean) {
 function fixture(blockFirstRead = false) {
 	let ready = false, opened = false, samples = 0, enabledReads = 0;
 	let failObservation = false, observationRejected = false;
-	let releaseRead!: (value: boolean) => void;
-	const delayedRead = new Promise<boolean>((resolve) => { releaseRead = resolve; });
+	const { promise: delayedRead, resolve: releaseRead } = deferredResolution<boolean>();
 	const fills: string[] = [];
 	const admitted = new Error('fixture stopped after the admitted Frame fill');
 	const observation = new Error('fixture observer rejected while first paint was pending');

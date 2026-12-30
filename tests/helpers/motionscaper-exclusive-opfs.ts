@@ -2,6 +2,7 @@
 import { OpfsSyncWorkerRuntime } from '../../src/common/editor/storage/opfs-sync-worker-runtime.ts';
 import { serializeOpfsWorkerError } from '../../src/common/editor/storage/opfs-sync-worker-protocol.ts';
 import { restoreTestProperty } from './test-property-override.ts';
+import { deferredSignal } from './async-test-control.ts';
 
 /** Models an OPFS host whose sync handles remain exclusive even for read-only mode. */
 export function exclusiveMotionOpfs(initial: Record<string, Uint8Array> = {}) {
@@ -88,7 +89,6 @@ export function exclusiveMotionOpfs(initial: Record<string, Uint8Array> = {}) {
 }
 
 function deferred() {
-	let complete!: () => void;
-	const promise = new Promise<void>(resolve => { complete = resolve; });
+	const { promise, resolve: complete } = deferredSignal();
 	return { promise, resolve: () => complete() };
 }

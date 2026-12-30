@@ -5,11 +5,11 @@ import { changeMotionscaperDesktopLocale } from '../src/common/editor/ui/motions
 import { MotionscaperDocumentSession } from '../src/motionscaper/editor-document-session.ts';
 import { createMotionscaperProjectStore } from '../src/motionscaper/editor-project-store.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 test('Motion language change waits for persistence and retains the real dirty document and undo history', async () => {
 	const store = createMotionscaperProjectStore({ indexedDB: createInstrumentedIndexedDB() as unknown as IDBFactory });
-	const session = new MotionscaperDocumentSession(store); let release!: (locale: string) => void;
-	const persisted = new Promise<string>(resolve => { release = resolve; }); const published: string[] = [];
+	const session = new MotionscaperDocumentSession(store); const { promise: persisted, resolve: release } = deferredResolution<string>(); const published: string[] = [];
 	try {
 		await session.create({ title: 'Saved', width: 32, height: 32, frameRate: { num: 30, den: 1 }, durationFrames: 30 });
 		await session.edit([{ type: 'project/rename', title: 'Unpublished edit' }]);

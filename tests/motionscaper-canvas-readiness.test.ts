@@ -11,6 +11,7 @@ import { motionColor, motionVector } from '../src/common/editor/motion-property.
 import { motionscaperCopy } from '../src/common/editor/ui/motionscaper/motionscaper-copy.ts';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 function project(title = 'Canvas') {
 	const value = createMotionscaperProject({ id: 'canvas', title, compositionId: 'main', width: 100, height: 100 });
@@ -28,8 +29,7 @@ async function mountedCanvas(immediate = false) {
 	const workers: ControlledWorker[] = [];
 	const edits: (readonly MotionscaperProjectCommand[])[] = [];
 	let value = project(); let assets = store(); let paints = 0; let failPaint = false;
-	let firstRender!: () => void;
-	const started = new Promise<void>(resolve => { firstRender = resolve; });
+	const { promise: started, resolve: firstRender } = deferredSignal();
 	type Render = Extract<MotionPreviewWorkerRequest, { type: 'render' }>;
 	class ControlledWorker extends EventTarget {
 		retained: MotionscaperProject = value;

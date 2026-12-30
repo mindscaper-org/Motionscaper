@@ -6,6 +6,7 @@ import { createMotionAudioMixer } from '../src/common/editor/motion-audio-mixer.
 import type { MotionAudioSampleProvider } from '../src/common/editor/motion-audio-contract.ts';
 import { createMotionLayer, createMotionscaperProject } from '../src/motionscaper/editor-project.ts';
 import { motionScalar } from '../src/common/editor/motion-property.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 const r = (num: number, den = 1) => ({ num, den });
 const base = createMotionscaperProject({ id: 'audio', title: 'Audio', compositionId: 'main', sampleRate: 8000 });
 const sha256 = 'a'.repeat(64);
@@ -64,7 +65,7 @@ test('M05 source reads and cache stay bounded across long seeks, source boundari
 });
 
 test('M05 mixing cancellation and concurrent-request admission release the sole read slot for retry', async () => {
-	const source = provider(() => 0.25); let started!: () => void; const loading = new Promise<void>((resolve) => { started = resolve; }); let first = true;
+	const source = provider(() => 0.25); const { promise: loading, resolve: started } = deferredSignal(); let first = true;
 	const mixer = createMotionAudioMixer({ project, provider: { ...source.value, read: async (read, signal) => {
 		if (!first) return source.value.read(read, signal); first = false; started();
 		return new Promise((_resolve, reject) => signal!.addEventListener('abort', () => reject(new DOMException('Cancelled', 'AbortError')), { once: true }));

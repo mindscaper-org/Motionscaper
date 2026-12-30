@@ -4,6 +4,7 @@ import test from 'node:test';
 import { renderProductVideoCpuPreview } from '../src/common/editor/ui/workspace/product-video-cpu-preview.ts';
 import { createExactPreviewRenderCoordinator } from '../src/common/editor/controller/clip-video/exact-preview-render-coordinator.ts';
 import type { ProductVideoVisualPreviewFrame, ProductVideoVisualPreviewSession } from '../src/common/editor/ui/workspace/product-video-visual-preview-runtime.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 const frame: ProductVideoVisualPreviewFrame = { layers: [], adjustments: [], activeFreezeNodeIds: [], availablePresetIds: [], ledger: { requestedNodeIds: [], consumedNodeIds: [], omittedNodeIds: [] } };
 function setup(session: ProductVideoVisualPreviewSession | null) {
 	const states: string[] = []; let redraws = 0;
@@ -24,7 +25,7 @@ test('an unflattened image/composition result cannot claim complete CPU presenta
 	renderProductVideoCpuPreview(value.options); await idle(); assert.deepEqual(value.states, ['fallback']);
 });
 test('CPU finishing waits for decoded media readiness and discards a picture whose owner changed in flight', async () => {
-	let renders = 0; let release!: () => void; const gate = new Promise<void>(resolve => { release = resolve; }); let current = true;
+	let renders = 0; const { promise: gate, resolve: release } = deferredSignal(); let current = true;
 	const value = setup(session(async () => { renders++; await gate; return { frame, layers: [], renderedEffectIds: [], cpuFrame: { width: 1, height: 1, pixels: new Uint8Array(4), encoding: 'srgb', alphaMode: 'straight' } }; }));
 	renderProductVideoCpuPreview({ ...value.options, mediaLayers: [{ entries: [{ video: { readyState: 4, seeking: true } }] }] }); assert.equal(renders, 0);
 	renderProductVideoCpuPreview({ ...value.options, isCurrent: () => current }); assert.equal(renders, 1);
