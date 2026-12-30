@@ -44,7 +44,7 @@ export async function assembleMotionRelease(options: { root: string; inputs: str
 			|| helperPin?.sha256 !== payload.helper.sha256 || helperPin.byteLength !== payload.helper.byteLength
 			|| manifestPin?.sha256 !== nativePayloadPin.sha256 || manifestPin.byteLength !== nativePayloadPin.byteLength) throw new Error('Motion release stage authority changed.');
 		const [platform, arch] = target.split('-');
-		assertMotionscaperPackagedSmoke(await readFile(join(root, 'smoke.txt'), 'utf8'), { platform: platform === 'mac' ? 'darwin' : platform === 'win' ? 'win32' : 'linux', arch: arch, version, nativeProres: true });
+		assertMotionscaperPackagedSmoke(await readFile(join(root, 'smoke.txt'), 'utf8'), { platform: platform === 'mac' ? 'darwin' : platform === 'win' ? 'win32' : 'linux', arch, version, nativeProres: true });
 		const targetEvidence = join(options.evidence, target); await mkdir(targetEvidence);
 		await copyFile(join(root, 'receipt.json'), join(targetEvidence, 'receipt.json'), 1);
 		for (const file of receipt.files) {

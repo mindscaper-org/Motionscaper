@@ -26,7 +26,7 @@ async function committed(root: string, path: string) {
 export async function motionAuthoredRasterIdentity(root: string) {
 	const [manifestInput, packageInput, lockInput] = await Promise.all(['config/motionscaper-raster-runtime.json', 'package.json', 'package-lock.json'].map(path => committed(root, path)));
 	assert.ok(manifestInput && packageInput && lockInput);
-	const manifest = record(manifestInput.value) as unknown as typeof manifestType;
+	const manifest = record(manifestInput.value) as typeof manifestType;
 	const dependencies = record(record(packageInput.value).dependencies), packages = record(record(lockInput.value).packages);
 	const entry = record(packages[`node_modules/${manifest.package}`]);
 	assert.ok(manifest.schemaVersion === 1 && manifest.package === 'canvaskit-wasm' && /^[a-f0-9]{40}$/u.test(manifest.sourceRevision));

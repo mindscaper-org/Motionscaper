@@ -86,5 +86,5 @@ export class MotionNativeSaveSession {
 		await this.#store.cancelNativeSave(record, receipt, lease, true); this.#pending = null; return null;
 	}
 
-	async close(lease: MotionProjectWriteLease): Promise<void> { if (this.pending) await this.retry(lease); }
+	async close(lease: MotionProjectWriteLease) { if (this.pending) await this.retry(lease); }
 }

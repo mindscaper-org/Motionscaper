@@ -35,7 +35,7 @@ export async function buildAuditedMotionReferenceDecoder(options: MotionReferenc
 		prefix: options.prefix, authority: options.prefixAuthority, expectedSha256: options.prefixAuthoritySha256 };
 	const approved = await verifyMotionReferencePrefixAuthority(authorityOptions);
 	const toolchain = writeFramescaperMediaHostToolchainReceipt({ targetId: options.target,
-		path: join(options.directory, 'reference-toolchain.json') }) as unknown as { readonly path: string; readonly receipt: MotionReferenceNativeToolchain };
+		path: join(options.directory, 'reference-toolchain.json') }) as { readonly path: string; readonly receipt: MotionReferenceNativeToolchain };
 	if (toolchain.receipt.identitySha256 !== approved.authority.nativeToolchainIdentity) throw new Error('Reference compiler toolchain differs from the standard native build.');
 	const toolBytes = await readMotionReferenceFile(toolchain.path, 64 * 1024);
 	const encodedTools = deflateSync(toolBytes).toString('base64');
@@ -56,7 +56,7 @@ export async function buildAuditedMotionReferenceDecoder(options: MotionReferenc
 	const elapsed = performance.now() - started;
 	const postAuthority = await verifyMotionReferencePrefixAuthority(authorityOptions);
 	if (JSON.stringify(postAuthority) !== JSON.stringify(approved)) throw new Error('Reference prefix/source authority changed during compilation.');
-	const postTools = createFramescaperMediaHostToolchainReceipt({ targetId: options.target }) as unknown as MotionReferenceNativeToolchain;
+	const postTools = createFramescaperMediaHostToolchainReceipt({ targetId: options.target }) as MotionReferenceNativeToolchain;
 	if (postTools.identitySha256 !== toolchain.receipt.identitySha256) throw new Error('Reference compiler tools or environment changed during compilation.');
 	const source = await readMotionReferenceSources(options.repositoryRoot, options.target, true);
 	if (source.sourceRevision !== approved.authority.sourceRevision || JSON.stringify(source.sourceFiles) !== JSON.stringify(approved.authority.sourceFiles)) throw new Error('Reference compiler source changed during compilation.');

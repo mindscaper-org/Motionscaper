@@ -2,7 +2,7 @@
 import { motionDocumentFileName } from '../../../../motionscaper/editor-document-file-name.ts';
 import type { MotionDeliveryIntent } from '../../../../motionscaper/editor-delivery-queue.ts';
 interface StreamingPicker { showSaveFilePicker?(options: { suggestedName: string; types: readonly { description: string; accept: Record<string, string[]> }[] }): Promise<FileSystemFileHandle> }
-export function motionRenderFileName(title: string, format: MotionDeliveryIntent['format']): string {
+export function motionRenderFileName(title: string, format: MotionDeliveryIntent['format']) {
 	return motionDocumentFileName(title).replace(/\.mscape$/u, `.${format === 'png' ? 'tar' : format === 'prores' ? 'mov' : format}`);
 }
 /** Called directly by a user command so browser picker activation is retained. */
@@ -12,7 +12,7 @@ export async function chooseMotionRenderDestination(title: string, format: Motio
 	const handle = await picker.showSaveFilePicker({ suggestedName: fileName, types: [{ description, accept: { [format === 'png' ? 'application/x-tar' : `video/${format}`]: [extension] } }] });
 	return handle.createWritable();
 }
-export function downloadMotionRender(blob: Blob, title: string, format: MotionDeliveryIntent['format']): void {
+export function downloadMotionRender(blob: Blob, title: string, format: MotionDeliveryIntent['format']) {
 	const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = motionRenderFileName(title, format);
 	document.body.append(link); link.click(); link.remove(); globalThis.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

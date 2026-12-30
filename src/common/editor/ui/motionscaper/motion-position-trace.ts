@@ -9,7 +9,7 @@ const positionId = ({ num, den }: Rational) => `${num}/${den}`;
 const SAMPLE_INTERVALS = 160;
 
 export function motionPositionTrace(curves: MotionSpatialProperty['curves'], anchors: readonly Rational[], duration: number,
-	at: (position: Rational) => MotionVector2): string {
+	at: (position: Rational) => MotionVector2) {
 	const end = Math.max(duration, ...anchors.map(graphNumber)), interval = end / SAMPLE_INTERVALS;
 	const samples = new Map(Array.from({ length: SAMPLE_INTERVALS + 1 }, (_, index) => {
 		const frame = graphFrame(end * index / SAMPLE_INTERVALS);

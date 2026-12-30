@@ -251,7 +251,7 @@ export default function MotionscaperDocumentRuntime({ copy, request, onChange, o
 			onEdit={(commands) => session.edit(commands)} onUndo={() => session.undo()} onRedo={() => session.redo()} onClose={close} />
 	</Suspense>;
 	if (dialog === 'tracking' && snapshot.project) return <Suspense fallback={<p role="status">{copy.motionscaperWorking}</p>}>
-		<MotionTrackingDialog copy={copy} project={snapshot.project} store={store} busy={busy} canUndo={snapshot.canUndo} canRedo={snapshot.canRedo} cornerPin={true}
+		<MotionTrackingDialog copy={copy} project={snapshot.project} store={store} busy={busy} canUndo={snapshot.canUndo} canRedo={snapshot.canRedo} cornerPin
 			onEdit={(commands) => session.edit(commands)} onUndo={() => session.undo()} onRedo={() => session.redo()} onClose={close} />
 	</Suspense>;
 	if (dialog === 'operators' && snapshot.project) return <Suspense fallback={<p role="status">{copy.motionscaperWorking}</p>}>

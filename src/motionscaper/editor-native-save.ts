@@ -30,7 +30,7 @@ export class MotionNativeSaveReconciliationError extends Error {
 	}
 }
 export function assertNativeSaveReceipt(receipt: MotionSaveFileReceipt | MotionRecoveredPublication,
-	phase: 'prepared' | 'published' | 'rolled-back', expected?: MotionPreparedNativeSave): void {
+	phase: 'prepared' | 'published' | 'rolled-back', expected?: MotionPreparedNativeSave) {
 	if (receipt.publication !== phase || !receipt.transactionId) throw new Error(`Native Save requires an authoritative ${phase} transaction receipt.`);
 	motionId(receipt.transactionId); motionDigest(receipt.sha256); motionInteger(receipt.byteLength, 'native archive byte length', 1, 64 * 1024 ** 3);
 	if (expected && (receipt.transactionId !== expected.id || receipt.sha256 !== expected.archiveSha256 || receipt.byteLength !== expected.archiveByteLength)) {

@@ -9,7 +9,7 @@ import { createMotionscaperRevision, type MotionscaperRevision } from './editor-
 export interface PreparedMotionscaperAeRender { readonly revision: MotionscaperRevision; readonly plan: MotionRenderPlan }
 export interface MotionAeRenderedFrame { readonly index: number; readonly byteLength: number; readonly sha256: string }
 const preparedRenders = new WeakSet<PreparedMotionscaperAeRender>();
-export function assertPreparedMotionscaperAeRender(value: PreparedMotionscaperAeRender): void {
+export function assertPreparedMotionscaperAeRender(value: PreparedMotionscaperAeRender) {
 	if (!preparedRenders.has(value)) throw new TypeError('Review a Motion rendered AE transfer before packaging it.');
 }
 /** Full span and authored quality are pinned before either custody or rendering reads any asset. */

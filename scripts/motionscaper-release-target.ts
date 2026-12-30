@@ -34,7 +34,7 @@ export async function qualifyMotionReleaseTarget(options: { root: string; target
 	let smoke: string;
 	try {
 		smoke = await runMotionscaperSmokeProcess({ command: executable, args: ['--motionscaper-shell-smoke', '--disable-gpu', `--user-data-dir=${profile}`], cwd: options.root, environment: process.env });
-		assertMotionscaperPackagedSmoke(smoke, { platform: nativePlatform, arch: arch, version: applicationVersion, nativeProres: true });
+		assertMotionscaperPackagedSmoke(smoke, { platform: nativePlatform, arch, version: applicationVersion, nativeProres: true });
 	} finally { await rm(profile, { recursive: true, force: true, maxRetries: 4, retryDelay: 250 }); }
 	await mkdir(options.output, { recursive: false });
 	const names = motionReleasePackageNames(options.target, applicationVersion);

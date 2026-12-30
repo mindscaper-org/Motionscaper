@@ -37,7 +37,7 @@ export default function MotionRenderQueueDialog({ copy, queue, onClose }: Readon
 			{job.status === 'rendering' && <EditorProgress value={job.completed} max={job.total} aria-label={copy.motionscaperRenderProgress} />}
 			{job.error && <p>{job.error}</p>}
 			<div className="motionscaper-preview-controls">
-				{(job.cleanupRequired || job.status === 'rendering' || job.status === 'queued')
+				{job.cleanupRequired || job.status === 'rendering' || job.status === 'queued'
 					? <Button onClick={() => { void run(() => queue.cancel(job.id)); }}>{job.cleanupRequired ? copy.motionscaperQueueCleanup : copy.motionscaperCancel}</Button>
 					: <>
 						{(job.status === 'failed' || job.status === 'cancelled') && <Button disabled={choosing} onClick={() => { void run(() => retry(job.id)); }}>{copy.motionscaperQueueRetry}</Button>}
