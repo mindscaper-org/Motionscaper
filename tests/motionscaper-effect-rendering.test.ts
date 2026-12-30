@@ -14,7 +14,7 @@ import { applyMotionEffects } from '../src/common/editor/motion-effect-rendering
 
 const kit = await CanvasKitInit();
 const project = createMotionscaperProject({ id: 'effect', compositionId: 'main', title: 'Effects', width: 32, height: 32 });
-const effect = (type: string, params: Readonly<Record<string, number>> = {}, id: string = type): MotionEffect => ({ id, type, enabled: true,
+const effect = (type: string, params: Readonly<Record<string, number>> = {}, id = type): MotionEffect => ({ id, type, enabled: true,
 	parameters: Object.entries(params).map(([id, value]) => ({ id, value: motionScalar(value) })) });
 const rasterizer = () => createCanvasKitMotionRasterizer(kit, { assets: [], fallbackFonts: [], async loadAsset() { throw new Error('No assets.'); } });
 const frame = (effects: readonly MotionEffect[], options: Readonly<{ color?: readonly [number, number, number, number]; masks?: readonly MotionMask[] }> = {}) => {
@@ -94,7 +94,7 @@ test('zero-strength registered filters preserve input coverage including source 
 test('effect stacks preserve borrowed source pixels and refuse cumulative local surface budgets before allocation', async () => {
 	const evaluated = frame([effect('gaussian-blur', { sigma: 1 }), effect('drop-shadow')]); const raster = rasterizer();
 	const local = await raster.rasterizeSource(evaluated.layers[0], evaluated); const saved = local.surface.pixels.slice();
-	await applyMotionEffects(local, evaluated.layers[0]!.state.effects, raster); assert.deepEqual(local.surface.pixels, saved);
+	await applyMotionEffects(local, evaluated.layers[0].state.effects, raster); assert.deepEqual(local.surface.pixels, saved);
 	let allocations = 0;
 	await assert.rejects(renderMotionCompositionFrame(evaluated, { rasterizer: raster, maximumWorkingBytes: 1024, compositor: {
 		begin() { allocations++; throw new Error('Must not allocate.'); },

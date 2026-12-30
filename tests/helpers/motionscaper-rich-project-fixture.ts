@@ -61,6 +61,6 @@ export function richMotionProjectFixture() {
 	});
 	const child = { ...project.compositions[0], id: 'child', name: '24 fps child', frameRate: rational(24), layers: [] };
 	return { bodies, project: normalizeMotionscaperProject({ ...project, assets: ['footage', 'image', 'audio', 'font'].map(kind => asset(kind as Parameters<typeof asset>[0])),
-		compositions: [{ ...project.compositions[0]!, layers, audio: [{ id: 'audio-placement', assetId: 'audio', startFrame: rational(0),
+		compositions: [{ ...project.compositions[0], layers, audio: [{ id: 'audio-placement', assetId: 'audio', startFrame: rational(0),
 			inFrame: rational(0), outFrame: rational(300), sourceStart: rational(1, 4), timeScale: rational(1), enabled: true, gain: scalar(0.5, 1) }] }, child] }) };
 }

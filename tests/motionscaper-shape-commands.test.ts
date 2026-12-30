@@ -17,7 +17,7 @@ test('M06 shape collection edits preserve authored paths and appearances in one 
 	const next = edited.compositions[0].layers[0]; assert.equal(next.kind, 'shapes'); if (next.kind !== 'shapes') throw new Error();
 	assert.deepEqual(next.shapes[1], { ...shape, id: 'second' }); assert.equal(edited.revision, 1);
 	const reordered = applyMotionscaperCommands(edited, createMotionscaperShapeCommands({ project: edited, compositionId: 'c', layerId: 'shapes', edit: { type: 'reorder', ids: ['second', 'first'] } }));
-	assert.equal(reordered.compositions[0]!.layers[0]!.kind === 'shapes' && reordered.compositions[0].layers[0].shapes[0].id, 'second');
+	assert.equal(reordered.compositions[0]!.layers[0].kind === 'shapes' && reordered.compositions[0].layers[0].shapes[0].id, 'second');
 	assert.equal(history.undo(), true); assert.deepEqual(history.snapshot().project.compositions, project.compositions);
 	assert.throws(() => createMotionscaperShapeCommands({ project, compositionId: 'c', layerId: 'shapes', edit: { type: 'remove', id: 'first' } }), /shape|at least/iu);
 	assert.throws(() => createMotionscaperShapeCommands({ project, compositionId: 'c', layerId: 'shapes', edit: { type: 'duplicate', id: 'first', newId: 'first' } }), /duplicate/iu);

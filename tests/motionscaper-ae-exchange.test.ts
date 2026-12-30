@@ -42,7 +42,7 @@ test('AE property custody is inert, dimension checked and covered by a truthful 
 		startTime: 0, inPoint: 0, outPoint: 2, stretch: 100, enabled: true, threeD: false, adjustment: false, blendMode: 'normal', properties: [property] };
 	const report = [{ scopeId: layer.id, propertyPath: '0:ADBE Position', status: 'unsupported', code: 'expression', message: 'Sample or render this expression in After Effects.' }];
 	const value = normalizeMotionAeExchange({ ...source, compositions: [{ ...comp, layers: [layer] }], report });
-	assert.equal(value.compositions[0]!.layers[0]!.properties[0]!.kind, 'numeric');
+	assert.equal(value.compositions[0]!.layers[0]!.properties[0].kind, 'numeric');
 	assert.throws(() => normalizeMotionAeExchange({ ...source, compositions: [{ ...comp, layers: [layer] }] }), /expression.*report/u);
 	assert.throws(() => normalizeMotionAeExchange({ ...source, compositions: [{ ...comp, layers: [{ ...layer, properties: [property, property] }] }], report }), /expression.*report/u);
 	assert.throws(() => normalizeMotionAeExchange({ ...source, compositions: [{ ...comp, layers: [{ ...layer, properties: [{ ...property, value: [1, 2, 3, 4, 5] }] }] }], report }), /value/u);
@@ -62,7 +62,7 @@ test('AE color keys retain the single temporal ease documented for non-vector va
 		keys: [{ time: 0, value: color, inInterpolation: 'bezier', outInterpolation: 'bezier', inEase: ease, outEase: ease, inSpatialTangent: null, outSpatialTangent: null, roving: false }] };
 	const layer = { id: 'shape', name: 'Shape', kind: 'shape', sourceId: null, parentId: null, matte: null, startTime: 0, inPoint: 0, outPoint: 2, stretch: 100,
 		enabled: true, threeD: false, adjustment: false, blendMode: 'normal', properties: [property] };
-	assert.equal(normalizeMotionAeExchange({ ...source, compositions: [{ ...comp, layers: [layer] }] }).compositions[0]!.layers[0]!.properties[0]!.kind, 'numeric');
+	assert.equal(normalizeMotionAeExchange({ ...source, compositions: [{ ...comp, layers: [layer] }] }).compositions[0]!.layers[0]!.properties[0].kind, 'numeric');
 });
 
 test('Motion AE Gaussian profile custody preserves optional absence and exact inert reviewed control closure', () => {

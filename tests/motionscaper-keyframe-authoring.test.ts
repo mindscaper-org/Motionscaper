@@ -57,6 +57,6 @@ test('M06 compatible path keys retain topology and incompatible morphs fail befo
 	const first = editMotionKeyframes(base, { type: 'set-key', position: r(0), value: path(0) });
 	const second = editMotionKeyframes(first, { type: 'set-key', position: r(30), value: path(20) });
 	assert.deepEqual(compileMotionProperty(second)(r(15)), path(10));
-	const malformed = { ...path(0), vertices: [...path(0).vertices, path(0).vertices[0]!] };
+	const malformed = { ...path(0), vertices: [...path(0).vertices, path(0).vertices[0]] };
 	assert.throws(() => editMotionKeyframes(second, { type: 'set-key', position: r(60), value: malformed }), /topology/iu);
 });

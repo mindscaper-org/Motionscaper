@@ -63,7 +63,7 @@ test('native AEP rejects audio mapped to a picture source and retains explicitly
 	await assert.rejects(service.prepare({ file: new Blob([aepImageFixture()]), name: 'Picture.aep', media }), /Voice\.wav.*Pixel\.png.*picture/u);
 	const prepared = await service.prepare({ file: new Blob([aepImageFixture({ width: 0, height: 0 })]), name: 'Audio.aep', media });
 	assert.ok(prepared.project.assets.some(asset => asset.kind === 'audio' && asset.name === 'Voice.wav'));
-	assert.equal(prepared.project.compositions[0]!.layers[0]!.kind, 'null');
+	assert.equal(prepared.project.compositions[0]!.layers[0].kind, 'null');
 	assert.ok(prepared.project.nativeImport?.report.some(row => row.code === 'audio-unmapped' && row.message.includes('Voice.wav')));
 });
 
@@ -81,7 +81,7 @@ test('native AEP review records known media size differences without refusing th
 	const media = [{ sourceId: 3, file: body, name: 'New.png' }];
 	const select = async (size: number) => await service.prepare({ file: new Blob([aepImageFixture({ byteLength: size })]), name: 'Picture.aep', media });
 	const prepared = await select(502);
-	assert.equal(prepared.project.compositions[0]!.layers[0]!.kind, 'image');
+	assert.equal(prepared.project.compositions[0]!.layers[0].kind, 'image');
 	const receipt = prepared.project.nativeImport?.report.find(row => row.code === 'media-byte-count');
 	assert.match(receipt?.message ?? '', /Pixel\.png.*502 bytes.*New\.png.*3 bytes/u);
 	for (const size of [0, bytes.length]) {

@@ -30,7 +30,7 @@ function context(options: SceneOptions): SceneContext {
 	const frame = compileMotionscaperProject(revision.project).evaluate({ compositionId: composition.id, time: divideRationals(options.frame, composition.frameRate) }, options.expression);
 	return { project: revision.project, layers: frame.layers, revisionDigest: revision.digest, width: frame.width, height: frame.height };
 }
-const xy = (value: readonly number[]): MotionVector2 => [value[0]!, value[1]!];
+const xy = (value: readonly number[]): MotionVector2 => [value[0], value[1]];
 function checkPoint(point: MotionVector2) { if (point.length !== 2 || point.some(value => !Number.isFinite(value) || Math.abs(value) > 1e9)) throw new RangeError('Canvas coordinates must remain finite and bounded.'); }
 function writableTransform(layers: ReadonlyMap<string, MotionLayer>, layer: MotionLayer) {
 	for (let ancestor: MotionLayer | undefined = layer; ancestor; ancestor = ancestor.parentId ? layers.get(ancestor.parentId) : undefined) {

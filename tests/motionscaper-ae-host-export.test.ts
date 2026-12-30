@@ -13,7 +13,7 @@ test('AE exporter stages a new package and publishes its manifest last without s
 	};
 	const result = exportMotionAeHostProject(host, 'transfer');
 	assert.equal(normalizeMotionAeExchange(result).source.name, 'Source.aep'); assert.deepEqual(operations, ['begin', 'publish']);
-	assert.equal(result.report[0]!.status, 'unsupported'); assert.match(result.report[0].message, /qualified/u);
+	assert.equal(result.report[0].status, 'unsupported'); assert.match(result.report[0].message, /qualified/u);
 });
 test('AE exporter preserves source references and rolls back only its own pending package on cancellation', () => {
 	const operations: string[] = []; let cancelled = false;

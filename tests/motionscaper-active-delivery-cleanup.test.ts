@@ -102,7 +102,7 @@ test('active cancellation waits for cleanup and refuses disposal while native au
 	const job = queue.enqueue(intent); await started; await assert.rejects(queue.dispose(), /queue cleanup failed/u); await assert.rejects(job.completion);
 	assert.equal(queue.snapshot()[0].cleanupRequired, true);
 	cleanupFails = false; await queue.cancel(job.id);
-	assert.equal(queue.snapshot()[0]!.status, 'cancelled');
+	assert.equal(queue.snapshot()[0].status, 'cancelled');
 	assert.equal(queue.snapshot()[0].error, null);
 	assert.equal(queue.snapshot()[0].cleanupRequired, false);
 	await queue.dispose(); assert.equal(queue.snapshot().length, 0);

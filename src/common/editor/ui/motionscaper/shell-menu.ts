@@ -44,7 +44,7 @@ export function createMotionscaperShellMenus(
 	});
 	return Object.freeze([
 		Object.freeze({
-			id: 'file' as const, label: copy.motionscaperFileMenu,
+			id: 'file', label: copy.motionscaperFileMenu,
 			items: Object.freeze([Object.freeze({
 				id: 'motion-new-composition', label: copy.motionscaperNewComposition,
 				disabled: onNewComposition === undefined || Boolean(options.busy),
@@ -61,12 +61,12 @@ export function createMotionscaperShellMenus(
 			item('motion-render-queue', copy.motionscaperRenderQueue, 'render-queue')]),
 		}),
 		Object.freeze({
-			id: 'edit' as const, label: copy.motionscaperEditMenu,
+			id: 'edit', label: copy.motionscaperEditMenu,
 			items: Object.freeze([item('motion-undo', copy.motionscaperUndo, 'undo', options.canUndo ?? false),
 				item('motion-redo', copy.motionscaperRedo, 'redo', options.canRedo ?? false)]),
 		}),
 		Object.freeze({
-			id: 'view' as const, label: copy.motionscaperViewMenu,
+			id: 'view', label: copy.motionscaperViewMenu,
 			items: Object.freeze([Object.freeze({
 				id: 'motion-workspace', label: copy.workspaceMotion,
 				checked: workspaceOpen, onClick: onToggleWorkspace,
@@ -78,7 +78,7 @@ export function createMotionscaperShellMenus(
 					...(options.busy ? {} : { onClick: options.onLanguage }) })] : [])]),
 		}),
 		Object.freeze({
-			id: 'tracks' as const, label: copy.motionscaperLayerMenu,
+			id: 'tracks', label: copy.motionscaperLayerMenu,
 			items: Object.freeze([
 				item('motion-properties', copy.motionscaperProperties, 'properties', options.hasProject),
 				item('motion-paths', copy.motionscaperPaths, 'paths', options.hasProject),
@@ -95,7 +95,7 @@ export function createMotionscaperShellMenus(
 				item('motion-star', copy.motionscaperStar, 'star', options.hasProject),
 			]),
 		}),
-		Object.freeze({ id: 'help' as const, label: copy.motionscaperHelpMenu,
+		Object.freeze({ id: 'help', label: copy.motionscaperHelpMenu,
 			items: Object.freeze([ ...(['manual', 'tutorials'] as const).map(destination => Object.freeze({
 				id: `motion-help-${destination}`, label: destination === 'manual' ? copy.motionscaperManual : copy.motionscaperFirstProject,
 				disabled: !options.onDocumentation, ...(options.onDocumentation ? { onClick: () => options.onDocumentation?.(destination) } : {}),

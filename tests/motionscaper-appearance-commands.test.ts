@@ -12,19 +12,19 @@ const base = createMotionscaperProject({ id: 'p', title: 'Appearance', compositi
 const font = { id: 'font', kind: 'font' as const, name: 'Font', family: 'Inter', style: 'Regular', byteLength: 8, sha256: 'a'.repeat(64), storageKey: `motion-sha256:${'a'.repeat(64)}`, mimeType: 'font/woff2' };
 const run = (text: string) => ({ text, fontAssetId: 'font', fontSize: motionScalar(24), color: motionColor([1, 0, 0, 1]), tracking: motionScalar(0) });
 const text = createMotionLayer({ id: 'text', name: 'Text', durationFrames: 300, content: { kind: 'text', document: { runs: [run('first'), run('second')], align: 'left', lineHeight: motionScalar(1), boxSize: motionVector([400, 200]), animators: [createMotionTextAnimator('animator')] } } });
-function fixture() { return { ...base, assets: [font], compositions: [{ ...base.compositions[0]!, layers: [text] }] }; }
+function fixture() { return { ...base, assets: [font], compositions: [{ ...base.compositions[0], layers: [text] }] }; }
 test('M06 text style and layout edits preserve curves, expressions, other runs and text animators in one reversible edit', () => {
 	if (text.kind !== 'text') throw new Error('text');
 	const animated = { ...run('first'), fontSize: { ...motionScalar(24), curve: { anchors: [{ position: r(0), value: 24 }, { position: r(10), value: 48 }], segments: [{ kind: 'linear' as const }] }, expression: { source: 'value', enabled: false, references: [] } } };
 	const project = { ...fixture(), compositions: [{ ...base.compositions[0]!, layers: [{ ...text, document: { ...text.document, runs: [animated, run('second')] } }] }] }; const history = createMotionscaperHistory(project);
 	const next = history.commit(createMotionscaperAppearanceCommands({ project, compositionId: 'main', layerId: 'text', edit: { type: 'text-run', index: 0, text: 'changed', fontSize: 32, color: [0, 1, 0, 0.5], tracking: 2 } }));
 	const layer = next.compositions[0].layers[0]; if (layer.kind !== 'text') throw new Error('text');
-	assert.equal(layer.document.runs[0].text, 'changed'); assert.deepEqual(layer.document.runs[0]!.fontSize.curve, animated.fontSize.curve); assert.deepEqual(layer.document.runs[0].fontSize.expression, animated.fontSize.expression);
+	assert.equal(layer.document.runs[0].text, 'changed'); assert.deepEqual(layer.document.runs[0].fontSize.curve, animated.fontSize.curve); assert.deepEqual(layer.document.runs[0].fontSize.expression, animated.fontSize.expression);
 	assert.deepEqual(layer.document.runs[1], run('second')); assert.deepEqual(layer.document.animators, text.document.animators); assert.equal(history.undo(), true);
 });
 test('M06 text-run movement follows expression bindings and referenced removal refuses without retargeting', () => {
 	const follower = createMotionLayer({ id: 'follower', name: 'Follower', durationFrames: 300, content: { kind: 'null' } });
-	const project = { ...fixture(), compositions: [{ ...base.compositions[0]!, layers: [text, { ...follower, transform: { ...follower.transform, opacity: { ...motionScalar(1), expression: { source: 'reference("size")', enabled: false, references: [{ id: 'size', layerId: 'text', propertyPath: 'document.runs.0.fontSize' }] } } } }] }] };
+	const project = { ...fixture(), compositions: [{ ...base.compositions[0], layers: [text, { ...follower, transform: { ...follower.transform, opacity: { ...motionScalar(1), expression: { source: 'reference("size")', enabled: false, references: [{ id: 'size', layerId: 'text', propertyPath: 'document.runs.0.fontSize' }] } } } }] }] };
 	const history = createMotionscaperHistory(project); const next = history.commit(createMotionscaperAppearanceCommands({ project, compositionId: 'main', layerId: 'text', edit: { type: 'move-text-run', index: 0, toIndex: 1 } }));
 	assert.equal(next.compositions[0].layers[1].transform.opacity.expression!.references[0].propertyPath, 'document.runs.1.fontSize');
 	assert.throws(() => createMotionscaperAppearanceCommands({ project: next, compositionId: 'main', layerId: 'text', edit: { type: 'remove-text-run', index: 1 } }), /referenc/iu);
@@ -64,5 +64,5 @@ test('removing a retained animated gradient stop requires clearing its animation
 	const edit = (values: typeof stops) => createMotionscaperAppearanceCommands({ project, compositionId: 'main', layerId: 'shape',
 		edit: { type: 'fill', shapeId: 'box', kind: 'linear-gradient', stops: values.map(({ id, offset, color }) => ({ id, offset: offset.value, color: color.value })) } });
 	assert.doesNotThrow(() => edit(stops));
-	assert.throws(() => edit([stops[0]!, stops[2]!]), /gradient stop.*animation/iu);
+	assert.throws(() => edit([stops[0], stops[2]]), /gradient stop.*animation/iu);
 });

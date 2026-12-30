@@ -17,7 +17,7 @@ import type { MotionShape } from '../src/common/editor/motion-composition.ts';
 const kit = await Init(); const project = createMotionscaperProject({ id: 'shapes', title: 'Shapes', compositionId: 'main', width: 64, height: 32 });
 const raster = createCanvasKitMotionRasterizer(kit, { assets: [], fallbackFonts: [], async loadAsset() { throw new Error('No assets.'); } });
 const rect = (id: string, x = 0): MotionShape => ({ id, path: motionRectanglePath({ x, y: 4, width: 8, height: 8 }), fill: motionColor([1, 0, 0, 1]), stroke: null });
-const frame = (operators: readonly MotionShapeOperator[], shapes: readonly MotionShape[] = [rect('one')], masked: boolean = false) => {
+const frame = (operators: readonly MotionShapeOperator[], shapes: readonly MotionShape[] = [rect('one')], masked = false) => {
 	const base = createMotionLayer({ id: 'layer', name: 'Shapes', durationFrames: 300, content: { kind: 'shapes', shapes, operators } });
 	const layer = masked ? { ...base, masks: [{ id: 'mask', path: motionRectanglePath({ x: -40, y: 0, width: 40, height: 32 }), opacity: motionScalar(1), feather: motionVector([0, 0]), expansion: motionScalar(0), inverted: false, operation: 'add' as const }], transform: { ...base.transform, position: motionVector([32, 0, 0]) } } : base;
 	return compileMotionscaperProject({ ...project, compositions: [{ ...project.compositions[0], layers: [layer] }] }).evaluate({ compositionId: 'main', time: 0 });

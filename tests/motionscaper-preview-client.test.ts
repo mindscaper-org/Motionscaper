@@ -22,9 +22,9 @@ test('M05 preview permits one render plus one replaceable seek and publishes onl
 	const discarded = client.seek({ compositionId: 'main', time: 1 });
 	const latest = client.seek({ compositionId: 'main', time: 2 });
 	assert.equal(renders.length, 1); assert.equal(renders[0].signal.aborted, true);
-	renders[0].resolve(pixels(renders[0]!.request)); await settle();
+	renders[0].resolve(pixels(renders[0].request)); await settle();
 	assert.equal(renders.length, 2); assert.deepEqual(renders[1].request.time, { num: 2, den: 1 });
-	renders[1].resolve(pixels(renders[1]!.request)); await Promise.all([first, discarded, latest]);
+	renders[1].resolve(pixels(renders[1].request)); await Promise.all([first, discarded, latest]);
 	assert.equal(frames.length, 1); assert.deepEqual(frames[0].time, { num: 2, den: 1 });
 	client.dispose();
 });

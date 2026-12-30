@@ -19,6 +19,6 @@ test('Motion AE project shape transfer preserves independently editable ordered 
 test('Motion AE project shape export refuses unpainted geometry instead of silently changing paint', () => {
 	const project = fixture(), comp = project.compositions[0], layer = comp.layers[0]; if (layer.kind !== 'shapes') throw new Error('Expected shapes.');
 	const exported = prepareMotionscaperAeExport({ ...project, compositions: [{ ...comp, layers: [{ ...layer, shapes: layer.shapes.map(shape => ({ ...shape, fill: null, stroke: null })) }] }] });
-	assert.equal(exported.exchange.compositions[0]!.layers[0]!.kind, 'null');
+	assert.equal(exported.exchange.compositions[0]!.layers[0].kind, 'null');
 	assert.ok(exported.exchange.report.some(entry => entry.code === 'shape-mapping' && entry.status === 'unsupported'));
 });

@@ -30,7 +30,7 @@ export default function MotionSceneDialog({ copy, project, busy, canUndo, canRed
 			<label>{copy.motionscaperLayerMenu}<EditorSelect data-motion-scene-layer value={layer?.id ?? ''} onChange={event => setLayerId(event.currentTarget.value)}>{composition.layers.map(value => <option key={value.id} value={value.id}>{value.name}</option>)}</EditorSelect></label>
 			<Button variant="secondary" disabled={!canUndo} onClick={() => { void run(onUndo); }}>{copy.motionscaperUndo}</Button><Button variant="secondary" disabled={!canRedo} onClick={() => { void run(onRedo); }}>{copy.motionscaperRedo}</Button>
 			<Button variant="secondary" onClick={() => { const id = crypto.randomUUID(); edit({ type: 'add-camera', id, name: copy.motionscaperSceneCamera }); setLayerId(id); }}>{copy.motionscaperSceneAddCamera}</Button>
-			<MotionSceneLightType copy={copy} value={lightType} onChange={setLightType} /><Button variant="secondary" onClick={() => { const id = crypto.randomUUID(); edit({ type: 'add-light', id, name: copy.motionscaperSceneLight!, lightType }); setLayerId(id); }}>{copy.motionscaperSceneAddLight}</Button>
+			<MotionSceneLightType copy={copy} value={lightType} onChange={setLightType} /><Button variant="secondary" onClick={() => { const id = crypto.randomUUID(); edit({ type: 'add-light', id, name: copy.motionscaperSceneLight, lightType }); setLayerId(id); }}>{copy.motionscaperSceneAddLight}</Button>
 		</fieldset>
 		<p>{copy.motionscaperSceneHint}</p>
 		{layer && <MotionSceneTransform key={`transform/${layer.id}/${project.revision}`} copy={copy} layer={layer} disabled={disabled} onEdit={edit} onError={failed} />}

@@ -50,7 +50,7 @@ export async function qualifyMotionscaperSustainedWorkload(frameCounts: readonly
 			runs: [{ text: 'Motion', fontAssetId: 'font', fontSize: motionScalar(14), color: motionColor([1, 1, 1, 1]), tracking: motionScalar(0) }], align: 'left', lineHeight: motionScalar(1), boxSize: motionVector([64, 32]),
 		} } });
 		const solid = createMotionLayer({ id: 'solid', name: 'Background', durationFrames: frames, content: { kind: 'solid', color: motionColor([0.25, 0, 0.5, 0.5]), size: motionVector([64, 32]) } });
-		const project = { ...base, assets: [font, asset], compositions: [{ ...base.compositions[0]!, layers: [text, solid], audio: [{ id: 'audio', assetId: asset.id,
+		const project = { ...base, assets: [font, asset], compositions: [{ ...base.compositions[0], layers: [text, solid], audio: [{ id: 'audio', assetId: asset.id,
 			startFrame: { num: 0, den: 1 }, inFrame: { num: 0, den: 1 }, outFrame: { num: frames, den: 1 }, sourceStart: { num: 0, den: 1 }, timeScale: { num: 1, den: 1 }, enabled: true, gain: motionScalar(1) }] }] };
 		const thread = new Worker(new URL('./motionscaper-sustained-worker.ts', import.meta.url));
 		const events = new EventTarget(); thread.on('message', (data: unknown) => events.dispatchEvent(new MessageEvent('message', { data })));

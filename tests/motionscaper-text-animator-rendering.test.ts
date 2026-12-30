@@ -21,7 +21,7 @@ const font: MotionAsset = { kind: 'font', id: 'font', name: 'Nunito Sans', famil
 const project = createMotionscaperProject({ id: 'text-animation', title: 'Text', compositionId: 'main', width: 256, height: 96 });
 const raster = createCanvasKitMotionRasterizer(kit, { assets: [font], fallbackFonts: [], async loadAsset() { return bytes; } });
 const animator = createMotionTextAnimator('animate');
-const frame = (animators: readonly MotionTextAnimator[] = [], value: string = 'office Grüße') => {
+const frame = (animators: readonly MotionTextAnimator[] = [], value = 'office Grüße') => {
 	const layer = createMotionLayer({ id: 'text', name: 'Text', durationFrames: 300, content: { kind: 'text', document: { runs: [{ text: value, fontAssetId: 'font',
 		fontSize: motionScalar(24), color: motionColor([1, 1, 1, 1]), tracking: motionScalar(0) }], align: 'left', lineHeight: motionScalar(1.2), boxSize: motionVector([160, 96]), animators } } });
 	return compileMotionscaperProject({ ...project, assets: [font], compositions: [{ ...project.compositions[0], layers: [layer] }] }).evaluate({ compositionId: 'main', time: 0 });

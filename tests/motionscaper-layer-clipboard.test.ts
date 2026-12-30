@@ -20,7 +20,7 @@ test('M06 portable layer clipboard closes selected dependencies and nested asset
 	const child = { ...layer('child'), parentId: 'parent' };
 	const nested = { ...source.compositions[0], id: 'nested', layers: [createMotionLayer({ id: 'image', name: 'Image', durationFrames: 300, content: { kind: 'image', assetId: asset.id } })] };
 	const precomp = createMotionLayer({ id: 'precomp', name: 'Precomp', durationFrames: 300, content: { kind: 'precomp', compositionId: 'nested' } });
-	const project = { ...source, assets: [asset, { ...asset, id: 'unused', sha256: 'b'.repeat(64), storageKey: `motion-sha256:${'b'.repeat(64)}` }], compositions: [{ ...source.compositions[0]!, layers: [child, layer('parent'), precomp, layer('unused')] }, nested] };
+	const project = { ...source, assets: [asset, { ...asset, id: 'unused', sha256: 'b'.repeat(64), storageKey: `motion-sha256:${'b'.repeat(64)}` }], compositions: [{ ...source.compositions[0], layers: [child, layer('parent'), precomp, layer('unused')] }, nested] };
 	assert.throws(() => copyMotionscaperLayers({ project, compositionId: 'main', layerIds: ['child', 'precomp'] }), /depend/iu);
 	const clipboard = copyMotionscaperLayers({ project, compositionId: 'main', layerIds: ['child', 'precomp'], includeDependencies: true });
 	assert.deepEqual(clipboard.project.compositions[0].layers.map(({ id }) => id), ['child', 'parent', 'precomp']);
@@ -32,7 +32,7 @@ test('M06 portable layer clipboard closes selected dependencies and nested asset
 	assert.equal(pasted.compositions[0].layers[0].parentId, createId('layer', 'parent'));
 	const pastedPrecomp = pasted.compositions[0].layers[2]; assert.equal(pastedPrecomp.kind, 'precomp'); if (pastedPrecomp.kind !== 'precomp') throw new Error('Expected precomp');
 	assert.equal(pastedPrecomp.compositionId, createId('composition', 'nested'));
-	assert.deepEqual(pasted.compositions[1]!.layers[0]!.kind, 'image'); assert.equal(history.undo(), true); assert.deepEqual(history.snapshot().project.compositions, destination.compositions);
+	assert.deepEqual(pasted.compositions[1]!.layers[0].kind, 'image'); assert.equal(history.undo(), true); assert.deepEqual(history.snapshot().project.compositions, destination.compositions);
 });
 
 test('M06 cross-rate layer paste preserves animation seconds and exact Bezier handle positions', () => {
@@ -66,13 +66,13 @@ test('same-clock clipboard paste offsets the visible layer without offsetting it
 });
 
 test('M06 paste reuses matching retained asset descriptors but preserves distinct metadata for equal digest bytes', () => {
-	const project = { ...source, assets: [asset], compositions: [{ ...source.compositions[0]!, layers: [createMotionLayer({ id: 'image', name: 'Image', durationFrames: 300, content: { kind: 'image', assetId: asset.id } })] }] };
+	const project = { ...source, assets: [asset], compositions: [{ ...source.compositions[0], layers: [createMotionLayer({ id: 'image', name: 'Image', durationFrames: 300, content: { kind: 'image', assetId: asset.id } })] }] };
 	const clipboard = copyMotionscaperLayers({ project, compositionId: 'main', layerIds: ['image'] });
 	const destination = { ...createMotionscaperProject({ id: 'destination', title: 'Destination', compositionId: 'dest' }), assets: [{ ...asset, id: 'retained', name: 'Other name' }] };
 	const plan = pasteMotionscaperLayers({ project: destination, compositionId: 'dest', clipboard, index: 0, createId });
 	assert.deepEqual(plan.requiredAssets, []); assert.equal(plan.commands.some(({ type }) => type === 'asset/add'), false);
 	const pasted = createMotionscaperHistory(destination).commit(plan.commands).compositions[0].layers[0]; assert.equal(pasted.kind === 'image' && pasted.assetId, 'retained');
-	const changedMetadata = { ...destination, assets: [{ ...destination.assets[0]!, width: 4 }] };
+	const changedMetadata = { ...destination, assets: [{ ...destination.assets[0], width: 4 }] };
 	const changed = pasteMotionscaperLayers({ project: changedMetadata, compositionId: 'dest', clipboard, index: 0, createId });
 	assert.equal(changed.commands.filter(({ type }) => type === 'asset/add').length, 1); assert.deepEqual(changed.requiredAssets, []);
 });
@@ -92,7 +92,7 @@ test('M08 clipboard retains expression-only audio assets and remaps only intrins
 	const animated = { ...layer('animated'), transform: { ...layer('animated').transform, opacity: { ...motionScalar(1), expression: audioExpression } } };
 	const nested = { ...source.compositions[0], id: 'nested', layers: [animated], audio: [{ id: 'placement', assetId: sound.id, startFrame: r(0), inFrame: r(0), outFrame: r(300), sourceStart: r(0), timeScale: r(1), enabled: true, gain: { ...motionScalar(1), expression: audioExpression } }] };
 	const precomp = createMotionLayer({ id: 'precomp', name: 'Precomp', durationFrames: 300, content: { kind: 'precomp', compositionId: 'nested' } });
-	const project = { ...source, assets: [sound], compositions: [{ ...source.compositions[0]!, layers: [animated, precomp] }, nested] };
+	const project = { ...source, assets: [sound], compositions: [{ ...source.compositions[0], layers: [animated, precomp] }, nested] };
 	const clipboard = copyMotionscaperLayers({ project, compositionId: 'main', layerIds: ['animated', 'precomp'] });
 	assert.deepEqual(clipboard.project.assets, [sound]);
 	assert.deepEqual(copyMotionscaperLayers({ project, compositionId: 'main', layerIds: ['animated'] }).project.assets, [sound]);
@@ -141,7 +141,7 @@ test('a clipboard selection excludes unrelated tracking without losing a tracked
 
 test('clipboard copies an editable layer from a native After Effects project without copying its source attachment', () => {
 	const original = { id: 'aep', kind: 'attachment' as const, name: 'Source.aep', mimeType: 'application/vnd.adobe.aftereffects.project', sha256: 'a'.repeat(64), storageKey: `motion-sha256:${'a'.repeat(64)}`, byteLength: 4 };
-	const project = createMotionscaperHistory({ ...source, assets: [original], compositions: [{ ...source.compositions[0]!, layers: [layer('one')] }], nativeImport: {
+	const project = createMotionscaperHistory({ ...source, assets: [original], compositions: [{ ...source.compositions[0], layers: [layer('one')] }], nativeImport: {
 		format: 'org.motionscaper.native-aep-import', version: 1, sourceAssetId: original.id, sourceFormat: 'aep', report: [],
 	} }).snapshot().project;
 	const clipboard = copyMotionscaperLayers({ project, compositionId: 'main', layerIds: ['one'] });

@@ -34,6 +34,6 @@ test('M09 scene edits refuse unsupported 3D adjustments and preserve authored sc
 	const adjustment = createMotionLayer({ id: 'adjustment', name: 'Adjustment', durationFrames: 300, content: { kind: 'adjustment', targetLayerIds: [] } });
 	const project = { ...base, compositions: [{ ...base.compositions[0], layers: [camera, adjustment] }] }; const history = createMotionscaperHistory(project);
 	const next = history.commit(createMotionscaperSceneCommands({ project, compositionId: 'main', layerId: 'camera', edit: { type: 'camera', zoom: 300 } }));
-	if (camera.kind !== 'camera' || next.compositions[0]!.layers[0]!.kind !== 'camera') throw new Error('Camera required'); assert.deepEqual(next.compositions[0].layers[0].zoom.curve, camera.zoom.curve);
+	if (camera.kind !== 'camera' || next.compositions[0]!.layers[0].kind !== 'camera') throw new Error('Camera required'); assert.deepEqual(next.compositions[0].layers[0].zoom.curve, camera.zoom.curve);
 	assert.throws(() => createMotionscaperSceneCommands({ project, compositionId: 'main', layerId: 'adjustment', edit: { type: 'transform', is3D: true } }), /adjustment/iu);
 });

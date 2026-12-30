@@ -24,7 +24,7 @@ test('AE rendered fallback consumes every exact frame while retaining original a
 	assert.equal(layers.length, 2); assert.deepEqual(layers.map(layer => layer.kind), ['image', 'image']);
 	assert.deepEqual(layers.map(layer => [layer.inFrame, layer.outFrame]), [[{ num: 0, den: 1 }, { num: 1, den: 1 }], [{ num: 1, den: 1 }, { num: 2, den: 1 }]]);
 	assert.deepEqual(layers.map(layer => layer.kind === 'image' ? layer.assetId : null), ['asset-0', 'asset-1']);
-	assert.equal(result.exchange.compositions[0]!.layers[0]!.kind, 'text'); assert.equal(result.report.filter(entry => entry.status === 'rendered').length, 2);
+	assert.equal(result.exchange.compositions[0]!.layers[0].kind, 'text'); assert.equal(result.report.filter(entry => entry.status === 'rendered').length, 2);
 	assert.ok(result.report.some(entry => entry.code === 'render-sequence-audio' && entry.status === 'unsupported'));
 });
 test('AE rendered fallback refuses partial, duplicate, mismatched and undecoded sequence claims', () => {

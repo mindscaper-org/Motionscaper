@@ -31,7 +31,7 @@ test('Motion AE named shape capture never infers raw style enums without the exa
 test('Motion AE source property capture preserves vector switches without writing or assuming unavailable switches', () => {
 	const raw = (matchName: string, value: number, children: MotionAePropertyHost[] = []): MotionAePropertyHost => ({
 		name: matchName, matchName, propertyType: children.length ? 'group' : 'numeric', propertyValueType: 'number', numProperties: children.length, numKeys: 0,
-		canSetEnabled: true, enabled: false, property: index => children[index - 1]!, valueAtTime: (_time, preExpression) => { assert.equal(preExpression, true); return value; },
+		canSetEnabled: true, enabled: false, property: index => children[index - 1], valueAtTime: (_time, preExpression) => { assert.equal(preExpression, true); return value; },
 		keyTime: () => 0, keyValue: () => 0, keyInInterpolationType: () => 'linear', keyOutInterpolationType: () => 'linear', keyInTemporalEase: () => [], keyOutTemporalEase: () => [],
 		keyInSpatialTangent: () => [], keyOutSpatialTangent: () => [], keyRoving: () => false,
 	});

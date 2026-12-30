@@ -22,5 +22,5 @@ test('Motion AE project scene mapping stays opt-in and import controller forward
 	assert.ok(unreviewed.project.compositions[0].layers.every(layer => layer.kind === 'null'));
 	const imported = await prepareMotionscaperAeImport(new Blob([JSON.stringify(reviewed.exchange)]), [], options);
 	assert.deepEqual(imported.project.compositions[0].layers.map(layer => layer.kind), ['camera', 'light']);
-	assert.deepEqual(imported.project.interchangeCustody?.exchange.compositions[0]!.layers[0]!.scene, { autoOrient: 'none' });
+	assert.deepEqual(imported.project.interchangeCustody?.exchange.compositions[0]!.layers[0].scene, { autoOrient: 'none' });
 });

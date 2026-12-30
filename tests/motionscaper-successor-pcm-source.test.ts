@@ -17,7 +17,7 @@ import { provideChunkStreamStorageChunk } from '../src/common/editor/chunk-strea
 function fixture(audio = true) {
 	const motion = createMotionscaperProject({ id: 'sound', title: 'Scene', compositionId: 'main', sampleRate: 8000, frameRate: { num: 30, den: 1 }, durationFrames: 17 });
 	const asset = { id: 'wave', kind: 'audio' as const, name: 'Wave', byteLength: 1, sha256: 'a'.repeat(64), storageKey: `motion-sha256:${'a'.repeat(64)}`, mimeType: 'audio/wav', sampleRate: 8000, channels: 1, duration: { num: 1, den: 1 } };
-	const offer = createMotionCompositionOffer('main', createMotionscaperRevision({ ...motion, assets: audio ? [asset] : [], compositions: [{ ...motion.compositions[0]!, audio: audio ? [{ id: 'placed', assetId: asset.id, startFrame: { num: 0, den: 1 }, inFrame: { num: 0, den: 1 }, outFrame: { num: 17, den: 1 }, sourceStart: { num: 0, den: 1 }, timeScale: { num: 1, den: 1 }, enabled: true, gain: motionScalar(0.5) }] : [] }] }));
+	const offer = createMotionCompositionOffer('main', createMotionscaperRevision({ ...motion, assets: audio ? [asset] : [], compositions: [{ ...motion.compositions[0], audio: audio ? [{ id: 'placed', assetId: asset.id, startFrame: { num: 0, den: 1 }, inFrame: { num: 0, den: 1 }, outFrame: { num: 17, den: 1 }, sourceStart: { num: 0, den: 1 }, timeScale: { num: 1, den: 1 }, enabled: true, gain: motionScalar(0.5) }] : [] }] }));
 	const linked = createFramescaperCompositionSource({ sourceId: 'picture', audioSourceId: 'pcm', offer, sampleRate: 48000 });
 	const project = { ...createFramescaperSuccessorRuntime({ line: 'successor' }).createProject({ sources: [linked.source, linked.audioSource!] }), compositionLinks: [linked.link] };
 	return { project, source: linked.audioSource! };

@@ -34,7 +34,7 @@ test('AE original names, unsupported intent and unused original media survive sa
 		await commitMotionscaperAeImport(prepared, { acknowledgeUnsupported: true }, (project) => store.beginImport(project));
 		const reopened = createMotionscaperProjectStore({ indexedDB });
 		const saved = (await reopened.load(prepared.project.id))!;
-		assert.equal(saved.project.compositions[0]!.layers[0]!.kind, 'null');
+		assert.equal(saved.project.compositions[0]!.layers[0].kind, 'null');
 		assert.deepEqual(saved.project.interchangeCustody, prepared.project.interchangeCustody);
 		assert.equal(saved.project.interchangeCustody?.exchange.footage[0]?.name, 'Original unused picture.png');
 		assert.equal(saved.project.assets[0].name, 'Original unused picture.png');

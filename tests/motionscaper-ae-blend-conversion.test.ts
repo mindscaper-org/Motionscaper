@@ -38,7 +38,7 @@ test('Motion AE blending refuses missing or non-neutral compositing switches wit
 	for (const compositing of [undefined, { preserveTransparency: true, collapseTransformation: false }, { preserveTransparency: false, collapseTransformation: true }]) {
 		const changed = { ...original, compositions: [{ ...original.compositions[0], layers: [{ ...layer, compositing }] }] };
 		let id = 0; const result = convertMotionscaperAeExchange(changed, { projectId: 'restored', bindings: [], allocateId: () => `restored-${String(id++)}` });
-		assert.equal(result.project.compositions[0]!.layers[0]!.blendMode, 'normal'); assert.deepEqual(result.exchange.compositions[0].layers[0].compositing, compositing);
+		assert.equal(result.project.compositions[0]!.layers[0].blendMode, 'normal'); assert.deepEqual(result.exchange.compositions[0].layers[0].compositing, compositing);
 		assert.ok(result.report.some(entry => entry.code === 'blend-mode' && entry.status === 'unsupported'));
 		assert.equal(prepareMotionAeHostImport(JSON.stringify(changed)).compositions[0].layers[0].blendMode, 'normal');
 	}

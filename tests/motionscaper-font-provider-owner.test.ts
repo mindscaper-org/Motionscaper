@@ -36,7 +36,7 @@ function project() {
 	const layer = createMotionLayer({ id: 'text', name: 'Text', durationFrames: 200, content: { kind: 'text', document: {
 		runs: [{ text: document.runs[0].text, fontAssetId: 'font', fontSize: motionScalar(14), color: motionColor([1, 1, 1, 1]), tracking: motionScalar(0) }], align: 'left', lineHeight: motionScalar(1), boxSize: motionVector([128, 32]),
 	} } });
-	return { ...base, assets: [asset], compositions: [{ ...base.compositions[0]!, layers: [layer] }] };
+	return { ...base, assets: [asset], compositions: [{ ...base.compositions[0], layers: [layer] }] };
 }
 
 test('Motion owned paragraph fonts reuse exact bytes across copies and keep changed imported/fallback identities separate', () => {

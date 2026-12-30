@@ -20,7 +20,7 @@ test('Motion preview keeps video on the primed audio clock and ends the whole ra
 	const sha256 = createHash('sha256').update(bytes).digest('hex');
 	const base = createMotionscaperProject({ id: 'sync', title: 'Sync', compositionId: 'main', width: 2, height: 2, durationFrames: 30, sampleRate: 8000 });
 	const project = { ...base, assets: [{ id: 'sound', kind: 'audio' as const, name: 'Sound', sha256, storageKey: `motion-sha256:${sha256}`, byteLength: bytes.length, mimeType: 'audio/wav', sampleRate: 8000, channels: 1, duration: { num: 1, den: 1 } }],
-		compositions: [{ ...base.compositions[0]!, audio: [{ id: 'placed', assetId: 'sound', startFrame: { num: 0, den: 1 }, inFrame: { num: 0, den: 1 }, outFrame: { num: 30, den: 1 }, sourceStart: { num: 0, den: 1 }, timeScale: { num: 1, den: 1 }, enabled: true, gain: motionScalar(1) }] }] };
+		compositions: [{ ...base.compositions[0], audio: [{ id: 'placed', assetId: 'sound', startFrame: { num: 0, den: 1 }, inFrame: { num: 0, den: 1 }, outFrame: { num: 30, den: 1 }, sourceStart: { num: 0, den: 1 }, timeScale: { num: 1, den: 1 }, enabled: true, gain: motionScalar(1) }] }] };
 	let time = 10; let closed = false;
 	const scheduled: { when: number; count: number; ended: (() => void) | null; stopped: boolean }[] = [];
 	const output = { sampleRate: 8000, get currentTime() { return time; }, destination: {}, resume: () => Promise.resolve(), close: () => { closed = true; return Promise.resolve(); },

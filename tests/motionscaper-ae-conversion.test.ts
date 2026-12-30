@@ -50,8 +50,8 @@ test('AE conversion refuses animated or sequence footage represented by a single
 });
 test('AE conversion admits complete retained samples and reports partial sample ranges before property mapping', () => {
 	const source = fixture(), comp = source.compositions[0], original = layer('sampled');
-	const group = original.properties[0]!; if (group.kind !== 'group') throw new Error('Expected group');
-	const position = group.children[0]!; if (position.kind !== 'numeric') throw new Error('Expected position');
+	const group = original.properties[0]; if (group.kind !== 'group') throw new Error('Expected group');
+	const position = group.children[0]; if (position.kind !== 'numeric') throw new Error('Expected position');
 	const exchange = (frameRate: number): MotionAeExchange => ({ ...source, compositions: [{ ...comp, layers: [{ ...original, properties: [{ ...group, children: [
 		{ ...position, samples: { frameRate, firstFrame: 0, values: [[1, 2], [3, 4], [5, 6]] } },
 	] }] }] }], report: [{ scopeId: original.id, propertyPath: '0:ADBE Transform Group/0:ADBE Position', status: 'sampled', code: 'frame-sampling', message: 'Explicit AE samples' }] });

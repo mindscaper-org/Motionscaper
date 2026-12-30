@@ -38,7 +38,7 @@ test('M06 text animators retain shaping text and expose typed cluster, word and 
 	const text = 'office e\u0301 العربية'; const canonical = text.normalize('NFC');
 	const animator = createMotionTextAnimator('animation');
 	const layer = createMotionLayer({ id: 'text', name: 'Text', durationFrames: 300, content: { kind: 'text', document: { runs: [{ text: canonical, fontAssetId: 'font', fontSize: motionScalar(32), color: motionColor([1, 1, 1, 1]), tracking: motionScalar(0) }], align: 'left', lineHeight: motionScalar(1.2), boxSize: motionVector([400, 200]), animators: [animator] } } });
-	const project = normalizeMotionscaperProject({ ...base, assets: [font], compositions: [{ ...base.compositions[0]!, layers: [layer] }] });
+	const project = normalizeMotionscaperProject({ ...base, assets: [font], compositions: [{ ...base.compositions[0], layers: [layer] }] });
 	const frame = compileMotionscaperProject(project).evaluate({ compositionId: 'main', time: r(0) }); const state = frame.layers[0].state;
 	assert.equal(state.kind === 'text' && state.document.runs[0].text, canonical); assert.equal(state.kind === 'text' && state.document.animators?.[0]?.selector.unit, 'cluster');
 	assert.equal(frame.layers[0].operations.some(({ kind }) => kind === 'text-animator'), true);

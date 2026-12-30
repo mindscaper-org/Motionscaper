@@ -57,7 +57,7 @@ test('native AEP conversion creates editable solids, independent composition IDs
 	assert.deepEqual(comp.frameRate, { num: 25, den: 1 }); assert.equal(comp.durationFrames, 125);
 	const nested = project.compositions[1].layers[0]; if (nested.kind !== 'precomp') throw new Error('Expected precomp.');
 	assert.equal(nested.compositionId, comp.id); assert.notEqual(comp.id, project.compositions[1].id);
-	assert.equal(project.nativeImport?.sourceAssetId, 'original-aep'); assert.equal(project.assets[0]!.kind, 'attachment');
+	assert.equal(project.nativeImport?.sourceAssetId, 'original-aep'); assert.equal(project.assets[0].kind, 'attachment');
 	assert.ok(project.nativeImport?.report.some(row => row.code === 'native-aep' && row.status === 'editable'));
 });
 test('native shape rectangles retain duplicate occurrences, group translation, linear color and stroke defaults', () => {

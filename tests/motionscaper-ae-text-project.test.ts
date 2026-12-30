@@ -18,9 +18,9 @@ test('Motion AE project text requires explicit review and retains font geometry 
 	assert.ok(converted.report.some(entry => entry.code === 'text-layout-reflow' && entry.status === 'unsupported'));
 	assert.ok(converted.report.some(entry => entry.code === 'text-box-origin' && entry.status === 'editable'));
 	const { text: _text, ...unreviewed } = options();
-	assert.equal(convertMotionscaperAeExchange(exchange, unreviewed).project.compositions[0]!.layers[0]!.kind, 'null');
+	assert.equal(convertMotionscaperAeExchange(exchange, unreviewed).project.compositions[0]!.layers[0].kind, 'null');
 	assert.throws(() => convertMotionscaperAeExchange(exchange, { ...options(), allocateId: () => motionAeTextFont.asset.id }), /identity/iu);
-	assert.equal(exchange.compositions[0]!.layers[0]!.properties[0]?.kind, 'group');
+	assert.equal(exchange.compositions[0]!.layers[0].properties[0]?.kind, 'group');
 });
 test('Motion AE anchor rebasing translates base, keyed anchors and Bezier controls without moving time or Z', () => {
 	const anchor = { ...motionVector([5, 6, 7]), curves: [{ anchors: [{ position: { num: 0, den: 1 }, value: 5 }, { position: { num: 24, den: 1 }, value: 9 }],
@@ -41,7 +41,7 @@ test('Motion AE reverse text binds the exact retained font and carries static So
 	assert.equal(group.children[0].value.font, motionAeTextFont.postScriptName); assert.equal(group.children[0].value.text, 'Retained\rtext');
 	assert.deepEqual(group.children[0].value.layout, { kind: 'box', orientation: 'horizontal', size: [200, 100], position: [0, 0] });
 	assert.ok(prepared.exchange.report.some(entry => entry.code === 'text-layout-reflow' && entry.status === 'unsupported'));
-	assert.equal(prepareMotionscaperAeExport(converted.project).exchange.compositions[0]!.layers[0]!.kind, 'null');
+	assert.equal(prepareMotionscaperAeExport(converted.project).exchange.compositions[0]!.layers[0].kind, 'null');
 	assert.throws(() => prepareMotionscaperAeExport(converted.project, { text, fonts: [{ ...motionAeTextFont, asset: { ...motionAeTextFont.asset, sha256: 'b'.repeat(64), storageKey: `motion-sha256:${'b'.repeat(64)}` } }] }), /font.*retained/iu);
 });
 test('Motion AE text layer controls stay explicit: nonempty animators refuse and unmapped layout controls are reported', () => {
@@ -52,7 +52,7 @@ test('Motion AE text layer controls stay explicit: nonempty animators refuse and
 	] }] }] }] });
 	assert.equal(convertMotionscaperAeExchange(alter('ADBE Text Animators'), options()).project.compositions[0]!.layers[0]!.kind, 'null');
 	const partial = convertMotionscaperAeExchange(alter('ADBE Text More Options'), options());
-	assert.equal(partial.project.compositions[0]!.layers[0]!.kind, 'text');
+	assert.equal(partial.project.compositions[0]!.layers[0].kind, 'text');
 	assert.ok(partial.report.some(entry => entry.code === 'text-layer-control' && entry.status === 'unsupported'));
 });
 
@@ -60,7 +60,7 @@ test('Motion AE text rebasing retains masked local geometry and refuses changing
 	const source = motionAeTextFixture(), comp = source.compositions[0], original = comp.layers[0];
 	const parented = { ...source, compositions: [{ ...comp, layers: [original, { ...original, id: 'child', kind: 'null' as const, properties: [], parentId: original.id }] }] };
 	const refused = convertMotionscaperAeExchange(parented, options());
-	assert.equal(refused.project.compositions[0]!.layers[0]!.kind, 'null');
+	assert.equal(refused.project.compositions[0]!.layers[0].kind, 'null');
 	assert.ok(refused.report.some(entry => entry.code === 'text-parent-origin'));
 	const mapped = convertMotionscaperAeExchange(source, options()).project.compositions[0].layers[0];
 	const vertices = [[0, 0], [10, 0], [0, 10]].map(point => ({ point: point as [number, number], inTangent: [0, 0] as const, outTangent: [0, 0] as const }));

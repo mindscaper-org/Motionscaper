@@ -37,7 +37,7 @@ test('AE separated Position uses independent authored axis curves instead of sta
 	assert.deepEqual(position.curves[0]!.anchors.map(anchor => anchor.position), [{ num: 0, den: 1 }, { num: 48, den: 1 }]);
 	assert.equal(position.curves[2], null);
 	assert.ok(report.some(entry => entry.code === 'position-separation' && entry.status === 'editable'));
-	assert.deepEqual(input[0]!.kind === 'numeric' && input[0].value, [999, 888]);
+	assert.deepEqual(input[0].kind === 'numeric' && input[0].value, [999, 888]);
 });
 test('AE inactive separated followers cannot replace a captured combined Position', () => {
 	const { transform } = convert(channels(false));
@@ -45,14 +45,14 @@ test('AE inactive separated followers cannot replace a captured combined Positio
 	assert.deepEqual(transform.position.curves, [null, null, null]);
 });
 test('AE ambiguous or incomplete separated Position never uses stale combined coordinates', () => {
-	const source = channels(), leader = source[0]!;
+	const source = channels(), leader = source[0];
 	if (leader.kind !== 'numeric') throw new Error('Expected Position.');
 	for (const children of [
 		[numeric('ADBE Position', [999, 888]), ...source.slice(1)],
-		[source[0]!, source[1]!],
-		[...source, source[1]!],
-		[source[0]!, source[1]!, { ...numeric('ADBE Position_1', [20]), keys: [{ ...key(0, 20), outInterpolation: 'bezier' as const }, key(1, 40)] }],
-		[source[0]!, source[1]!, { ...numeric('ADBE Position_1', [20]), expression: { enabled: true, source: 'arbitraryCode()', disposition: 'unsupported' as const } }],
+		[source[0], source[1]],
+		[...source, source[1]],
+		[source[0], source[1], { ...numeric('ADBE Position_1', [20]), keys: [{ ...key(0, 20), outInterpolation: 'bezier' as const }, key(1, 40)] }],
+		[source[0], source[1], { ...numeric('ADBE Position_1', [20]), expression: { enabled: true, source: 'arbitraryCode()', disposition: 'unsupported' as const } }],
 	]) {
 		const { transform, report } = convert(children);
 		assert.deepEqual(transform.position.value, [0, 0, 0]);

@@ -89,7 +89,7 @@ test('readable AE exporter artifact preserves source files and captures authored
 	assert.match(fixture.alerts[0], /Exchange written/u); assert.deepEqual(fixture.preExpression, [true]);
 	const manifest = [...fixture.files].find(([path]) => path.endsWith('/motionae.json')); assert.ok(manifest);
 	const exchange = parseMotionAeExchange(manifest[1]); assert.equal(exchange.producer.version, 'synthetic-host-not-AE');
-	assert.equal(exchange.compositions[0]!.layers[0]!.properties[0]!.kind, 'group'); assert.ok(exchange.report.some((entry) => entry.code === 'expression'));
+	assert.equal(exchange.compositions[0]!.layers[0]!.properties[0].kind, 'group'); assert.ok(exchange.report.some((entry) => entry.code === 'expression'));
 	assert.equal(fixture.files.get('/source/Original.aep'), 'original-project-bytes'); assert.equal(fixture.files.get('/source/Clip.mp4'), 'original-media-bytes');
 	assert.equal(fixture.project.numItems, 2); assert.equal([...fixture.files.keys()].filter((path) => path.endsWith('/footage-2.mp4')).length, 1);
 });
@@ -150,7 +150,7 @@ test('rendered JSX retains full original exchange and copies every full-composit
 	assert.match(fixture.alerts[0], /Exchange written/u);
 	const exchange = parseMotionAeExchange([...fixture.files].find(([path]) => path.endsWith('/motionae.json'))![1]);
 	assert.equal(exchange.footage.length, 25); assert.equal(exchange.report.filter(entry => entry.code === 'composition-render-frame').length, 24);
-	assert.equal(exchange.compositions[0]!.layers[0]!.properties[0]!.kind, 'group'); assert.equal(fixture.project.renderQueue.numItems, 0);
+	assert.equal(exchange.compositions[0]!.layers[0]!.properties[0].kind, 'group'); assert.equal(fixture.project.renderQueue.numItems, 0);
 	assert.equal(fixture.files.get('/source/Original.aep'), 'original-project-bytes'); assert.equal(fixture.files.get('/source/Clip.mp4'), 'original-media-bytes');
 	assert.equal([...fixture.files.keys()].filter(path => path.endsWith('.png')).length, 24);
 	assert.equal([...fixture.folders].some(path => path.endsWith('/render-stage')), false);
@@ -197,7 +197,7 @@ test('Motion AE generated reviewed Gaussian exporter retains exact profile, effe
 	assert.deepEqual(exchange.gaussianProfile, profile); assert.equal(layer.effectsActive, true);
 	const effect = layer.properties.find(property => property.matchName === 'ADBE Effect Parade'); assert.equal(effect?.kind, 'group'); if (effect?.kind !== 'group') throw new Error('Missing effect custody');
 	const gaussian = effect.children[0]; assert.equal(gaussian.kind, 'group'); if (gaussian.kind !== 'group') throw new Error('Missing Gaussian'); assert.equal(gaussian.enabled, true);
-	assert.equal(gaussian.children[0]!.kind, 'numeric'); assert.deepEqual(controls.writes, []);
+	assert.equal(gaussian.children[0].kind, 'numeric'); assert.deepEqual(controls.writes, []);
 	assert.equal(fixture.files.get('/source/Original.aep'), 'original-project-bytes'); assert.equal(fixture.files.get('/source/Clip.mp4'), 'original-media-bytes'); assert.equal(fixture.project.numItems, 2);
 });
 

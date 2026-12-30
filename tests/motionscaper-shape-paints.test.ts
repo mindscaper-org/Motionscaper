@@ -35,9 +35,9 @@ test('M04 typed gradient stops survive validation and interpolate premultiplied 
 
 test('M04 malformed gradients reject on admission and animated stop crossings refuse rendering', async () => {
 	const gradient = { kind: 'linear-gradient' as const, start: motionVector([0, 0]), end: motionVector([4, 0]), stops };
-	assert.throws(() => withFill({ ...gradient, stops: [stops[0]!] }), /stops/iu);
-	assert.throws(() => withFill({ ...gradient, stops: [stops[0]!, { ...stops[1]!, id: 'start' }] }), /duplicate/iu);
-	const crossing = { ...gradient, stops: [stops[0]!, { ...stops[1]!, offset: { ...motionScalar(1), curve: {
+	assert.throws(() => withFill({ ...gradient, stops: [stops[0]] }), /stops/iu);
+	assert.throws(() => withFill({ ...gradient, stops: [stops[0], { ...stops[1], id: 'start' }] }), /duplicate/iu);
+	const crossing = { ...gradient, stops: [stops[0], { ...stops[1], offset: { ...motionScalar(1), curve: {
 		anchors: [{ position: { num: 0, den: 1 }, value: -1 }, { position: { num: 30, den: 1 }, value: 1 }], segments: [{ kind: 'linear' as const }],
 	} } }] };
 	await assert.rejects(render(withFill(crossing)), /gradient stops.*order|gradient stop.*range/iu);

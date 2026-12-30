@@ -40,7 +40,7 @@ test('M10 URL-free linked filmstrip retains exact Frame timing and authored opac
 	const full = await createFramescaperSuccessorTimelineFilmstrip({ ...fixture(), frames, createOutput: output });
 	const faded = await createFramescaperSuccessorTimelineFilmstrip({ ...fixture(0.25), frames, createOutput: output });
 	assert.ok(full && faded); assert.equal(full.length, 2); assert.equal(full[0].pixels[3], 255); assert.ok(full[0].pixels[0] > faded[0].pixels[0]); assert.equal(full[1].pixels[0], 0);
-	await assert.rejects(createFramescaperSuccessorTimelineFilmstrip({ ...fixture(), frames: [{ ...frames[0]!, sourceId: 'wrong' }], createOutput: output }), /source|authority/u);
+	await assert.rejects(createFramescaperSuccessorTimelineFilmstrip({ ...fixture(), frames: [{ ...frames[0], sourceId: 'wrong' }], createOutput: output }), /source|authority/u);
 });
 test('M10 generated filmstrip request keeps exact timeline samples with no synthetic source URL', () => {
 	const requests = createVideoFilmstripFrameRequests({ id: 'clip', sourceId: 'linked', timelineStartFrame: 0, durationFrames: 100 }, [{ key: 'frame', sourceUrl: null, point: { timelineFrame: 42.4 } }], 'product-generated');

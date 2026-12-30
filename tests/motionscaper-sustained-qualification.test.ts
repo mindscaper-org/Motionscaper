@@ -31,7 +31,7 @@ test('Motion sustained admission detects duration-proportional retention without
 test('Motion sustained evidence refuses missing completion, sparse sampling and ambiguous memory measurements', () => {
 	const short = observations(300), long = observations(1200);
 	assert.throws(() => assessMotionSustainedMemory(short, long.slice(0, -1)), /completion/u);
-	assert.throws(() => assessMotionSustainedMemory(short, [long[0]!, long.at(-1)!]), /sample cadence/u);
+	assert.throws(() => assessMotionSustainedMemory(short, [long[0], long.at(-1)!]), /sample cadence/u);
 	assert.throws(() => assessMotionSustainedMemory(short, long.map(value => ({ ...value, pssBytes: NaN }))), /finite/u);
 	assert.throws(() => assessMotionSustainedMemory(short, long.map(value => ({ ...value, wasmCapacityBytes: [] }))), /WASM observation/u);
 	assert.throws(() => assessMotionSustainedMemory(short, long.map(value => ({ ...value, isolateTotalHeapBytes: [1] }))), /heap capacity/u);

@@ -25,7 +25,7 @@ test('AE matte materialization refuses amplification beyond its bounded layer cl
 	const comp = exported.compositions[0], base = comp.layers[0];
 	const layers = Array.from({ length: 24 }, (_, index) => ({ ...base, id: `layer-${String(index)}`, matte: index === 0 ? null : { layerId: `layer-${String(index - 1)}`, type: 'alpha' as const } }));
 	let serial = 0; assert.throws(() => convertMotionscaperAeExchange({ ...exported, compositions: [{ ...comp, layers }] }, { projectId: 'new', allocateId: () => `new-${String(++serial)}`, bindings: [] }), /matte copies.*budget/u);
-	assert.equal(layers.length, 24); assert.equal(layers[0]!.id, 'layer-0');
+	assert.equal(layers.length, 24); assert.equal(layers[0].id, 'layer-0');
 });
 test('Motion AE export refuses an always-hidden source when the authored matte source also composites outside consumer spans', () => {
 	const source = trackingProject(), comp = source.compositions[0], sourceLayer = comp.layers[0], consumer = comp.layers[1];

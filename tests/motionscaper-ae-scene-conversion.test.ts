@@ -53,7 +53,7 @@ test('Motion AE camera refuses missing review, point of interest, parent, DOF, t
 	}
 });
 test('Motion AE ambient light maps explicit color interpretation and percent intensity', () => {
-	const source: MotionAeLayer = { ...camera(), kind: 'light', scene: { autoOrient: 'none', lightType: 'ambient' }, properties: [camera().properties[0]!, group('ADBE Light Options Group', [numeric('ADBE Light Color', [0.5, 0.25, 1, 1]), numeric('ADBE Light Intensity', [200])])] };
+	const source: MotionAeLayer = { ...camera(), kind: 'light', scene: { autoOrient: 'none', lightType: 'ambient' }, properties: [camera().properties[0], group('ADBE Light Options Group', [numeric('ADBE Light Color', [0.5, 0.25, 1, 1]), numeric('ADBE Light Intensity', [200])])] };
 	const mapped = convertMotionAeSceneLayer(source, rate, options, []); assert.ok(mapped); assert.equal(mapped.content.kind, 'light'); if (mapped.content.kind !== 'light') throw new Error('Expected light.');
 	assert.equal(mapped.content.lightType, 'ambient'); assert.equal(mapped.content.intensity.value, 2); assert.ok(mapped.content.color.value[0] > 0.214 && mapped.content.color.value[0] < 0.215);
 	const layer = { ...createMotionLayer({ id: 'ambient', name: 'Ambient', durationFrames: 24, content: mapped.content }), is3D: true, transform: mapped.transform };

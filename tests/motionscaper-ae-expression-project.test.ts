@@ -22,7 +22,7 @@ function opacity(properties: readonly MotionAeProperty[]) {
 }
 test('opt-in Motion opacity expressions round trip with underlying keys and exact original source custody', async () => {
 	const original = fixture(), defaultExport = prepareMotionscaperAeExport(original);
-	assert.equal(opacity(defaultExport.exchange.compositions[0]!.layers[0]!.properties).expression?.disposition, 'unsupported');
+	assert.equal(opacity(defaultExport.exchange.compositions[0]!.layers[0].properties).expression?.disposition, 'unsupported');
 	const exported = prepareMotionscaperAeExport(original, { translateScalarExpressions: true });
 	const property = opacity(exported.exchange.compositions[0].layers[0].properties);
 	assert.equal(property.expression?.disposition, 'translated'); assert.ok(property.expression?.source);
@@ -46,7 +46,7 @@ test('opt-in transfer refuses unsupported expressions and underlying interpolati
 	const original = fixture(), comp = original.compositions[0], layer = comp.layers[0];
 	for (const source of ['wiggle(2,.2)', 'value[0]', 'thisComp.layer(1).opacity']) {
 		const exported = prepareMotionscaperAeExport({ ...original, compositions: [{ ...comp, layers: [{ ...layer, transform: { ...layer.transform, opacity: { ...layer.transform.opacity, expression: { ...layer.transform.opacity.expression, source } } } }] }] }, { translateScalarExpressions: true });
-		assert.equal(opacity(exported.exchange.compositions[0]!.layers[0]!.properties).expression?.disposition, 'unsupported');
+		assert.equal(opacity(exported.exchange.compositions[0]!.layers[0].properties).expression?.disposition, 'unsupported');
 		assert.ok(exported.exchange.report.some(entry => entry.code === 'expression' && entry.status === 'unsupported' && /sampl|render/iu.test(entry.message)));
 	}
 	const exported = prepareMotionscaperAeExport(original, { translateScalarExpressions: true }), transform = exported.exchange.compositions[0].layers[0].properties[0];

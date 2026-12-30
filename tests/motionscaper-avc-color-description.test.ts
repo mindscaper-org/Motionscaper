@@ -26,7 +26,7 @@ function sps(options: { signal?: string; vui?: boolean; profile?: number; level?
 	return escape(prefix + (options.vui === false ? '0' : '1' + '00' + (options.signal ?? '0') + (options.tail ?? '000000')));
 }
 function avcc(spsBytes: Uint8Array, pps = Uint8Array.of(0x68, 0x80)): Uint8Array {
-	return Uint8Array.of(1, spsBytes[1]!, spsBytes[2]!, spsBytes[3]!, 255, 225, spsBytes.length >> 8, spsBytes.length & 255,
+	return Uint8Array.of(1, spsBytes[1], spsBytes[2], spsBytes[3], 255, 225, spsBytes.length >> 8, spsBytes.length & 255,
 		...spsBytes, 1, pps.length >> 8, pps.length & 255, ...pps);
 }
 const signal709 = '1' + '101' + '0' + '1' + n(1, 8).repeat(3);

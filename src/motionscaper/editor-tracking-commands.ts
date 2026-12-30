@@ -70,8 +70,8 @@ function apply(composition: MotionComposition, resultValue: MotionTrackingResult
 	if (kind === 'point') {
 		if (!owned && !request.replaceAnimation && animated(target.transform.position)) throw new Error('Target position is already animated; choose explicit replacement or another layer.');
 		if (animated(target.transform.anchor)) throw new Error('Bake the target anchor animation before applying a point track.');
-		const origin = map(sourceMatrix, result.settings.points[0]!);
-		const values = result.samples.map(sample => { if (sample.status === 'lost') throw new Error('Unresolved point loss.'); const point = map(sourceMatrix, sample.points[0]!); return [baseline.position[0] + point[0] - origin[0], baseline.position[1] + point[1] - origin[1], baseline.position[2]] as const; });
+		const origin = map(sourceMatrix, result.settings.points[0]);
+		const values = result.samples.map(sample => { if (sample.status === 'lost') throw new Error('Unresolved point loss.'); const point = map(sourceMatrix, sample.points[0]); return [baseline.position[0] + point[0] - origin[0], baseline.position[1] + point[1] - origin[1], baseline.position[2]] as const; });
 		replacement = { ...target, transform: { ...target.transform, position: curve3(result, target, values) } };
 	} else if (request.type === 'apply-stabilization') {
 		if (source.id !== target.id) throw new Error('Stabilization must target the analyzed footage layer.');
@@ -96,7 +96,7 @@ function apply(composition: MotionComposition, resultValue: MotionTrackingResult
 		if (old && !owned && !request.replaceAnimation) throw new Error('The corner-pin effect identity is already authored; choose explicit replacement or another identity.');
 		const names = ['top-left', 'top-right', 'bottom-right', 'bottom-left'];
 		const parameters = names.map((id, corner) => ({ id, value: motionPropertyOfKind({ kind: 'vector2', expression: null,
-			...vectorCurve(result, target, result.samples.map(sample => { if (sample.status === 'lost') throw new Error('Unresolved planar loss.'); return unmap(targetMatrix, map(sourceMatrix, sample.points[corner]!)); })) }, 'vector2') }));
+			...vectorCurve(result, target, result.samples.map(sample => { if (sample.status === 'lost') throw new Error('Unresolved planar loss.'); return unmap(targetMatrix, map(sourceMatrix, sample.points[corner])); })) }, 'vector2') }));
 		const effect = { id: effectId!, type: 'corner-pin', enabled: true, parameters };
 		replacement = { ...target, effects: old ? target.effects.map(item => item.id === effectId ? effect : item) : [...target.effects, effect] };
 	}
@@ -119,6 +119,6 @@ function matrix(baseline: MotionTrackingBaseline) {
 function map(matrix: MotionMatrix4, point: MotionVector2): MotionVector2 { return [matrix[0] * point[0] + matrix[4] * point[1] + matrix[12], matrix[1] * point[0] + matrix[5] * point[1] + matrix[13]]; }
 function unmap(matrix: MotionMatrix4, point: MotionVector2): MotionVector2 { const x = point[0] - matrix[12]; const y = point[1] - matrix[13]; const determinant = matrix[0] * matrix[5] - matrix[1] * matrix[4]; return [(matrix[5] * x - matrix[4] * y) / determinant, (matrix[0] * y - matrix[1] * x) / determinant]; }
 function vectorCurve(result: MotionTrackingResult, layer: MotionLayer, values: readonly (readonly number[])[]) {
-	return { value: values[0]!, curves: values[0]!.map((_, channel) => ({ anchors: values.map((value, index) => ({ position: subtractRationals(result.samples[index].frame, layer.startFrame), value: value[channel] })), segments: values.slice(1).map(() => ({ kind: 'linear' as const })) })) };
+	return { value: values[0], curves: values[0].map((_, channel) => ({ anchors: values.map((value, index) => ({ position: subtractRationals(result.samples[index].frame, layer.startFrame), value: value[channel] })), segments: values.slice(1).map(() => ({ kind: 'linear' as const })) })) };
 }
 function curve3(result: MotionTrackingResult, layer: MotionLayer, values: readonly MotionVector3[]): MotionVector3Property { return motionPropertyOfKind({ kind: 'vector3', expression: null, ...vectorCurve(result, layer, values) }, 'vector3'); }

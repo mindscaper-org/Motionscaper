@@ -29,7 +29,7 @@ test('Motion aggregate authored phase owns short private runtime paths and the u
 			for (const key of ['TMPDIR', 'XDG_RUNTIME_DIR']) {
 				const path: string | undefined = options.env?.[key]; assert.ok(path && path.length <= 80); assert.equal((await stat(path)).mode & 0o777, 0o700);
 			}
-			runtime = options.env!.TMPDIR!.slice(0, -4);
+			runtime = options.env.TMPDIR!.slice(0, -4);
 			assert.deepEqual((await readdir(runtime)).sort(), ['tmp', 'xdg']);
 			await assert.rejects(access(join(output, 'authored')), { code: 'ENOENT' }, 'Standalone must create its own exclusive destination.');
 			return { stdout: 'qualified', stderr: '', receipt: { path: '/receipt', byteLength: 1, sha256: 'a'.repeat(64), maximumReadBytes: 1 } };

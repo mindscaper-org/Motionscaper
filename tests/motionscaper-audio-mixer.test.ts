@@ -11,7 +11,7 @@ const base = createMotionscaperProject({ id: 'audio', title: 'Audio', compositio
 const sha256 = 'a'.repeat(64);
 const asset = { kind: 'audio' as const, id: 'sound', name: 'Sound', sha256, storageKey: `motion-sha256:${sha256}`, byteLength: 1, mimeType: 'audio/wav', sampleRate: 8000, channels: 1, duration: r(2) };
 const placement = { id: 'placement', assetId: 'sound', startFrame: r(0), inFrame: r(0), outFrame: r(300), sourceStart: r(0), timeScale: r(1), enabled: true, gain: motionScalar(1) };
-const project = { ...base, assets: [asset], compositions: [{ ...base.compositions[0]!, audio: [placement] }] };
+const project = { ...base, assets: [asset], compositions: [{ ...base.compositions[0], audio: [placement] }] };
 const request = { compositionId: 'main', startSample: 100, sampleRate: 8000, sampleCount: 16, channels: 1 as const };
 function provider(sample: (index: number, channel: number) => number, sampleRate = 8000, channels: 1 | 2 = 1) {
 	const reads: Array<readonly [number, number]> = []; let active = 0; let peak = 0;
@@ -78,7 +78,7 @@ test('M05 mixing cancellation and concurrent-request admission release the sole 
 test('M05 splitting output blocks preserves exact PCM at native-window boundaries and animated gain', async () => {
 	const source = provider((index, channel) => Math.sin(index / 17) * (channel === 0 ? 0.5 : 0.25), 8000, 2);
 	const gain = { ...motionScalar(0), curve: { anchors: [{ position: r(0), value: 0 }, { position: r(30), value: 1 }], segments: [{ kind: 'linear' as const }] } };
-	const mixer = createMotionAudioMixer({ project: { ...project, assets: [{ ...asset, channels: 2 }], compositions: [{ ...project.compositions[0]!, audio: [{ ...placement, gain }, { ...placement, id: 'quiet', gain: motionScalar(0.25) }] }] }, provider: source.value });
+	const mixer = createMotionAudioMixer({ project: { ...project, assets: [{ ...asset, channels: 2 }], compositions: [{ ...project.compositions[0], audio: [{ ...placement, gain }, { ...placement, id: 'quiet', gain: motionScalar(0.25) }] }] }, provider: source.value });
 	const whole = await mixer.mixBlock({ ...request, startSample: r(4095, 2), sampleCount: 64 });
 	const first = await mixer.mixBlock({ ...request, startSample: r(4095, 2), sampleCount: 31 });
 	const second = await mixer.mixBlock({ ...request, startSample: r(4157, 2), sampleCount: 33 });
@@ -90,6 +90,6 @@ test('M05 audio workload and source-rate limits fail before allocating native PC
 	const source = provider(() => 1);
 	const workload = createMotionAudioMixer({ project, provider: source.value, maximumEvaluatedOccurrences: 3 });
 	await assert.rejects(workload.mixBlock(request), /evaluation work budget/iu); assert.equal(source.reads.length, 0); workload.dispose();
-	const fast = createMotionAudioMixer({ project: { ...project, compositions: [{ ...project.compositions[0]!, audio: [{ ...placement, timeScale: r(33) }] }] }, provider: source.value });
+	const fast = createMotionAudioMixer({ project: { ...project, compositions: [{ ...project.compositions[0], audio: [{ ...placement, timeScale: r(33) }] }] }, provider: source.value });
 	await assert.rejects(fast.mixBlock(request), /32:1 resampling budget/iu); assert.equal(source.reads.length, 0); fast.dispose();
 });

@@ -49,7 +49,7 @@ test('Motion paired origin startup refuses stale/tampered bytes before opening e
 });
 test('Motion paired origin bind failure releases its first server and leaves the foreign listener alive', async () => {
 	const { root, sites } = await fixture(); const foreign = createServer((_request, response) => response.end('foreign'));
-	await new Promise<void>(resolve => foreign.listen(Number(new URL(sites[1]!.origin).port), '127.0.0.1', resolve));
+	await new Promise<void>(resolve => foreign.listen(Number(new URL(sites[1].origin).port), '127.0.0.1', resolve));
 	try {
 		await assert.rejects(createMotionLinkedOrigins(sites, revision), /EADDRINUSE/u);
 		await assert.rejects(fetch(`${sites[0].origin}/en/`));

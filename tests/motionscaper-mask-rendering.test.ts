@@ -17,7 +17,7 @@ const project = createMotionscaperProject({ id: 'mask', compositionId: 'main', t
 const rasterizer = () => createCanvasKitMotionRasterizer(kit, { assets: [], fallbackFonts: [], async loadAsset() { throw new Error('No assets.'); } });
 const mask = (options: Partial<MotionMask> = {}): MotionMask => ({ id: 'mask', path: motionRectanglePath({ x: 6, y: 0, width: 4, height: 16 }),
 	opacity: motionScalar(1), feather: motionVector([0, 0]), expansion: motionScalar(0), inverted: false, operation: 'add', ...options });
-const evaluate = (masks: readonly MotionMask[], position: readonly [number, number, number] = [0, 0, 0], time: number = 0) => {
+const evaluate = (masks: readonly MotionMask[], position: readonly [number, number, number] = [0, 0, 0], time = 0) => {
 	const layer = createMotionLayer({ id: 'solid', name: 'Solid', durationFrames: 300, content: { kind: 'solid', color: motionColor([1, 0, 0, 0.5]), size: motionVector([16, 16]) } });
 	return compileMotionscaperProject({ ...project, compositions: [{ ...project.compositions[0], layers: [{ ...layer, masks, transform: { ...layer.transform, position: motionVector(position) } }] }] }).evaluate({ compositionId: 'main', time });
 };

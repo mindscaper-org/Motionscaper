@@ -25,7 +25,7 @@ test('Motion AE selected font association and exact body survive publication, re
 	try {
 		const prepared = await prepareMotionscaperAeImport(manifest(), [], options());
 		assert.equal(database.recordCount('kw-media-motionscaper-editor-v1', 'chunks'), 0);
-		assert.equal(prepared.project.compositions[0]!.layers[0]!.kind, 'text');
+		assert.equal(prepared.project.compositions[0]!.layers[0].kind, 'text');
 		assert.deepEqual(prepared.project.interchangeCustody?.fonts, [{ postScriptName: selected.postScriptName, assetId: 'font-1', sha256, byteLength: 4 }]);
 		await commitMotionscaperAeImport(prepared, { acknowledgeUnsupported: true }, project => store.beginImport(project));
 		const saved = (await store.load(prepared.project.id))!.project, font = saved.assets[0];

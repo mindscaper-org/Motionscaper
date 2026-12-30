@@ -24,7 +24,7 @@ test('queued cancellation aborts its destination immediately, then retry retains
 	const gate = deferred(); let aborted = 0; const titles: string[] = [];
 	const queue = createMotionscaperDeliveryQueue({ store: { readAsset: async () => null }, deliver: async options => { titles.push(options.project.title); if (titles.length === 1) await gate.promise; return new Blob(['ok']); } });
 	const first = queue.enqueue(intent); const second = queue.enqueue({ ...intent, writable: new WritableStream({ abort() { aborted += 1; } }) });
-	await queue.cancel(second.id); assert.equal(aborted, 1); assert.equal(queue.snapshot()[1]!.status, 'cancelled'); await assert.rejects(second.completion, /cancelled/);
+	await queue.cancel(second.id); assert.equal(aborted, 1); assert.equal(queue.snapshot()[1].status, 'cancelled'); await assert.rejects(second.completion, /cancelled/);
 	const retry = queue.retry(second.id); gate.resolve(); await Promise.all([first.completion, retry.completion]);
 	assert.deepEqual(titles, ['Queued project', 'Queued project']); assert.equal(queue.snapshot()[1].attempt, 2); await queue.dispose();
 });
@@ -34,7 +34,7 @@ test('queue admissions bound job count and retained Blob bytes without evicting 
 		deliver: async options => { assert.ok(options.maximumBlobBytes! <= 4); return new Blob(['1234']); } });
 	const first = queue.enqueue(intent); await first.completion;
 	const second = queue.enqueue(intent); await assert.rejects(second.completion, /output.*limit/i);
-	assert.equal(queue.output(first.id)?.size, 4); assert.equal(queue.snapshot()[1]!.status, 'failed'); assert.throws(() => queue.enqueue(intent), /full/);
+	assert.equal(queue.output(first.id)?.size, 4); assert.equal(queue.snapshot()[1].status, 'failed'); assert.throws(() => queue.enqueue(intent), /full/);
 	queue.remove(first.id); assert.equal(queue.output(first.id), null); const retry = queue.retry(second.id); await retry.completion;
 	assert.equal(queue.output(second.id)?.size, 4); await queue.dispose();
 });
@@ -63,7 +63,7 @@ test('successful output publication wins over a late cancellation and metadata a
 	const entered = deferred(); const queue = createMotionscaperDeliveryQueue({ store: { readAsset: async () => null }, deliver: async options => {
 		entered.resolve(); await new Promise<void>(resolve => { options.signal.addEventListener('abort', () => resolve(), { once: true }); }); return new Blob(['committed']);
 	} });
-	const job = queue.enqueue(intent); await entered.promise; await queue.cancel(job.id); assert.equal(queue.snapshot()[0]!.status, 'completed'); assert.equal((await job.completion as Blob).size, 9); await queue.dispose();
+	const job = queue.enqueue(intent); await entered.promise; await queue.cancel(job.id); assert.equal(queue.snapshot()[0].status, 'completed'); assert.equal((await job.completion as Blob).size, 9); await queue.dispose();
 	const bounded = createMotionscaperDeliveryQueue({ store: { readAsset: async () => null }, maximumIntentBytes: 10 });
 	assert.throws(() => bounded.enqueue(intent), /intent memory limit/); assert.equal(bounded.snapshot().length, 0); await bounded.dispose();
 });

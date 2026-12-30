@@ -141,7 +141,7 @@ test('Motion finishing contract survives common admission and actual browser exe
 			}),
 		});
 		assert.equal(result.frameCount, 2); assert.equal(disposed, 1); assert.equal(chunks, 2);
-		assert.deepEqual([...h.frames[0]!.bytes], [...Array<number>(8).fill(encoding === 'srgb' ? 115 : 126), 128, 128, 128, 128]);
+		assert.deepEqual([...h.frames[0].bytes], [...Array<number>(8).fill(encoding === 'srgb' ? 115 : 126), 128, 128, 128, 128]);
 		assert.deepEqual(h.frames[0].init.colorSpace, colorSpace);
 	}
 });
