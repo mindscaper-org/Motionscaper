@@ -143,8 +143,9 @@ test('Motion sustained CDP retains optional backing/embedder bytes from the exis
 			backingStorageBytes: { status: 'available', bytes: 8192 }, embedderHeapBytes: { status: 'available', bytes: 4096 },
 		});
 		assert.equal(samples[0].usedHeapBytes, 1024); assert.equal(samples[0].totalHeapBytes, 2048);
-		assert.equal(socket.sent.filter(request => request.method === 'Runtime.getHeapUsage').length, 1);
-		assert.equal(socket.sent.filter(request => request.method === 'Runtime.evaluate').length, 1);
+		for (const input of ['Runtime.getHeapUsage', 'Runtime.evaluate'] as const) {
+			assert.equal(socket.sent.filter(request => request.method === input).length, 1);
+		}
 	} finally { await observer.close(); }
 });
 

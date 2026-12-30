@@ -25,8 +25,9 @@ test('M09 exact shutter midpoint planning and independent lens quality preserve 
 	assert.deepEqual(plan.samples.map(sample => multiplyRationals(sample.time, composition.frameRate)), [r(157, 16), r(159, 16), r(161, 16), r(163, 16)]);
 	assert.ok(plan.samples.every(sample => sample.weight.num === 1 && sample.weight.den === 4)); assert.equal(plan.depthOfFieldSamples, 8); assert.equal(Object.hasOwn(plan, 'depthOfFieldSampleLimit'), false);
 	assert.deepEqual(planMotionTemporalSamples(authored, time, { temporalSamples: 1 }).samples[0].time, time);
-	assert.equal(planMotionTemporalSamples(authored, time, { depthOfFieldSamples: 2 }).depthOfFieldSamples, 2);
-	assert.equal(planMotionTemporalSamples(authored, time, { depthOfFieldSamples: 2 }).depthOfFieldSampleLimit, 2);
+	for (const property of ['depthOfFieldSamples', 'depthOfFieldSampleLimit'] as const) {
+		assert.equal(planMotionTemporalSamples(authored, time, { depthOfFieldSamples: 2 })[property], 2);
+	}
 	assert.equal(compileMotionscaperProject(changed).evaluate({ compositionId: 'main', time }).depthOfFieldSamples, 8);
 	assert.deepEqual(normalizeMotionscaperProject(JSON.parse(JSON.stringify(changed))).compositions, changed.compositions);
 	assert.equal(h.undo(), true); assert.deepEqual(h.snapshot().project.compositions, project.compositions);

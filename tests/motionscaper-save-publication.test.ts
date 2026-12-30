@@ -44,8 +44,9 @@ test('native Save keeps a complete candidate fenced until explicit publication, 
 		assert.ok(received.snapshot.generation > pending.generation);
 		assert.equal(new TextDecoder().decode(await f.receiver.read({ token: received.snapshot.token, offset: 0, length: f.body.length })), 'next complete archive');
 		await f.receiver.release({ token: received.snapshot.token });
-		assert.deepEqual(await f.files.commit({ token: f.writer.token, byteLength: f.body.length, phase: 'publish' }), published);
-		assert.deepEqual(await f.files.commit({ token: f.writer.token, byteLength: f.body.length, phase: 'status' }), published);
+		for (const input of ['publish', 'status'] as const) {
+			assert.deepEqual(await f.files.commit({ token: f.writer.token, byteLength: f.body.length, phase: input }), published);
+		}
 		await f.files.cancel({ token: f.writer.token }); assert.equal(await readFile(f.path, 'utf8'), 'next complete archive');
 		await f.files.cancel({ token: f.writer.token, acknowledge: true });
 		assert.deepEqual(await readdir(f.directory), ['saved.mscape']);
@@ -162,8 +163,9 @@ test('native backup leaves an in-flight old snapshot readable across prepare, ro
 		await f.files.cancel({ token: f.writer.token, acknowledge: true });
 		const next = await f.files.beginSave({ projectId: 'motion', suggestedName: 'saved.mscape', saveAs: true }); assert.ok(next);
 		await f.files.write({ token: next.token, offset: 0, bytes: f.body });
-		await f.files.commit({ token: next.token, byteLength: f.body.length, phase: 'prepare' });
-		await f.files.commit({ token: next.token, byteLength: f.body.length, phase: 'publish' });
+		for (const input of ['prepare', 'publish'] as const) {
+			await f.files.commit({ token: next.token, byteLength: f.body.length, phase: input });
+		}
 		assert.equal(await readOld(), 'previous complete archive'); await f.receiver.release({ token: old.snapshot.token });
 		const current = await f.receiver.poll({ watchId: f.watch.watchId, afterGeneration: f.generation }); assert.equal(current.state, 'snapshot');
 		if (current.state !== 'snapshot') throw new Error('Missing current descriptor.');

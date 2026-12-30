@@ -27,8 +27,12 @@ test('desktop test artifacts include a third authenticated Motionscaper site and
 });
 
 test('packaged Motionscaper executable selection never falls back to another product', () => {
-	assert.equal(resolvePackagedProductExecutable({ productRoot: '/products', productId: 'motionscaper', platform: 'linux', arch: 'x64' }), '/products/motionscaper/linux-unpacked/motionscaper');
-	assert.equal(resolvePackagedProductExecutable({ productRoot: '/products', productId: 'motionscaper', platform: 'win32', arch: 'arm64' }), '/products/motionscaper/win-arm64-unpacked/Motionscaper.exe');
+	for (const [input, input2, expected] of [
+		['linux', 'x64', '/products/motionscaper/linux-unpacked/motionscaper'],
+		['win32', 'arm64', '/products/motionscaper/win-arm64-unpacked/Motionscaper.exe'],
+	] as const) {
+		assert.equal(resolvePackagedProductExecutable({ productRoot: '/products', productId: 'motionscaper', platform: input, arch: input2 }), expected);
+	}
 });
 
 test('nightly evidence preserves the exact Motionscaper browser and packaged denominator', async () => {
@@ -41,7 +45,8 @@ test('nightly evidence preserves the exact Motionscaper browser and packaged den
 			}
 		}
 		const evidence = await preserveDesktopNightlyTestsCoverageEvidence({ payloadRoot: join(root, 'payload'), runRoot: join(root, 'run') });
-		assert.equal(await readFile(join(evidence, 'browser/motionscaper/site/editor.js'), 'utf8'), 'motionscaper');
-		assert.equal(await readFile(join(evidence, 'electron/motionscaper/manifest.json'), 'utf8'), 'motionscaper');
+		for (const input of ['browser/motionscaper/site/editor.js', 'electron/motionscaper/manifest.json'] as const) {
+			assert.equal(await readFile(join(evidence, input), 'utf8'), 'motionscaper');
+		}
 	} finally { await rm(root, { recursive: true, force: true }); }
 });

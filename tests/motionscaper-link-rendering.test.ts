@@ -36,8 +36,9 @@ test('M10 linked rendering pins a verified saved revision and uses the shared sh
 test('M10 malformed plans, source time and final quality reductions refuse before resource acquisition', async () => {
 	let acquired = 0; const acquire = async () => { acquired++; return { rasterizer, async release() {} }; }; const plan = compileMotionCompositionLink(offer());
 	await assert.rejects(renderMotionCompositionLink({ ...plan }, 0, { purpose: 'final', acquire }), /compiled/u);
-	await assert.rejects(renderMotionCompositionLink(plan, -1, { purpose: 'final', acquire }), /source time/u);
-	await assert.rejects(renderMotionCompositionLink(plan, 10, { purpose: 'final', acquire }), /source time/u);
+	for (const input of [-1, 10] as const) {
+		await assert.rejects(renderMotionCompositionLink(plan, input, { purpose: 'final', acquire }), /source time/u);
+	}
 	await assert.rejects(renderMotionCompositionLink(plan, 0, { purpose: 'final', quality: { temporalSamples: 1 }, acquire } as unknown as Parameters<typeof renderMotionCompositionLink>[2]), /final.*quality/u);
 	await assert.rejects(renderMotionCompositionLink(plan, 0, { purpose: 'preview', quality: { temporalSamples: 5 }, acquire }), /quality/u);
 	await assert.rejects(renderMotionCompositionLink(plan, 0, { purpose: 'final', maximumWorkingBytes: 1, acquire }), /budget/u);

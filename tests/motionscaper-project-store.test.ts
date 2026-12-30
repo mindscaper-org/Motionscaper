@@ -67,8 +67,9 @@ test('asset writes verify content and imports atomically publish a complete offl
 		await assert.rejects(store.save(withAsset, null), /asset/u);
 		await assert.rejects(store.putAsset(asset, new Blob([new Uint8Array([4, 3, 2, 1])])), /digest/u);
 		assert.equal(await store.loadAsset(asset), null);
-		assert.equal(indexedDB.recordCount('kw-media-motionscaper-editor-v1', 'chunks'), 0);
-		assert.equal(indexedDB.recordCount('kw-media-motionscaper-editor-v1', 'staging'), 0);
+		for (const input of ['chunks', 'staging'] as const) {
+			assert.equal(indexedDB.recordCount('kw-media-motionscaper-editor-v1', input), 0);
+		}
 		const blob = await exportMotionscaperArchive(withAsset, () => new Blob([bytes]));
 		assert.ok(blob instanceof Blob);
 		await importMotionscaperArchive(blob, (value) => store.beginImport(value));

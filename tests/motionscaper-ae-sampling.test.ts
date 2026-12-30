@@ -22,8 +22,12 @@ test('explicit AE sampling retains authored expression and keys beside bounded f
 test('AE sampling refuses allocation budgets before evaluation and cooperatively stops between native calls', () => {
 	let calls = 0;
 	const source = { valueAtTime: () => { calls++; return [1, 2]; } };
-	assert.throws(() => sampleMotionAeNumericProperty(original, source, { frameRate: 60, duration: 100 }, () => {}, 'layer', 'p', [], { properties: 0, keys: 0 }), /budget/u);
-	assert.throws(() => sampleMotionAeNumericProperty(original, source, { frameRate: 30, duration: 1 }, () => {}, 'layer', 'p', [], { properties: 0, keys: 262_140 }), /budget/u);
+	for (const [input, input2, input3] of [
+		[60, 100, 0],
+		[30, 1, 262_140],
+	] as const) {
+		assert.throws(() => sampleMotionAeNumericProperty(original, source, { frameRate: input, duration: input2 }, () => {}, 'layer', 'p', [], { properties: 0, keys: input3 }), /budget/u);
+	}
 	assert.equal(calls, 0);
 	assert.throws(() => sampleMotionAeNumericProperty(original, source, { frameRate: 4, duration: 1 }, () => { if (calls === 2) throw new Error('cancelled'); }, 'layer', 'p', [], { properties: 0, keys: 0 }), /cancelled/u);
 	assert.equal(calls, 2);

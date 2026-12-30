@@ -92,8 +92,9 @@ test('M09 preview cache separates explicit temporal and lens quality and validat
 	const base = project(); await client.setProject({ ...base, compositions: [{ ...base.compositions[0], temporal: { shutterOpenFrames: { num: -1, den: 2 }, shutterCloseFrames: { num: 1, den: 2 }, samples: 4 }, depthOfFieldSamples: 8 }] }, assets);
 	try {
 		await client.seek({ compositionId: 'main', time: 0 });
-		await client.seek({ compositionId: 'main', time: 0, quality: { temporalSamples: 1 } });
-		await client.seek({ compositionId: 'main', time: 0, quality: { temporalSamples: 4 } });
+		for (const input of [1, 4] as const) {
+			await client.seek({ compositionId: 'main', time: 0, quality: { temporalSamples: input } });
+		}
 		assert.deepEqual(red, [4, 1, 4]); assert.equal(requested.length, 2);
 		// An explicit root-equivalent lens cap can still change nested compositions, so it has a distinct cache key.
 		await client.seek({ compositionId: 'main', time: 0, quality: { depthOfFieldSamples: 8 } }); assert.equal(requested.length, 3);

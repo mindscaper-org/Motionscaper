@@ -222,8 +222,9 @@ test('independent Motion PNG pixels refuse corrupt, truncated, oversized and uns
 	const corrupt = new Uint8Array(valid); corrupt[29] ^= 1;
 	assert.throws(() => decodeMotionPngPixels(corrupt), /CRC/u);
 	for (const end of [7, 20, valid.length - 1, valid.length - 12]) assert.throws(() => decodeMotionPngPixels(valid.subarray(0, end)), /PNG/u);
-	assert.throws(() => decodeMotionPngPixels(pixelsPng(rows, { width: 0 })), /dimensions/u);
-	assert.throws(() => decodeMotionPngPixels(pixelsPng(rows, { width: 0xffff_ffff })), /dimensions/u);
+	for (const input of [0, 0xffff_ffff] as const) {
+		assert.throws(() => decodeMotionPngPixels(pixelsPng(rows, { width: input })), /dimensions/u);
+	}
 	for (const change of [{ depth: 16 }, { colorType: 2 }, { interlace: 1 }]) assert.throws(() => decodeMotionPngPixels(pixelsPng(rows, change)), /RGBA8/u);
 	assert.throws(() => decodeMotionPngPixels(pixelsPng(new Uint8Array(44))), /scanlines/u);
 	assert.throws(() => decodeMotionPngPixels(pixelsPng(new Uint8Array(46))), /larger than/u);

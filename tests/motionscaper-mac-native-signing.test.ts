@@ -85,8 +85,9 @@ async function fixture(t: TestContext, platform: Platform = 'darwin', helper = t
 }
 async function packageResources(f: Awaited<ReturnType<typeof fixture>>) {
 	await mkdir(f.resources, { recursive: true }); await createPackage(join(f.stage, 'app'), join(f.resources, 'app.asar'));
-	await cp(join(f.stage, 'renderer'), join(f.resources, 'renderer'), { recursive: true });
-	await cp(join(f.stage, 'runtime'), join(f.resources, 'runtime'), { recursive: true });
+	for (const input of ['renderer', 'runtime'] as const) {
+		await cp(join(f.stage, input), join(f.resources, input), { recursive: true });
+	}
 }
 function signing(value: unknown) {
 	assert.ok(value && typeof value === 'object'); const proof: unknown = Reflect.get(value, 'signing');

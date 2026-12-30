@@ -102,8 +102,9 @@ test('M02 refused and interrupted claims leave no project or orphan writer visib
 		const lease = await store.acquireWriteAccess('project'); await store.releaseWriteAccess(lease);
 		const interrupted = store.acquireWriteAccess('pending'); const closing = store.close();
 		await assert.rejects(interrupted, /write access/iu); await closing;
-		assert.equal(indexedDB.recordCount('kw-media-motionscaper-editor-v1', 'writeLeases'), 0);
-		assert.equal(indexedDB.recordCount('kw-media-motionscaper-editor-v1', 'projects'), 0);
+		for (const input of ['writeLeases', 'projects'] as const) {
+			assert.equal(indexedDB.recordCount('kw-media-motionscaper-editor-v1', input), 0);
+		}
 	} finally { await store.close(); }
 });
 

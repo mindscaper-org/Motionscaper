@@ -47,8 +47,9 @@ test('Motion AE export preserves unsupported curves and expressions only in sour
 	}] }] });
 	const props = result.exchange.compositions[0].layers[0].properties;
 	assert.deepEqual(numeric(props, 'ADBE Position').keys, []); assert.equal(numeric(props, 'ADBE Opacity').expression?.disposition, 'unsupported');
-	assert.ok(result.exchange.report.some(entry => entry.code === 'expression' && entry.status === 'unsupported'));
-	assert.ok(result.exchange.report.some(entry => entry.code === 'curve-mapping' && entry.status === 'unsupported'));
+	for (const input of ['expression', 'curve-mapping'] as const) {
+		assert.ok(result.exchange.report.some(entry => entry.code === input && entry.status === 'unsupported'));
+	}
 	assert.equal(result.revision.project.compositions[0].layers[0].transform.opacity.expression?.source, 'value * 2');
 });
 test('Motion AE export leaves unsupported content as named nulls and reports audio, 3D and advanced rendering', () => {

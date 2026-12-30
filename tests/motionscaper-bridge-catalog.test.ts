@@ -41,8 +41,9 @@ test('M10 stale, unknown-origin and foreign-owner bridge translations retain the
 });
 
 test('M10 bridge catalog loader preserves English/German defaults and refuses mismatched catalogs', async () => {
-	assert.deepEqual(await loadMotionLinkBridgeCopy('en', { loaders: {} }), MOTION_LINK_BRIDGE_COPY_BY_LOCALE.en);
-	assert.deepEqual(await loadMotionLinkBridgeCopy('de', { loaders: {} }), MOTION_LINK_BRIDGE_COPY_BY_LOCALE.de);
+	for (const input of ['en', 'de'] as const) {
+		assert.deepEqual(await loadMotionLinkBridgeCopy(input, { loaders: {} }), MOTION_LINK_BRIDGE_COPY_BY_LOCALE[input]);
+	}
 	await assert.rejects(loadMotionLinkBridgeCopy('fr', { loaders: { fr: () => Promise.resolve(catalog(entries(), 'es')) } }), /does not match/u);
 	await assert.rejects(loadMotionLinkBridgeCopy('fr', { loaders: { fr: () => Promise.reject(new Error('Unavailable catalog chunk')) } }), /Unavailable catalog chunk/u);
 });

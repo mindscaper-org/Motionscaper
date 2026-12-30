@@ -39,8 +39,9 @@ test('out-of-focus translucent depth rays spread coverage without blurring 2D ov
 test('lens quality and combined ray work are admitted before source or target acquisition', async () => {
 	let allocations = 0; const compositor = { supportsReplacement: true, retainedSurfaceCount: 1 as const, begin() { allocations++; throw new Error('Must not allocate.'); } };
 	const input = frame([card, camera], 4);
-	await assert.rejects(renderMotionCompositionFrame(input, { rasterizer, compositor, depthOfFieldSamples: 5 }), /quality|samples/u);
-	await assert.rejects(renderMotionCompositionFrame(input, { rasterizer, compositor, depthOfFieldSamples: 0 }), /quality|samples/u);
+	for (const input2 of [5, 0] as const) {
+		await assert.rejects(renderMotionCompositionFrame(input, { rasterizer, compositor, depthOfFieldSamples: input2 }), /quality|samples/u);
+	}
 	await assert.rejects(renderMotionCompositionFrame({ ...frame([card, camera]), width: 4096, height: 4096 }, { rasterizer, compositor }), /ray.*budget/u);
 	assert.equal(allocations, 0);
 });

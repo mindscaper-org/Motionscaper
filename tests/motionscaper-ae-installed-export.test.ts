@@ -141,8 +141,9 @@ test('failed native expression evaluation preserves authored custody and reports
 	const fixture = host(); vm.runInNewContext(await script(true), fixture.sandbox, { timeout: 5000 });
 	assert.match(fixture.alerts[0], /Exchange written/u);
 	const exchange = parseMotionAeExchange([...fixture.files].find(([path]) => path.endsWith('/motionae.json'))![1]);
-	assert.ok(exchange.report.some((entry) => entry.code === 'sampling-failed' && entry.status === 'unsupported'));
-	assert.ok(exchange.report.some((entry) => entry.code === 'expression' && entry.status === 'unsupported'));
+	for (const input of ['sampling-failed', 'expression'] as const) {
+		assert.ok(exchange.report.some((entry) => entry.code === input && entry.status === 'unsupported'));
+	}
 });
 test('rendered JSX retains full original exchange and copies every full-composition frame before publishing', async () => {
 	const fixture = host(); vm.runInNewContext(await script(false, true), fixture.sandbox, { timeout: 5000 });

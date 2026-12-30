@@ -42,10 +42,9 @@ test('timeline layer drag follows its owning pointer and lets Escape cancel the 
 		await pointer('onPointerDown', 10, 10);
 		await pointer('onPointerMove', 10, 30);
 		await pointer('onPointerDown', 11, 40);
-		await pointer('onPointerMove', 11, 80);
-		await pointer('onPointerUp', 11, 80);
-		await pointer('onPointerCancel', 11, 80);
-		await pointer('onLostPointerCapture', 11, 80);
+		for (const input of ['onPointerMove', 'onPointerUp', 'onPointerCancel', 'onLostPointerCapture'] as const) {
+			await pointer(input, 11, 80);
+		}
 		assert.deepEqual(moves, []);
 		await pointer('onPointerUp', 10, 30);
 		assert.deepEqual(moves, [12]);

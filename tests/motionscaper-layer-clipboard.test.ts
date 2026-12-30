@@ -101,8 +101,9 @@ test('M08 clipboard retains expression-only audio assets and remaps only intrins
 	assert.equal(plan.requiredAssets[0].sha256, sound.sha256);
 	const pasted = createMotionscaperHistory(destination).commit(plan.commands);
 	const expected = 'audioAmplitude("pasted-asset-sound", time) + ("sound" == "sound" ? 0 : 1)';
-	assert.equal(pasted.compositions[0].layers[0].transform.opacity.expression!.source, expected);
-	assert.equal(pasted.compositions[1].layers[0].transform.opacity.expression!.source, expected);
+	for (const input of [0, 1] as const) {
+		assert.equal(pasted.compositions[input].layers[0].transform.opacity.expression!.source, expected);
+	}
 	assert.equal(pasted.compositions[1].audio[0].gain.expression!.source, expected);
 });
 test('M08 clipboard refuses unresolved audio source dependencies while malformed non-audio source remains editable', () => {
