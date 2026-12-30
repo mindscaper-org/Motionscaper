@@ -105,8 +105,7 @@ export async function renderMotionMaximum(application: Application, kind: Motion
 	if (kind === 'index') { await motionSustainedMenu(application.page, 'File', 'Render Queue'); await expect(job).toHaveCount(1); await expect(job.getByRole('status')).toHaveText('Cancelled'); }
 	const retryProgress = kind === 'index' ? motionMaximumRetryProgress(job, profile.frames) : undefined;
 	const observer = await startMotionMaximumObservation(application, { logPath: join(directory, 'render-memory.jsonl'), frames: profile.frames, deadline: profile.timeoutMs, progress: async () => {
-		if (kind !== 'index') return motionSustainedRenderProgress(dialog, profile.frames);
-		return retryProgress!();
+		return kind !== 'index' ? motionSustainedRenderProgress(dialog, profile.frames) : retryProgress!();
 	} });
 	let encoder: Awaited<ReturnType<typeof startMotionSustainedEncoderSampler>> | undefined;
 	let encoderResult: Awaited<ReturnType<NonNullable<typeof encoder>['stop']>> | null = null, measurement: unknown, primary: unknown;

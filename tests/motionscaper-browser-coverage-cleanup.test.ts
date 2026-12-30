@@ -174,8 +174,7 @@ class FakeSession extends EventEmitter {
 		const failure = this.failures.get(method); if (failure) throw failure;
 		if (method === 'Profiler.takePreciseCoverage') return { result: [] };
 		if (method === 'Debugger.getScriptSource') return { scriptSource: '' };
-		if (method === 'Runtime.evaluate') return { result: { value: true } };
-		return {};
+		return method === 'Runtime.evaluate' ? { result: { value: true } } : {};
 	}
 	async detach() { this.detached = true; if (this.detachFailure) throw this.detachFailure; }
 	close() { if (this.closeFailure) throw this.closeFailure; this.emit('close'); }

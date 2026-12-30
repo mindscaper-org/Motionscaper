@@ -38,9 +38,7 @@ function browser() {
 		evaluateHandle(action: () => unknown) {
 			state = inBrowser(action);
 			return Promise.resolve({
-				evaluate: (action: (value: unknown) => unknown) => {
-					return Promise.resolve(inBrowser(() => action(state)));
-				},
+				evaluate: (action: (value: unknown) => unknown) => Promise.resolve(inBrowser(() => action(state))),
 				dispose: () => { disposed++; return Promise.resolve(); },
 			} as JSHandle);
 		},

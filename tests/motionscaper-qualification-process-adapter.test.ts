@@ -177,8 +177,7 @@ test('Linux inspection refuses malformed confirming stat data', linuxOnly, async
 test('Linux inspection refuses a birth replaced after an intermediate live confirmation', linuxOnly, async context => {
 	let missingExecutable = false, confirmations = 0;
 	const { native } = await observer(context, () => {
-		if (!missingExecutable || ++confirmations <= 2) return processStat();
-		return processStat('Z', '999');
+		return !missingExecutable || ++confirmations <= 2 ? processStat() : processStat('Z', '999');
 	}, () => { if (missingExecutable) throw procError('ENOENT'); return child.executable; });
 	await native.inspect(child.pid); missingExecutable = true;
 	await assert.rejects(native.inspect(child.pid), /birth|identity|executable is unavailable/u);

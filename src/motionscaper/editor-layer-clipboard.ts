@@ -126,7 +126,6 @@ function remapMedia(original: MotionLayer, assets: ReadonlyMap<string, string>, 
 	}
 	if (layer.kind === 'image' || layer.kind === 'footage') return { ...layer, assetId: assets.get(layer.assetId)! };
 	if (layer.kind === 'text') return { ...layer, document: { ...layer.document, runs: layer.document.runs.map((run) => ({ ...run, fontAssetId: assets.get(run.fontAssetId)! })) } };
-	if (layer.kind === 'precomp') return { ...layer, compositionId: compositions.get(layer.compositionId)! };
-	return layer;
+	return layer.kind === 'precomp' ? { ...layer, compositionId: compositions.get(layer.compositionId)! } : layer;
 }
 function assetDescriptor(asset: MotionAsset) { const { id: _id, name: _name, ...descriptor } = asset; return JSON.stringify(descriptor); }

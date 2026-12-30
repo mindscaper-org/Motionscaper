@@ -9,8 +9,7 @@ import { loadMotionscaperAssetBytes, type MotionAssetReader } from '../../../../
 interface Drag { readonly pointerId: number; readonly index: number; readonly original: readonly MotionVector2[] }
 function stepPixel(position: number, movement: number, extent: number) {
 	if (movement > 0) return Math.max(position, Math.min(position + movement, extent - 1));
-	if (movement < 0) return Math.min(position, Math.max(position + movement, 0));
-	return position;
+	return movement < 0 ? Math.min(position, Math.max(position + movement, 0)) : position;
 }
 export default function MotionTrackingFrame({ copy, source, store, frame, points, disabled, onPoints }: Readonly<{
 	copy: Readonly<Record<string, string>>; source: MotionTrackingSource; store: MotionAssetReader; frame: number;

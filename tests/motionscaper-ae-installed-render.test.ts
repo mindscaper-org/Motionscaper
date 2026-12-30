@@ -18,7 +18,7 @@ function host(options: { count?: number; queueLength?: number; renderFailure?: b
 	class Folder {
 		readonly fsName: string; constructor(path: string) { this.fsName = path; } get exists() { return folders.has(this.fsName); } create() { folders.add(this.fsName); return true; }
 		getFiles() { return [...files.keys()].filter(path => path.startsWith(this.fsName + '/')).map(path => new File(path)); }
-		remove() { if (this.getFiles().length) return false; return folders.delete(this.fsName); }
+		remove() { return this.getFiles().length ? false : folders.delete(this.fsName); }
 	}
 	const settings = new Map<string, string>(), output = { templates: ['User PNG Alpha'], file: new File('/unset'), postRenderAction: 'import', applyTemplate: (name: string) => assert.equal(name, 'User PNG Alpha') };
 	const item = { timeSpanStart: 42, timeSpanDuration: 1, skipFrames: 2, render: false, numOutputModules: 1,

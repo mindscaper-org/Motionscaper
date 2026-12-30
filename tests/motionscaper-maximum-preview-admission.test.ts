@@ -30,8 +30,7 @@ function fixture(blockFirstRead = false) {
 	const frame = {
 		async isEnabled() {
 			enabledReads++;
-			if (blockFirstRead && enabledReads === 1) return delayedRead;
-			return ready;
+			return blockFirstRead && enabledReads === 1 ? delayedRead : ready;
 		},
 		async fill(value: string) {
 			fills.push(value);

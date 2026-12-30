@@ -49,8 +49,7 @@ export async function openMotionscaperDesktopProject(session: MotionscaperDocume
 	onAdobeProject?: (file: File) => void | Promise<void>): Promise<'browser' | 'cancelled' | 'opened' | 'opaque' | 'review' | 'after-effects'> {
 	if (!files) return 'browser';
 	const selected = await selectMotionscaperDesktopArchive(files);
-	if (!selected) return 'cancelled';
-	return openMotionscaperDesktopArchiveSelection(session, selected, onOpaque, onReview, onAdobeProject);
+	return !selected ? 'cancelled' : openMotionscaperDesktopArchiveSelection(session, selected, onOpaque, onReview, onAdobeProject);
 }
 
 export async function openMotionscaperDesktopArchiveSelection(session: MotionscaperDocumentSession, selected: MotionDesktopArchiveInput,

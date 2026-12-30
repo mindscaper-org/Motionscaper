@@ -62,8 +62,7 @@ for (const terminalState of ['Z', 'X']) for (const boundary of ['post-read', 'co
 			reads++;
 			return stat(helper, reads >= (boundary === 'post-read' ? 2 : 3) ? terminalState : 'S');
 		}
-		if (path.endsWith('/cmdline') && ++commands === 2) return '';
-		return original;
+		return path.endsWith('/cmdline') && ++commands === 2 ? '' : original;
 	});
 	assert.deepEqual(await sampleMotionSustainedEncoder({ owner, helperPath, retainProcesses: () => undefined }), []);
 });
@@ -161,8 +160,7 @@ for (const boundary of ['owner', 'helper', 'parent', 'memory', 'argv']) test(`Mo
 		if (path === `/proc/${helper.pid}/stat` && ++helperReads === 2 && boundary === 'helper') return stat({ ...helper, startTicks: '999' });
 		if (path === `/proc/${helper.pid}/stat` && boundary === 'parent') return stat({ ...helper, parentPid: 2 });
 		if (path.endsWith('/smaps_rollup') && boundary === 'memory') throw Object.assign(new Error('denied'), { code: 'EACCES' });
-		if (path.endsWith('/cmdline') && ++commandReads === 2 && boundary === 'argv') return command.replace('input', 'changed');
-		return text;
+		return path.endsWith('/cmdline') && ++commandReads === 2 && boundary === 'argv' ? command.replace('input', 'changed') : text;
 	});
 	await assert.rejects(sampleMotionSustainedEncoder({ owner, helperPath, retainProcesses: () => undefined }), /changed|parent|denied/u);
 });

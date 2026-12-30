@@ -46,8 +46,7 @@ test('Motion AE package refuses altered media, cancellation and oversized source
 test('Motion AE export rejects media changed between retained source and exchange emission', async () => {
 	const prepared = prepareMotionscaperAeExport(project()); let pictures = 0;
 	await assert.rejects(createMotionscaperAeExportPackage(prepared, asset => {
-		if (asset.id === 'image' && ++pictures === 2) return new Blob([new Uint8Array([8, 2, 3, 4])]);
-		return new Blob([body]);
+		return asset.id === 'image' && ++pictures === 2 ? new Blob([new Uint8Array([8, 2, 3, 4])]) : new Blob([body]);
 	}, { acknowledgeUnsupported: true }), error => {
 		const primary: unknown = error instanceof AggregateError ? error.errors[0] : error; assert.ok(primary instanceof Error); assert.match(primary.message, /digest.*changed/iu); return true;
 	}); assert.equal(pictures, 2);
