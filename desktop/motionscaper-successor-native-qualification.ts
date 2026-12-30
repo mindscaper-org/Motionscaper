@@ -22,7 +22,7 @@ export async function qualifyFramescaperSuccessorNativeLink(): Promise<void> {
 	const target = motionQualificationTarget(); requireMotionQualificationHost(target);
 	const root = resolve(import.meta.dirname, '..'), selected = resolveMotionQualificationPaths(root, 'framescaper-successor', process.arch), executable = selected.executable;
 	await access(executable);
-	const stageRoot = selected.stage, resources = selected.resources;
+	const { stage: stageRoot, resources } = selected;
 	const stage = await verifyFramescaperSuccessorDesktopStage(stageRoot, target); await verifyFramescaperSuccessorPackagedResources(resources, stage);
 	const stageMetadata = JSON.parse(await readFile(join(stageRoot, 'stage-manifest.json'), 'utf8')) as { sourceRevision: string };
 	assert.match(stageMetadata.sourceRevision, /^[a-f0-9]{40}(?:[a-f0-9]{24})?$/u);
