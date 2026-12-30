@@ -21,9 +21,13 @@ test('Framescaper successor is explicit and never upgrades the 1.0 baseline', ()
 	const baseline = { schemaFamily: 'framescaper', schemaVersion: 1 };
 	const successor = { ...baseline, schemaVersion: 2 };
 	assert.equal(currentProjectSchemaVersion('framescaper'), 1);
-	assert.equal(currentProjectSchemaVersion('framescaper', 'successor'), 2);
-	assert.equal(currentProjectSchemaVersion('soundscaper', 'successor'), 1);
-	assert.equal(currentProjectSchemaVersion('motionscaper', 'successor'), 1);
+	for (const [input, expected] of [
+		['framescaper', 2],
+		['soundscaper', 1],
+		['motionscaper', 1],
+	] as const) {
+		assert.equal(currentProjectSchemaVersion(input, 'successor'), expected);
+	}
 	assert.equal(classifyProjectSchemaIdentity(successor, 'framescaper').disposition, 'future');
 	assert.equal(classifyProjectSchemaIdentity(successor, 'framescaper', 'successor').disposition, 'current');
 	assert.equal(classifyProjectSchemaIdentity(baseline, 'framescaper', 'successor').disposition, 'legacy');

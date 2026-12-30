@@ -14,10 +14,14 @@ test('native MSVC reference plan retains spaced paths as literal argv and select
 			c: 'C:\\VS tools\\cl.exe', cxx: 'C:\\VS tools\\cl.exe', pkgConfig: 'C:\\tools space\\pkg-config.exe', rc: 'C:\\SDK tools\\rc.exe' } });
 	assert.equal(plan.decoder, 'C:\\owned output\\motion-reference-decoder.exe');
 	assert.deepEqual(plan.commands[0]?.args.slice(0, 6), ['-S', 'C:\\source checkout\\scripts\\lib\\motionscaper-reference-native', '-B', 'C:\\owned output\\reference-build', '--fresh', '-G']);
-	assert.ok(plan.commands[0]?.args.includes('Ninja Multi-Config'));
-	assert.ok(plan.commands[0]?.args.includes('-DCMAKE_TOOLCHAIN_FILE=C:/source checkout/native/framescaper-media-host/build/toolchains/win-arm64.cmake'));
-	assert.ok(plan.commands[0]?.args.includes('-DFRAMESCAPER_CXX_COMPILER=C:/VS tools/cl.exe'));
-	assert.ok(plan.commands[0]?.args.includes('-DCMAKE_RC_COMPILER=C:/SDK tools/rc.exe'));
+	for (const input of [
+		'Ninja Multi-Config',
+		'-DCMAKE_TOOLCHAIN_FILE=C:/source checkout/native/framescaper-media-host/build/toolchains/win-arm64.cmake',
+		'-DFRAMESCAPER_CXX_COMPILER=C:/VS tools/cl.exe',
+		'-DCMAKE_RC_COMPILER=C:/SDK tools/rc.exe',
+	] as const) {
+		assert.ok(plan.commands[0]?.args.includes(input));
+	}
 	assert.ok(plan.commands[0]?.args.includes(`-DMOTION_REFERENCE_LIBRARY_DIRECTORIES=${roots('C:\\native work', true).map(root => win32.join(root, 'lib').replaceAll('\\', '/')).join(';')}`));
 	assert.deepEqual(plan.commands[1]?.args, ['--build', 'C:\\owned output\\reference-build', '--config', 'Release', '--target', 'motion-reference-decoder', '--parallel', '1']);
 	assert.ok(plan.commands.every(command => command.executable === 'C:\\tools space\\cmake.exe'));

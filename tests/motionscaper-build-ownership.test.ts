@@ -9,12 +9,14 @@ import { resolve } from 'node:path';
 
 test('motion scene and lazy raster runtime have distinct semantic chunk owners', () => {
 	const owner = (path: string) => motionChunkGroups.find((group) => group.test.test(path))?.name;
-	assert.equal(owner('/src/common/editor/motion-composition.ts'), 'motion-domain');
-	assert.equal(owner('/src/common/editor/motion-canvaskit-browser.ts'), 'motion-raster');
-	assert.equal(owner('/src/common/editor/controller/composition/motion-raster-runtime.ts'), 'motion-raster');
-	assert.equal(owner('/config/motionscaper-raster-runtime.json'), 'motion-raster');
-	assert.equal(owner('/node_modules/canvaskit-wasm/bin/canvaskit.js'), 'motion-raster');
-	assert.equal(owner('/node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2?url'), 'motion-raster');
+	for (const [input, expected, input2] of [
+		['/src/common/editor/motion-composition.ts', 'motion-domain', '/src/common/editor/motion-canvaskit-browser.ts'],
+		['/src/common/editor/controller/composition/motion-raster-runtime.ts', 'motion-raster', '/config/motionscaper-raster-runtime.json'],
+		['/node_modules/canvaskit-wasm/bin/canvaskit.js', 'motion-raster', '/node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2?url'],
+	] as const) {
+		assert.equal(owner(input), expected);
+		assert.equal(owner(input2), 'motion-raster');
+	}
 	assert.equal(owner('/src/common/editor/ui/motionscaper/MotionscaperShell.tsx'), undefined);
 });
 
@@ -80,10 +82,13 @@ test('shared Framescaper runtime ownership is independently eager while successo
 		assert.ok(reached.has(resolve(import.meta.dirname, '..', path)), `${path} is actually reached during baseline bootstrap`);
 	}
 	assert.equal(chunkGroupForModulePath('src/framescaper/editor-project-successor-runtime.ts'), 'framescaper-successor-runtime');
-	assert.equal(chunkGroupForModulePath('src/framescaper/editor-project-finishing-source-rebind.ts'), 'framescaper-source-rebind');
-	assert.equal(isEagerlyLoadedModule('src/framescaper/editor-project-finishing-source-rebind.ts'), true);
-	assert.equal(chunkGroupForModulePath('src/framescaper/selected-finishing-exact-frame-support.ts'), 'framescaper-timeline-images');
-	assert.equal(isEagerlyLoadedModule('src/framescaper/selected-finishing-exact-frame-support.ts'), true);
+	for (const [input, expected] of [
+		['src/framescaper/editor-project-finishing-source-rebind.ts', 'framescaper-source-rebind'],
+		['src/framescaper/selected-finishing-exact-frame-support.ts', 'framescaper-timeline-images'],
+	] as const) {
+		assert.equal(chunkGroupForModulePath(input), expected);
+		assert.equal(isEagerlyLoadedModule(input), true);
+	}
 	assert.equal(chunkGroupForModulePath('src/framescaper/visual-finishing-kernel.ts'), 'framescaper-timeline-images');
 	assert.ok(reached.has(resolve(import.meta.dirname, '../src/common/i18n/site-copy.js')));
 });

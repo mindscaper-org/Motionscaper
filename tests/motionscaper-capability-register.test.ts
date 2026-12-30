@@ -35,10 +35,14 @@ test('Motion development claims match its independent profile without extending 
 	assert.deepEqual(Object.keys(register.products).sort(), [...PRODUCT_IDS].sort());
 	const motion = register.products.motionscaper; assert.ok(motion);
 	assert.equal(motion.profileEvidence, 'src/motionscaper/product.js');
-	assert.deepEqual(motion.projectFeatures, PRODUCT_PROFILES.motionscaper.capabilities);
-	assert.deepEqual(motion.applicationFeatures, PRODUCT_PROFILES.motionscaper.applicationFeatures);
-	assert.deepEqual(motion.importFamilies, PRODUCT_PROFILES.motionscaper.importChoices);
-	assert.deepEqual(motion.exportFamilies, PRODUCT_PROFILES.motionscaper.exportChoices);
+	for (const [property, expected] of [
+		['projectFeatures', 'capabilities'],
+		['applicationFeatures', 'applicationFeatures'],
+		['importFamilies', 'importChoices'],
+		['exportFamilies', 'exportChoices'],
+	] as const) {
+		assert.deepEqual(motion[property], PRODUCT_PROFILES.motionscaper[expected]);
+	}
 	assert.deepEqual(motion.release, { softwareStatus: 'pre-release', channel: 'candidate', candidateVersion: '0.1.0-alpha.1', stableTarget: null });
 	assert.equal(motion.projectSchemaIdentity.schemaFamily, 'motionscaper'); assert.equal(motion.projectSchemaIdentity.schemaVersion, 1);
 	assert.deepEqual(register.projectSchemaBaselines.map(({ schemaFamily, schemaVersion, status }) => [schemaFamily, schemaVersion, status]), [

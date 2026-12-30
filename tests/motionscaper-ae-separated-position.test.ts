@@ -27,9 +27,13 @@ function convert(children: readonly MotionAeProperty[]) {
 test('AE separated Position uses independent authored axis curves instead of stale combined values', () => {
 	const input = channels(), { transform, report } = convert(input), { position } = transform;
 	assert.deepEqual(position.value, [10, 20, 0]);
-	assert.equal(evaluateInterpolationCurve(position.curves[0]!, 12), 15);
-	assert.equal(evaluateInterpolationCurve(position.curves[1]!, 12), 20);
-	assert.equal(evaluateInterpolationCurve(position.curves[1]!, 24), 40);
+	for (const [input, input2, expected] of [
+		[0, 12, 15],
+		[1, 12, 20],
+		[1, 24, 40],
+	] as const) {
+		assert.equal(evaluateInterpolationCurve(position.curves[input]!, input2), expected);
+	}
 	assert.deepEqual(position.curves[0]!.anchors.map(anchor => anchor.position), [{ num: 0, den: 1 }, { num: 48, den: 1 }]);
 	assert.equal(position.curves[2], null);
 	assert.ok(report.some(entry => entry.code === 'position-separation' && entry.status === 'editable'));

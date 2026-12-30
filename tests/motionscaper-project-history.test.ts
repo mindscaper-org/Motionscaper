@@ -21,12 +21,14 @@ test('M02 command transactions are atomic and history revisions remain monotonic
 	assert.throws(() => history.commit([{ type: 'project/rename', title: 'Must roll back' }, { type: 'layer/add', compositionId: 'main', layer: visual(), index: 0 }]), /duplicate/iu);
 	assert.deepEqual(history.snapshot(), before);
 	assert.equal(history.undo(), true);
-	assert.equal(history.snapshot().project.revision, 2);
-	assert.equal(history.snapshot().project.compositions[0].layers.length, 0);
-	assert.equal(history.redo(), true);
-	assert.equal(history.snapshot().project.revision, 3);
-	assert.equal(history.snapshot().project.compositions[0].layers.length, 1);
-	assert.equal(history.redo(), false);
+	for (const [expected, expected2, expected3] of [
+		[2, 0, true],
+		[3, 1, false],
+	] as const) {
+		assert.equal(history.snapshot().project.revision, expected);
+		assert.equal(history.snapshot().project.compositions[0].layers.length, expected2);
+		assert.equal(history.redo(), expected3);
+	}
 });
 
 test('M03 trimming and splitting preserve the complete authored keyframe authority', () => {

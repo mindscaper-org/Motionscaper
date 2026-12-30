@@ -59,9 +59,13 @@ test('Motion process optional failures remain explicit and cannot replace requir
 	const sampled = await sampleMotionOwnedProcesses(root, []);
 	assert.equal(sampled.rssBytes, 16384); assert.equal(sampled.pssBytes, 8192);
 	for (const process of sampled.processes) {
-		assert.deepEqual(process.details.privateCleanBytes, { status: 'unavailable', reason: 'duplicate' });
-		assert.deepEqual(process.details.pssFileBytes, { status: 'unavailable', reason: 'invalid' });
-		assert.deepEqual(process.details.anonymousBytes, { status: 'unavailable', reason: 'not-reported' });
+		for (const [property, expected] of [
+			['privateCleanBytes', 'duplicate'],
+			['pssFileBytes', 'invalid'],
+			['anonymousBytes', 'not-reported'],
+		] as const) {
+			assert.deepEqual(process.details[property], { status: 'unavailable', reason: expected });
+		}
 	}
 });
 

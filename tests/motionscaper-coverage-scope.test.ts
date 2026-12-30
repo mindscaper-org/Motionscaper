@@ -5,10 +5,14 @@ import { COVERAGE_SCOPES, analyzeCoverageSummary, classifyProductionCoveragePath
 
 test('Motion-owned intent and UI have an independent production coverage scope', () => {
 	for (const path of ['src/motionscaper/editor-project-store.ts', 'src/motionscaper/ui/MotionscaperEditorBootstrap.tsx']) assert.equal(classifyProductionCoveragePath(path), 'motionscaper');
-	assert.equal(classifyProductionCoveragePath('src/common/editor/motion-audio-mixer.ts'), 'editor');
-	assert.equal(classifyProductionCoveragePath('desktop/motionscaper-main.ts'), 'desktop');
-	assert.equal(classifyProductionCoveragePath('src/framescaper/project.ts'), 'framescaper');
-	assert.equal(classifyProductionCoveragePath('src/soundscaper/project.ts'), 'soundscaper');
+	for (const [input, expected] of [
+		['src/common/editor/motion-audio-mixer.ts', 'editor'],
+		['desktop/motionscaper-main.ts', 'desktop'],
+		['src/framescaper/project.ts', 'framescaper'],
+		['src/soundscaper/project.ts', 'soundscaper'],
+	] as const) {
+		assert.equal(classifyProductionCoveragePath(input), expected);
+	}
 	assert.equal(classifyProductionCoveragePath('src/motionscaper-other/project.ts'), null);
 });
 

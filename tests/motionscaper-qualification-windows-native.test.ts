@@ -32,9 +32,9 @@ async function readClosure(directory: string, id: string) {
 }
 function assertPhysicalClosure(closure: NativeClosure) {
 	assert.equal(closure.physicalClosed, true);
-	assert.equal(closure.details.ownershipResolved, true);
-	assert.equal(closure.details.stdoutClosed, true);
-	assert.equal(closure.details.stderrClosed, true);
+	for (const property of ['ownershipResolved', 'stdoutClosed', 'stderrClosed'] as const) {
+		assert.equal(closure.details[property], true);
+	}
 	assert.equal(closure.details.accounting.activeProcesses, 0);
 	assert.deepEqual(closure.details.survivorsAfterCleanup, []);
 }

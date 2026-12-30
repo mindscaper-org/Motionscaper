@@ -77,9 +77,9 @@ for (const target of targets) {
 		}
 		assert.equal(codecEnvironment.CC, windows ? 'cl.exe' : join(root, 'authenticated-tools', 'c'));
 		assert.equal(codecEnvironment.CXX, windows ? 'cl.exe' : join(root, 'authenticated-tools', 'cxx'));
-		assert.ok(configure.args.includes('--enable-vp9'));
-		assert.ok(configure.args.includes('--disable-shared'));
-		assert.ok(configure.args.includes('--enable-static'));
+		for (const input of ['--enable-vp9', '--disable-shared', '--enable-static'] as const) {
+			assert.ok(configure.args.includes(input));
+		}
 		assert.ok(!configure.args.includes('--enable-external-build'), 'upstream must select VS mode after common flag detection');
 		assert.equal(phase(commands, 'libvpx-build').executable, join(root, 'authenticated-tools', `make${windows ? '.exe' : ''}`));
 		assert.ok(phase(commands, 'libvpx-build').args.includes('-j1'));
