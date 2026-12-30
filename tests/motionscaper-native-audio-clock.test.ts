@@ -6,8 +6,8 @@ import { createAudioEditorEngine } from '../src/common/editor/engine.js';
 import { renderProductNativeAudioToSink } from '../src/common/editor/controller/composition/product-native-render-audio-stream.ts';
 import { MotionNativeCaptureNode, MotionNativeClockContext, motionNativeClockSample } from './helpers/motionscaper-native-clock-fixture.ts';
 
-test('Motion native PCM preserves every sample without a sink-driven suspend/resume boundary', async () => {
-	await withClock('sink-suspension', async context => {
+test('Motion native PCM preserves every sample without a sink-driven suspend/resume boundary', async () =>
+	withClock('sink-suspension', async context => {
 		const samples: number[][] = [[], []];
 		const result = await renderNative(4800, async channels => {
 			await new Promise<void>(resolve => setImmediate(resolve));
@@ -20,18 +20,18 @@ test('Motion native PCM preserves every sample without a sink-driven suspend/res
 		assert.equal(context.suspendCalls, 1, 'only initial graph setup may suspend the exact delivery clock');
 		assert.equal(context.closeCalls, 1);
 		assert.ok(context.maximumInFlightChunks <= 2, 'the existing two-packet producer bound stays in force');
-	});
-});
+	})
+);
 
-test('Motion native PCM still refuses a genuinely missing running render quantum', async () => {
-	await withClock('running-quantum', async context => {
+test('Motion native PCM still refuses a genuinely missing running render quantum', async () =>
+	withClock('running-quantum', async context => {
 		await assert.rejects(renderNative(4800, () => undefined), { code: 'REALTIME_CAPTURE_CLOCK_GAP' });
 		assert.equal(context.closeCalls, 1);
-	});
-});
+	})
+);
 
-test('Motion native PCM still refuses a sink that exceeds its two-packet bound', async () => {
-	await withClock('none', async context => {
+test('Motion native PCM still refuses a sink that exceeds its two-packet bound', async () =>
+	withClock('none', async context => {
 		let release!: () => void;
 		const blocked = new Promise<void>(resolve => { release = resolve; });
 		context.onClose = release;
@@ -39,8 +39,8 @@ test('Motion native PCM still refuses a sink that exceeds its two-packet bound',
 		await assert.rejects(renderNative(12288, async () => { await blocked; }), { code: 'REALTIME_CAPTURE_BACKPRESSURE' });
 		assert.equal(context.closeCalls, 1);
 		assert.equal(context.maximumInFlightChunks, 2);
-	});
-});
+	})
+);
 
 function renderNative(frames: number, sink: (channels: readonly Float32Array[]) => Promise<void> | void) {
 	return renderProductNativeAudioToSink({

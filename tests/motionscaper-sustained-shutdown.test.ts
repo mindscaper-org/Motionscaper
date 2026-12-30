@@ -70,14 +70,12 @@ test('Motion sustained identity accepts its current start ticks and excludes a r
 for (const error of [Object.assign(new Error('Permission denied.'), { code: 'EACCES' }),
 	Object.assign(new Error('Invalid read.'), { code: 'EINVAL' }), new Error('Unexpected observation failure.'),
 	{ code: 'OTHER', message: 'Unknown failure.' }, 'unknown failure', null, undefined]) {
-	test(`Motion sustained identity propagates other observation errors unchanged: ${String(error)}`, async () => {
-		await assert.rejects(motionSustainedIdentityAlive(dependent, () => Promise.reject(error)), actual => actual === error);
-	});
+	test(`Motion sustained identity propagates other observation errors unchanged: ${String(error)}`, async () => assert.rejects(motionSustainedIdentityAlive(dependent, () => Promise.reject(error)), actual => actual === error));
 }
-test('Motion sustained identity propagates malformed /proc data instead of declaring the process absent', async () => {
-	await assert.rejects(motionSustainedIdentityAlive(dependent, async () => parseMotionProcessStat('malformed /proc stat')),
-		{ message: 'Invalid Linux process stat.' });
-});
+test('Motion sustained identity propagates malformed /proc data instead of declaring the process absent', async () =>
+	assert.rejects(motionSustainedIdentityAlive(dependent, async () => parseMotionProcessStat('malformed /proc stat')),
+		{ message: 'Invalid Linux process stat.' })
+);
 test('Motion shutdown skips a vanished residual /proc read and recycled PID while retiring a current residual', async () => {
 	const vanished = { pid: 700003, parentPid: owner.pid, startTicks: '103' };
 	const recycled = { pid: 700004, parentPid: owner.pid, startTicks: '104' };

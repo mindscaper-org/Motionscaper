@@ -70,23 +70,23 @@ async function withPayload(run: (directory: string) => Promise<void>) {
 	} finally { await rm(directory, { recursive: true, force: true }); }
 }
 
-test('Motion nightly reference and strict decoder rebuild from only the packaged local source bytes', async () => {
-	await withPayload(async directory => {
+test('Motion nightly reference and strict decoder rebuild from only the packaged local source bytes', async () =>
+	withPayload(async directory => {
 		const node = await bundle(directory, reference, 'node'), browser = await bundle(directory, decoder, 'browser');
 		const interaction = await bundle(directory, ui, 'node');
 		assert.match(node.outputFiles[0].text, /verifyMotionSustainedBrowserVideo/u);
 		assert.match(interaction.outputFiles[0].text, /motionSustainedRenderProgress/u);
 		assert.match(browser.outputFiles[0].text, /^"use strict";\s+var MotionSustainedVerification =/u);
 		assert.match(browser.outputFiles[0].text, /verifyMotionSustainedWebm/u);
-	});
-});
+	})
+);
 
 for (const missing of ['webm', 'opus']) {
-	test(`Motion nightly refuses the actual dynamic decoder when its ${missing} source is omitted`, async () => {
-		await withPayload(async directory => {
+	test(`Motion nightly refuses the actual dynamic decoder when its ${missing} source is omitted`, async () =>
+		withPayload(async directory => {
 			await bundle(directory, decoder, 'browser');
 			await rm(join(directory, `${prefix}${missing}.ts`));
 			await assert.rejects(bundle(directory, decoder, 'browser'), new RegExp(`Could not resolve .*motionscaper-sustained-${missing}\\.ts`, 'u'));
-		});
-	});
+		})
+	);
 }
