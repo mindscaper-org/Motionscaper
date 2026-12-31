@@ -44,7 +44,7 @@ function importMotionAeHostPlan(plan, host) {
             transaction.rollback();
         }
         catch (cleanup) {
-            var cause = { primary: error, cleanup: cleanup }, failure = new Error('AE import failed: ' + String(error) + '; removal of created objects failed: ' + String(cleanup), { cause: cause });
+            var cause = { primary: error, cleanup: cleanup }, failure = new Error("AE import failed: ".concat(String(error), "; removal of created objects failed: ").concat(String(cleanup)), { cause: cause });
             failure.cause = cause;
             throw failure;
         }

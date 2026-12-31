@@ -85,7 +85,7 @@ function createMotionAeHostSha256() {
                 block(tail, offset);
             result = '';
             for (var index = 0; index < 8; index++)
-                result += ('00000000' + (state[index] >>> 0).toString(16)).slice(-8);
+                result += ("00000000".concat((state[index] >>> 0).toString(16))).slice(-8);
             pending = '';
             return result;
         }

@@ -56,7 +56,7 @@ function exportMotionAeHostProject(host, transferId) {
             if (footage.length > 4096 || report.length > 65536 || totalBytes > 274877906944)
                 throw new Error('AE rendered package item/report/media budget exceeded.');
         }
-        var exchange = __assign({ format: 'org.motionscaper.ae-exchange', version: 1, transferId: transferId, producer: { application: 'after-effects', version: host.version, bridgeVersion: '0.1.0' }, source: { name: host.projectName, revisionDigest: null }, color: host.color, compositions: compositions, footage: footage, report: report }, (host.gaussianProfile ? { gaussianProfile: normalizeMotionAeGaussianProfile(host.gaussianProfile) } : {}));
+        var exchange = __assign({ format: 'org.motionscaper.ae-exchange', version: 1, transferId: transferId, producer: { application: 'after-effects', version: host.version, bridgeVersion: '0.1.0' }, source: { name: host.projectName, revisionDigest: null }, color: host.color, compositions: compositions, footage: footage, report: report }, (!!host.gaussianProfile && { gaussianProfile: normalizeMotionAeGaussianProfile(host.gaussianProfile) }));
         host.checkCancelled();
         var serialized = stringifyMotionAeHostJson(exchange);
         host.checkCancelled();
@@ -68,7 +68,7 @@ function exportMotionAeHostProject(host, transferId) {
             transaction.rollback();
         }
         catch (cleanup) {
-            var cause = { primary: error, cleanup: cleanup }, failure = new Error('AE transfer failed: ' + String(error) + '; package cleanup failed: ' + String(cleanup), { cause: cause });
+            var cause = { primary: error, cleanup: cleanup }, failure = new Error("AE transfer failed: ".concat(String(error), "; package cleanup failed: ").concat(String(cleanup)), { cause: cause });
             failure.cause = cause; // Older ExtendScript Error constructors ignore the optional options argument.
             throw failure;
         }

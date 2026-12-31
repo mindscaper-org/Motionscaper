@@ -50,8 +50,8 @@ function sampleMotionAeNumericProperty(property, source, clock, checkCancelled, 
         }
     }
     report.push({ scopeId: layerId, propertyPath: path, status: 'sampled', code: (expression === null || expression === void 0 ? void 0 : expression.enabled) ? 'expression' : 'frame-sampling',
-        message: 'Evaluated explicitly in AE at ' + String(clock.frameRate) + ' frames per second, including the terminal grid point. Authored keys and expression text remain retained. Subframe motion and motion blur are not preserved by these samples.' });
-    return __assign({ kind: property.kind, name: property.name, matchName: property.matchName, value: property.value, spatial: property.spatial, keys: property.keys, expression: expression, samples: { frameRate: clock.frameRate, firstFrame: 0, values: values } }, (property.dimensionsSeparated === undefined ? {} : { dimensionsSeparated: property.dimensionsSeparated }));
+        message: "Evaluated explicitly in AE at ".concat(String(clock.frameRate), " frames per second, including the terminal grid point. Authored keys and expression text remain retained. Subframe motion and motion blur are not preserved by these samples.") });
+    return __assign({ kind: property.kind, name: property.name, matchName: property.matchName, value: property.value, spatial: property.spatial, keys: property.keys, expression: expression, samples: { frameRate: clock.frameRate, firstFrame: 0, values: values } }, (property.dimensionsSeparated !== undefined && { dimensionsSeparated: property.dimensionsSeparated }));
 }
 
 return { sampleMotionAeNumericProperty: sampleMotionAeNumericProperty };

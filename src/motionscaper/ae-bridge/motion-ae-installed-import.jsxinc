@@ -15,16 +15,16 @@ var createMotionAeHostSha256 = MotionAeHostSha256.createMotionAeHostSha256;
 /* SPDX-License-Identifier: AGPL-3.0-only */
 function closeOnError(file, error) {
     if (!file.close()) {
-        var failure = new Error('AE read failed and its file could not close: ' + String(error), { cause: error });
+        var failure = new Error("AE read failed and its file could not close: ".concat(String(error)), { cause: error });
         failure.cause = error;
         throw failure;
     }
     throw error;
 }
 function mediaFile(root, item) {
-    var file = new File(root.fsName + '/' + item.path), media = new Folder(root.fsName + '/media');
+    var file = new File("".concat(root.fsName, "/").concat(item.path)), media = new Folder("".concat(root.fsName, "/media"));
     if (root.alias || media.alias || file.alias || !file.exists || file.length !== item.byteLength)
-        throw new Error('Media is missing, aliased, or its byte length changed: ' + item.name);
+        throw new Error("Media is missing, aliased, or its byte length changed: ".concat(item.name));
     return file;
 }
 function verifyMedia(root, items) {
@@ -34,7 +34,7 @@ function verifyMedia(root, items) {
             continue;
         file.encoding = 'BINARY';
         if (!file.open('r'))
-            throw new Error('Cannot read retained media: ' + item.name);
+            throw new Error("Cannot read retained media: ".concat(item.name));
         var digest = createMotionAeHostSha256();
         var read = 0;
         try {
@@ -46,13 +46,13 @@ function verifyMedia(root, items) {
                 read += bytes.length;
             }
             if (read !== item.byteLength || file.length !== item.byteLength || digest.finish() !== item.sha256)
-                throw new Error('Media SHA-256 changed: ' + item.name);
+                throw new Error("Media SHA-256 changed: ".concat(item.name));
         }
         catch (error) {
             closeOnError(file, error);
         }
         if (!file.close())
-            throw new Error('Cannot close retained media: ' + item.name);
+            throw new Error("Cannot close retained media: ".concat(item.name));
     }
 }
 function applyExpression(target, source, probeTime) {
@@ -63,10 +63,10 @@ function applyExpression(target, source, probeTime) {
     target.expression = source;
     target.expressionEnabled = true;
     if (!target.expressionEnabled || target.expressionError)
-        throw new Error('AE rejected the reviewed scalar expression: ' + target.expressionError);
+        throw new Error("AE rejected the reviewed scalar expression: ".concat(target.expressionError));
     var value = target.valueAtTime(probeTime, false);
     if (target.expressionError || typeof value !== 'number' || !isFinite(value))
-        throw new Error('AE scalar expression probe failed or returned a nonfinite value: ' + target.expressionError);
+        throw new Error("AE scalar expression probe failed or returned a nonfinite value: ".concat(target.expressionError));
 }
 function applyProperty(target, property, probeTime) {
     if (target.numKeys !== 0)
@@ -128,7 +128,7 @@ function beginImport(project, root, plan, shapeProfile) {
     app.beginUndoGroup('Import Motionscaper exchange');
     var folder;
     try {
-        folder = project.items.addFolder('Motionscaper ' + plan.transferId);
+        folder = project.items.addFolder("Motionscaper ".concat(plan.transferId));
     }
     catch (error) {
         app.endUndoGroup();
@@ -290,7 +290,7 @@ function beginImport(project, root, plan, shapeProfile) {
                 ended = true;
             }
             if (failures.length)
-                throw new Error('Created-object cleanup failed: ' + failures.join('; '));
+                throw new Error("Created-object cleanup failed: ".concat(failures.join('; ')));
         }
     };
 }
@@ -357,17 +357,17 @@ function runMotionAeInstalledImport() {
         if (hasExpressions)
             warning += '\n\nThis package activates validated scalar Math/time/value expressions. Each target receives one evaluation probe at its layer in-point. This is not proof for every frame or subframe; compare the animation and retain the original.';
         for (var index = 0; index < Math.min(plan.warnings.length, 8); index++)
-            warning += '\n\n' + plan.warnings[index];
+            warning += "\n\n".concat(plan.warnings[index]);
         if (plan.warnings.length > 8)
-            warning += '\n\nAdditional warnings: ' + String(plan.warnings.length - 8);
-        if (!confirm(warning + '\n\nCreate this separate imported folder?'))
+            warning += "\n\nAdditional warnings: ".concat(String(plan.warnings.length - 8));
+        if (!confirm("".concat(warning, "\n\nCreate this separate imported folder?")))
             return;
         var host = { checkCancelled: function () { }, verifyMedia: function (items) { return verifyMedia(file_1.parent, items); }, begin: function (input) { return beginImport(project_1, file_1.parent, input, shapeProfile_1); } };
         importMotionAeHostPlan(plan, host);
         alert('Exchange imported into a new Motionscaper folder. Original files were not saved. Review unsupported content and compare reference frames; actual AE qualification remains pending.');
     }
     catch (error) {
-        alert('Motionscaper import did not complete: ' + String(error));
+        alert("Motionscaper import did not complete: ".concat(String(error)));
     }
 }
 

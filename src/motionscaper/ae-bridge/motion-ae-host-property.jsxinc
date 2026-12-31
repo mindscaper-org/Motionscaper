@@ -30,13 +30,13 @@ function readMotionAeHostProperty(property, host, layerId, path, report, budget,
         var children = [];
         for (var index = 1; index <= count_1; index++) {
             var child = property.property(index);
-            children.push(readMotionAeHostProperty(child, host, layerId, path + '/' + String(index - 1) + ':' + child.matchName, report, budget, depth + 1));
+            children.push(readMotionAeHostProperty(child, host, layerId, "".concat(path, "/").concat(String(index - 1), ":").concat(child.matchName), report, budget, depth + 1));
         }
         if (matchName === 'ADBE Mask Atom' && host.mask)
             return { kind: kind, name: name, matchName: matchName, children: children, mask: host.mask(property) };
         if (matchName.indexOf('ADBE Vector ') === 0 || matchName === 'ADBE Gaussian Blur 2') {
             var style = matchName.indexOf('ADBE Vector ') === 0 ? (_b = host.vector) === null || _b === void 0 ? void 0 : _b.call(host, property) : undefined;
-            return __assign(__assign({ kind: kind, name: name, matchName: matchName, children: children }, (property.canSetEnabled === true && typeof property.enabled === 'boolean' ? { enabled: property.enabled } : {})), (style ? { vectorStyle: style } : {}));
+            return __assign(__assign({ kind: kind, name: name, matchName: matchName, children: children }, (property.canSetEnabled === true && typeof property.enabled === 'boolean' && { enabled: property.enabled })), (!!style && { vectorStyle: style }));
         }
         return { kind: kind, name: name, matchName: matchName, children: children };
     }
@@ -70,7 +70,7 @@ function readMotionAeHostProperty(property, host, layerId, path, report, budget,
     }
     var base = property.valueAtTime(0, true);
     if (kind === 'numeric') {
-        var authored = __assign({ kind: kind, name: name, matchName: matchName, value: copyNumbers(base), spatial: spatial, keys: readKeys(copyNumbers), expression: expression }, (matchName === 'ADBE Position' && property.isSeparationLeader === true && typeof property.dimensionsSeparated === 'boolean' ? { dimensionsSeparated: property.dimensionsSeparated } : {}));
+        var authored = __assign({ kind: kind, name: name, matchName: matchName, value: copyNumbers(base), spatial: spatial, keys: readKeys(copyNumbers), expression: expression }, (matchName === 'ADBE Position' && property.isSeparationLeader === true && typeof property.dimensionsSeparated === 'boolean' && { dimensionsSeparated: property.dimensionsSeparated }));
         if (host.sampling && authored.dimensionsSeparated !== true && (count > 0 || (expression === null || expression === void 0 ? void 0 : expression.enabled))) {
             try {
                 return sampleMotionAeNumericProperty(authored, property, host.sampling, host.checkCancelled, layerId, path, report, budget);
@@ -79,7 +79,7 @@ function readMotionAeHostProperty(property, host, layerId, path, report, budget,
                 if (String(error).indexOf('budget') >= 0)
                     throw error;
                 host.checkCancelled();
-                report.push({ scopeId: layerId, propertyPath: path, status: 'unsupported', code: 'sampling-failed', message: 'AE sampling failed; original authored data is retained: ' + String(error) });
+                report.push({ scopeId: layerId, propertyPath: path, status: 'unsupported', code: 'sampling-failed', message: "AE sampling failed; original authored data is retained: ".concat(String(error)) });
             }
         }
         return authored;

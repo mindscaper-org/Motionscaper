@@ -12,7 +12,7 @@ import { runMotionAeInstalledExport } from '../src/common/editor/motion-ae-insta
 
 async function script(sampled = false, rendered = false, gaussian = false) {
 	const root = new URL('../src/motionscaper/ae-bridge/', import.meta.url);
-	const entry = await readFile(new URL(gaussian ? 'Motionscaper-Export-Gaussian.jsx.txt' : rendered ? 'Motionscaper-Export-Rendered.jsx.txt' : sampled ? 'Motionscaper-Export-Sampled.jsx.txt' : 'Motionscaper-Export.jsx.txt', root), 'utf8'), parts: string[] = [];
+	const entry = await readFile(new URL(gaussian ? 'Motionscaper-Export-Gaussian.jsx.txt' : rendered ? 'Motionscaper-Export-Rendered.jsx.txt' : sampled ? 'Motionscaper-Export-Sampled.jsx.txt' : 'Motionscaper-Export.jsx.txt', root), 'utf8'), parts = ['delete Object.assign; delete Object.hasOwn;'];
 	for (const line of entry.split('\n')) {
 		const include = /^#include "([A-Za-z0-9.-]+)"$/.exec(line);
 		if (include) parts.push(await readFile(new URL(include[1], root), 'utf8')); else if (!line.startsWith('#target ')) parts.push(line);

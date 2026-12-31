@@ -156,9 +156,9 @@ function stringifyMotionAeHostJson(input) {
         for (var i = 0; i < text.length; i++) {
             var character = text.charAt(i), code = text.charCodeAt(i);
             if (character === '"' || character === '\\')
-                append('\\' + character);
+                append("\\".concat(character));
             else if (code < 32 || code > 126)
-                append('\\u' + ('0000' + code.toString(16)).slice(-4));
+                append("\\u".concat(('0000' + code.toString(16)).slice(-4)));
             else
                 append(character);
         }

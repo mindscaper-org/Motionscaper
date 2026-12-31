@@ -8,7 +8,7 @@ import { withMotionAeHostGlobals } from './helpers/motionscaper-ae-host-globals.
 import { runMotionAeInstalledImport } from '../src/common/editor/motion-ae-installed-import.ts';
 import { createHash } from 'node:crypto';
 async function script() {
-	const root = new URL('../src/motionscaper/ae-bridge/', import.meta.url), entry = await readFile(new URL('Motionscaper-Import.jsx.txt', root), 'utf8'), parts: string[] = [];
+	const root = new URL('../src/motionscaper/ae-bridge/', import.meta.url), entry = await readFile(new URL('Motionscaper-Import.jsx.txt', root), 'utf8'), parts = ['delete Object.assign; delete Object.hasOwn;'];
 	for (const line of entry.split('\n')) { const include = /^#include "([A-Za-z0-9.-]+)"$/.exec(line); if (include) parts.push(await readFile(new URL(include[1], root), 'utf8')); else if (!line.startsWith('#target ')) parts.push(line); }
 	return parts.join('\n');
 }

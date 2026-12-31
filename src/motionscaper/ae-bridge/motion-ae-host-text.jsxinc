@@ -38,7 +38,7 @@ function captureMotionAeTextStyle(value, enums) {
         else if (orientation && value.pointText === true)
             layout = { kind: 'point', orientation: orientation };
         if (typeof value.characterRange !== 'function')
-            return __assign({ styleScope: styleScope, styleSupport: styleSupport }, (layout ? { layout: layout } : {}));
+            return __assign({ styleScope: styleScope, styleSupport: styleSupport }, (!!layout && { layout: layout }));
         var range = value.characterRange.call(value, 0, -1);
         var fields = ['font', 'fontSize', 'applyFill', 'applyStroke', 'tracking', 'leading', 'autoLeading', 'justification'];
         if (range.applyFill === true)
@@ -81,7 +81,7 @@ function captureMotionAeTextStyle(value, enums) {
         styleScope = 'unavailable';
         styleSupport = 'unavailable';
     }
-    return __assign({ styleScope: styleScope, styleSupport: styleSupport }, (layout ? { layout: layout } : {}));
+    return __assign({ styleScope: styleScope, styleSupport: styleSupport }, (!!layout && { layout: layout }));
 }
 /** FontsObject can return several faces with the same PostScript name; never choose an arbitrary substitute.
  * https://ae-scripting.docsforadobe.dev/text/fontsobject/#fontsobjectgetfontsbypostscriptname
@@ -89,7 +89,7 @@ function captureMotionAeTextStyle(value, enums) {
 function verifyMotionAeHostFont(name, find) {
     var fonts = find(name);
     if (!fonts || fonts.length !== 1 || fonts[0].postScriptName !== name || fonts[0].isSubstitute !== false || fonts[0].hasDesignAxes !== false)
-        throw new Error('Install one unambiguous real non-variable font face with PostScript name ' + name + ' before importing editable text.');
+        throw new Error("Install one unambiguous real non-variable font face with PostScript name ".concat(name, " before importing editable text."));
     return fonts[0];
 }
 function applyMotionAeHostText(target, value, enums, font) {
