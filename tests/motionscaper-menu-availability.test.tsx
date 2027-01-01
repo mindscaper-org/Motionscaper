@@ -111,7 +111,11 @@ test('application menus without an availability revision retain their existing o
 		await menu.render(menus(true)); await menu.open('File', false);
 		await menu.render(menus(false)); assert.equal(calls, 1);
 		assert.equal(menu.item('Planned').getAttribute('aria-disabled'), 'true');
-		await menu.click(menu.trigger('File')); await menu.open('File', false);
+		const trigger = menu.trigger('File');
+		await menu.click(trigger);
+		assert.equal(trigger.getAttribute('aria-expanded'), 'false');
+		assert.equal(calls, 1, 'closing must retain the existing plan without resolving again');
+		await menu.open('File', false);
 		assert.equal(calls, 2); assert.equal(menu.item('Planned').getAttribute('aria-disabled'), 'false');
 	} finally { await menu.dispose(); }
 });
@@ -147,7 +151,7 @@ async function mountMenu() {
 		await act(async () => { for (const [id, callback] of [...frames]) { frames.delete(id); callback(0); } });
 	};
 	const click = async (node: ReactTestElement) => {
-		await act(async () => { reactProps(node).onClick?.({}); });
+		await act(async () => { reactProps(node).onClick?.({ currentTarget: node, target: node }); });
 	};
 	return {
 		popup, trigger, item, click, flushFrames,
@@ -159,10 +163,8 @@ async function mountMenu() {
 		},
 		async open(label: string, keyboard: boolean, paint = true) {
 			const button = trigger(label); button.focus();
-			await act(async () => {
-				if (keyboard) reactProps(button).onKeyDown?.({ key: 'ArrowDown', preventDefault() {} });
-				else reactProps(button).onClick?.({});
-			});
+			if (keyboard) await act(async () => { reactProps(button).onKeyDown?.({ key: 'ArrowDown', preventDefault() {} }); });
+			else await click(button);
 			const node = popup(); const queryAll = node.querySelectorAll.bind(node);
 			node.querySelectorAll = (selector) => {
 				if (selector === DIRECT_MENU_ITEM_SELECTOR) return queryAll('[role="menuitem"]');
