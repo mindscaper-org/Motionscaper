@@ -18,8 +18,17 @@ test('Timeline renames referenced layers, hides and removes selections with atom
 	await dialog.getByRole('button', { name: 'Add Reference', exact: true }).click(); await dialog.getByLabel('Expression source', { exact: true }).fill('reference("opacity") * .5');
 	await dialog.getByLabel('Expression enabled', { exact: true }).check(); await dialog.getByRole('button', { name: 'Apply Expression', exact: true }).click(); await close(page); expect(await alpha(page)).toBe(128);
 	await menu(page, 'View', 'Timeline'); dialog = page.getByRole('dialog'); await dialog.getByRole('checkbox', { name: 'Source', exact: true }).check();
-	await dialog.getByLabel('New layer name', { exact: true }).fill('Renamed source'); await dialog.getByRole('button', { name: 'Rename Layer', exact: true }).click();
+	const name = dialog.getByLabel('New layer name', { exact: true });
+	const workStart = dialog.getByLabel('Work area start', { exact: true });
+	await name.fill('Renamed source');
+	await workStart.fill('3/2');
+	await dialog.getByRole('button', { name: 'Raise Layer', exact: true }).click();
+	await expect(dialog.locator('[data-motion-layer-row]').first().getByRole('checkbox')).toHaveAccessibleName('Source');
+	await expect(name).toHaveValue('Renamed source');
+	await expect(workStart).toHaveValue('3/2');
+	await dialog.getByRole('button', { name: 'Rename Layer', exact: true }).click();
 	await expect(dialog.getByRole('checkbox', { name: 'Renamed source', exact: true })).toBeChecked();
+	await expect(workStart).toHaveValue('3/2');
 	await dialog.getByRole('button', { name: 'Remove Selected Layers', exact: true }).click(); await expect(dialog.getByRole('alert')).toContainText('dependent layer');
 	await expect(dialog.locator('[data-motion-layer-row]')).toHaveCount(2); await dialog.getByRole('checkbox', { name: 'Renamed source', exact: true }).uncheck();
 	await dialog.getByRole('checkbox', { name: 'Dependent', exact: true }).check(); await dialog.getByRole('button', { name: 'Disable Selected Layers', exact: true }).click(); await close(page); expect(await alpha(page)).toBe(0);

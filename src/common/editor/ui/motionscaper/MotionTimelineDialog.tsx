@@ -76,13 +76,13 @@ export default function MotionTimelineDialog({ copy, project, busy, canUndo, can
 			<Button variant="secondary" disabled={disabled || !canUndo} onClick={() => { void run(onUndo); }}>{copy.motionscaperUndo}</Button>
 			<Button variant="secondary" disabled={disabled || !canRedo} onClick={() => { void run(onRedo); }}>{copy.motionscaperRedo}</Button>
 		</div>
-		<MotionWorkArea key={`${composition.id}/${project.revision}`} copy={copy} project={project} composition={composition} busy={disabled} onEdit={onEdit} />
+		<MotionWorkArea key={composition.id} copy={copy} project={project} composition={composition} busy={disabled} onEdit={onEdit} />
 		<p>{copy.motionscaperTimelineHint}</p>
 		<ul className="motionscaper-timeline-list">{composition.layers.map((layer) => <MotionTimelineLayerRow key={`${composition.id}/${layer.id}`} layer={layer} durationFrames={composition.durationFrames}
 			checked={selection.includes(layer.id)} busy={disabled} copy={copy} onSelect={(checked) => select(layer, checked)}
 			onMove={(amount) => edit(() => ({ type: 'move', layerIds: [layer.id], deltaFrames: { num: amount, den: 1 } }))} />)}</ul>
 		{composition.layers.length === 0 && <p>{copy.motionscaperNoLayers}</p>}
-		<MotionTimelineLifecycle key={`${composition.id}/${single?.id ?? ''}/${project.revision}`} copy={copy} selected={selected} assets={project.assets} disabled={disabled} onEdit={edit} />
+		<MotionTimelineLifecycle key={`${composition.id}/${single?.id ?? ''}/${single?.name ?? ''}`} copy={copy} selected={selected} assets={project.assets} disabled={disabled} onEdit={edit} />
 		<MotionTimelineClipboard copy={copy} project={project} compositionId={composition.id} selection={selectionIds} clipboard={clipboard} busy={disabled} onCopy={onCopyLayers} onSelect={setSelectedLayers} onEdit={onEdit} />
 		{single && (single.kind === 'footage' || single.kind === 'precomp') && <MotionTimelineSourceTiming key={`${composition.id}|${single.id}|${format(single.sourceStart)}|${format(single.timeScale)}`} copy={copy} project={project} compositionId={composition.id} layer={single} busy={disabled} onEdit={onEdit} />}
 		<fieldset disabled={disabled} className="motionscaper-timeline-actions"><legend>{copy.motionscaperLayerActions}</legend>
