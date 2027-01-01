@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { EditorInput, EditorSelect } from '../EditorNativeControls.tsx';
-import { useId, useState } from 'react';
+import { useId, useLayoutEffect, useState } from 'react';
 import { Button } from '@soundscaper/design-system/Button';
 import { DialogFooter } from '@soundscaper/design-system/Footer';
 import AudioEditorDialogShell from '../AudioEditorDialogShell.tsx';
@@ -28,9 +28,21 @@ export default function MotionTimelineDialog({ copy, project, busy, canUndo, can
 	const composition = project.compositions.find((entry) => entry.id === compositionId) ?? project.compositions.find((entry) => entry.id === project.primaryCompositionId)!;
 	const [selection, setSelection] = useState<readonly string[]>([]); const selected = composition.layers.filter((layer) => selection.includes(layer.id));
 	const single = selected.length === 1 ? selected[0] : null;
-	const [inFrame, setInFrame] = useState('0'); const [outFrame, setOutFrame] = useState(String(composition.durationFrames));
+	const selectedLayerId = single?.id;
+	const authoredIn = single ? format(single.inFrame) : '0';
+	const authoredOut = single ? format(single.outFrame) : String(composition.durationFrames);
+	const authoredParent = single?.parentId ?? '';
+	const [inFrame, setInFrame] = useState(authoredIn); const [outFrame, setOutFrame] = useState(authoredOut);
+	const [parent, setParent] = useState(authoredParent);
+	useLayoutEffect(() => {
+		setInFrame(authoredIn);
+		setOutFrame(authoredOut);
+	}, [composition.id, selectedLayerId, authoredIn, authoredOut]);
+	useLayoutEffect(() => {
+		if (selectedLayerId !== undefined) setParent(authoredParent);
+	}, [composition.id, selectedLayerId, authoredParent]);
 	const [delta, setDelta] = useState('1'); const [split, setSplit] = useState('1'); const [name, setName] = useState(copy.motionscaperGroupName);
-	const [parent, setParent] = useState(''); const [error, setError] = useState<string | null>(null); const [working, setWorking] = useState(false);
+	const [error, setError] = useState<string | null>(null); const [working, setWorking] = useState(false);
 	const parents = composition.layers.filter(layer => !selection.includes(layer.id));
 	const parentId = parents.some(layer => layer.id === parent) ? parent : '';
 	const disabled = busy || working;
@@ -45,10 +57,6 @@ export default function MotionTimelineDialog({ copy, project, busy, canUndo, can
 	}); };
 	const setSelectedLayers = (layers: readonly MotionLayer[]) => {
 		setSelection(layers.map(({ id }) => id)); setError(null);
-		if (layers.length === 1) {
-			const layer = layers[0];
-			setInFrame(format(layer.inFrame)); setOutFrame(format(layer.outFrame)); setParent(layer.parentId ?? '');
-		}
 	};
 	const select = (layer: MotionLayer, checked: boolean) => {
 		setSelectedLayers(checked ? [...selected, layer] : selected.filter(({ id }) => id !== layer.id));

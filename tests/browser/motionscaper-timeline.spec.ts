@@ -64,6 +64,7 @@ test('menu Timeline edits layer timing, groups and nests a title while preservin
 test('moving a visual layer by zero preserves the pending Redo and next real Undo', async ({ page }) => {
 	await page.goto('/embed/en/');
 	await menu(page, 'File', 'New Composition');
+	await page.getByLabel('Duration in frames', { exact: true }).fill('60');
 	await page.getByRole('button', { name: 'Create', exact: true }).click();
 	await expect(page.getByRole('dialog')).toHaveCount(0);
 	await menu(page, 'Layer', 'New Rectangle');
@@ -75,6 +76,8 @@ test('moving a visual layer by zero preserves the pending Redo and next real Und
 	const selection = timeline.getByRole('checkbox', { name: 'Card', exact: true });
 	const row = timeline.locator('[data-motion-layer-row]').filter({ has: page.getByRole('checkbox', { name: 'Card', exact: true }) });
 	const actions = timeline.getByRole('group', { name: 'Layer actions', exact: true });
+	const inFrame = actions.getByLabel('In frame', { exact: true });
+	const outFrame = actions.getByLabel('Out frame', { exact: true });
 	const undo = timeline.getByRole('button', { name: 'Undo', exact: true });
 	const redo = timeline.getByRole('button', { name: 'Redo', exact: true });
 	const move = async (delta: string) => {
@@ -83,10 +86,16 @@ test('moving a visual layer by zero preserves the pending Redo and next real Und
 		await expect(actions.getByRole('button', { name: 'Move', exact: true })).toBeEnabled();
 	};
 	await selection.check();
+	await expect(inFrame).toHaveValue('0');
+	await expect(outFrame).toHaveValue('60');
 	await move('3');
 	await expect(row).toHaveAttribute('data-motion-in', '3/1');
+	await expect(inFrame).toHaveValue('3');
+	await expect(outFrame).toHaveValue('63');
 	await undo.click();
 	await expect(row).toHaveAttribute('data-motion-in', '0/1');
+	await expect(inFrame).toHaveValue('0');
+	await expect(outFrame).toHaveValue('60');
 	await expect(redo).toBeEnabled();
 	await move('1/0');
 	await expect(timeline.getByRole('alert')).toContainText('Use a whole number or an exact fraction');
@@ -101,6 +110,17 @@ test('moving a visual layer by zero preserves the pending Redo and next real Und
 	await expect(row).toHaveAttribute('data-motion-in', '0/1');
 	await redo.click();
 	await expect(row).toHaveAttribute('data-motion-in', '5/1');
+	await expect(inFrame).toHaveValue('5');
+	await expect(outFrame).toHaveValue('65');
+	await outFrame.fill('59');
+	const settings = timeline.getByRole('group', { name: 'Selected layer settings', exact: true });
+	await settings.getByRole('button', { name: 'Disable Selected Layers', exact: true }).click();
+	await expect(settings.getByRole('button', { name: 'Enable Selected Layers', exact: true })).toBeEnabled();
+	await expect(outFrame).toHaveValue('59');
+	await actions.getByRole('button', { name: 'Trim', exact: true }).click();
+	await expect(row.getByRole('button', { name: 'Card timing', exact: true })).toHaveText('5–59');
+	await undo.click();
+	await expect(outFrame).toHaveValue('65');
 });
 
 
@@ -172,11 +192,23 @@ test('adding a pending parent to the selection makes Set Parent use the visible 
 	const dialog = page.getByRole('dialog', { name: 'Timeline', exact: true });
 	const parent = dialog.getByLabel('Parent layer', { exact: true });
 	const apply = dialog.getByRole('button', { name: 'Set Parent', exact: true });
+	const undo = dialog.getByRole('button', { name: 'Undo', exact: true });
+	const redo = dialog.getByRole('button', { name: 'Redo', exact: true });
 	await dialog.getByRole('checkbox', { name: 'Child', exact: true }).check();
 	await parent.selectOption({ label: 'Current parent' });
+	const assignedParent = await parent.inputValue();
 	await apply.click();
 	await expect(apply).toBeEnabled();
+	await undo.click();
+	await expect(redo).toBeEnabled();
+	await expect(parent).toHaveValue('');
+	await redo.click();
+	await expect(parent).toHaveValue(assignedParent);
 	await parent.selectOption({ label: 'Candidate' });
+	const pendingParent = await parent.inputValue();
+	await dialog.getByRole('button', { name: 'Move', exact: true }).click();
+	await expect(dialog.getByRole('button', { name: 'Child timing', exact: true })).toHaveText(/^1–/u);
+	await expect(parent).toHaveValue(pendingParent);
 	const candidate = dialog.getByRole('checkbox', { name: 'Candidate', exact: true });
 	await candidate.check();
 	await expect(parent).toHaveValue('');
