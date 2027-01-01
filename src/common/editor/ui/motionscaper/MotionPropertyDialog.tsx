@@ -41,7 +41,10 @@ export default function MotionPropertyDialog({ copy, project, busy, canUndo, can
 	const run = async (operation: () => Promise<void>) => { setError(null); setWorking(true); try { await operation(); } catch (failure) { setError(failure instanceof Error ? failure.message : copy.motionscaperFailed); } finally { setWorking(false); } };
 	const edit = (create: () => MotionscaperPropertyEdit) => {
 		if (!layer || !current) return;
-		void run(async () => { await onEdit(createMotionscaperPropertyCommands({ project, compositionId: composition.id, layerId: layer.id, propertyPath: current.path, edit: create() })); });
+		void run(async () => {
+			const commands = createMotionscaperPropertyCommands({ project, compositionId: composition.id, layerId: layer.id, propertyPath: current.path, edit: create() });
+			if (commands.length) await onEdit(commands);
+		});
 	};
 	const handleDefault = (index: number): string => {
 		if (!begin || !end) return '0';

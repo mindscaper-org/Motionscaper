@@ -62,7 +62,8 @@ export default function MotionPathsDialog({ copy, project, busy, canUndo, canRed
 	const commit = (create: () => MotionPlaneProperty, onCommitted?: () => void) => {
 		if (!layer || !current) return;
 		void run(async () => {
-			await onEdit(createMotionscaperPropertyCommands({ project, compositionId: composition.id, layerId: layer.id, propertyPath: current.path, edit: { type: 'replace-property', property: create() } }));
+			const commands = createMotionscaperPropertyCommands({ project, compositionId: composition.id, layerId: layer.id, propertyPath: current.path, edit: { type: 'replace-property', property: create() } });
+			if (commands.length) await onEdit(commands);
 			setPointDraft(null);
 			onCommitted?.();
 		});

@@ -6,6 +6,7 @@ import { editMotionKeyframes, pasteMotionKeyframes, type MotionKeyframeClipboard
 import type { MotionProperty } from '../common/editor/motion-property.ts';
 import type { Rational } from '../common/editor/timeline-time.ts';
 import { freezeMotionValue, motionId } from '../common/editor/motion-values.ts';
+import { sameProjectSnapshot } from '../common/editor/storage/project-snapshot-equality.ts';
 import { normalizeMotionscaperProject } from './editor-project-validation.ts';
 import { applyMotionscaperCommands, type MotionscaperProjectCommand } from './editor-project-commands.ts';
 
@@ -21,6 +22,8 @@ export function createMotionscaperPropertyCommands(options: Readonly<{ project: 
 	const current = motionLayerProperties(layer).find(({ path }) => path === options.propertyPath); if (!current) throw new ReferenceError(`Motion property ${options.propertyPath} is missing.`);
 	const edit = options.edit; const property = edit.type === 'replace-property' ? edit.property : edit.type === 'paste-keys'
 		? pasteMotionKeyframes(current.property, edit.clipboard, { atFrame: edit.atFrame, frameRate: composition.frameRate, mode: edit.mode }) : editMotionKeyframes(current.property, edit);
-	const commands: readonly MotionscaperProjectCommand[] = [{ type: 'layer/replace', compositionId, layer: replaceMotionLayerProperty(layer, options.propertyPath, property) }];
+	const replacement = replaceMotionLayerProperty(layer, options.propertyPath, property);
+	if (sameProjectSnapshot(current.property, property)) return Object.freeze([]);
+	const commands: readonly MotionscaperProjectCommand[] = [{ type: 'layer/replace', compositionId, layer: replacement }];
 	applyMotionscaperCommands(project, commands); return freezeMotionValue(commands);
 }
