@@ -26,7 +26,15 @@ test('menu mask edits, registered keying and saved ordered intent change actual 
 	await close(page); const masked = await pixels(page); expect(masked[(50 * 100 + 25) * 4 + 3]).toBe(255); expect(masked[(50 * 100 + 75) * 4 + 3]).toBe(0);
 	await menu(page, 'Layer', 'Masks and Compositing'); await dialog.getByRole('combobox', { name: 'Effect type', exact: true }).selectOption('chroma-key'); await dialog.getByRole('button', { name: 'Add Effect', exact: true }).click();
 	await expect(dialog.locator('[data-motion-effect]')).toHaveCount(1); await close(page); expect((await pixels(page)).every((value, i) => i % 4 !== 3 || value === 0)).toBe(true);
-	await menu(page, 'Layer', 'Masks and Compositing'); await dialog.getByLabel('Effect enabled', { exact: true }).uncheck(); await dialog.getByRole('button', { name: 'Apply Effect', exact: true }).click(); await close(page); expect(await pixels(page)).toEqual(masked);
+	await menu(page, 'Layer', 'Masks and Compositing');
+	const invert = dialog.getByLabel('Invert mask', { exact: true });
+	await invert.check();
+	await dialog.getByLabel('Effect enabled', { exact: true }).uncheck();
+	const applyEffect = dialog.getByRole('button', { name: 'Apply Effect', exact: true });
+	await applyEffect.click();
+	await expect(applyEffect).toBeEnabled();
+	await expect(invert).toBeChecked();
+	await close(page); expect(await pixels(page)).toEqual(masked);
 	await menu(page, 'File', 'Save'); await expect(page.locator('[data-motion-save-status]')).toHaveText('Saved on this device'); await page.reload(); await menu(page, 'File', 'Project Library'); await page.getByRole('button', { name: 'Untitled Composition', exact: true }).click(); expect(await pixels(page)).toEqual(masked);
 	await menu(page, 'Layer', 'Masks and Compositing'); await dialog.getByLabel('Invert mask', { exact: true }).check(); await dialog.getByRole('button', { name: 'Apply Mask', exact: true }).click(); await close(page); const inverted = await pixels(page); expect(inverted[(50 * 100 + 25) * 4 + 3]).toBe(0); expect(inverted[(50 * 100 + 75) * 4 + 3]).toBe(255);
 });

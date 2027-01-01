@@ -35,7 +35,7 @@ export default function MotionCompositingDialog({ copy, project, busy, canUndo, 
 			{layer.kind === 'adjustment' && <fieldset disabled={disabled} className="motionscaper-timeline-actions"><legend>{copy.motionscaperAdjustment}</legend>
 				<p>{copy.motionscaperAdjustmentHint}</p><Button variant="secondary" onClick={() => edit({ type: 'adjustment-targets' })}>{copy.motionscaperAdjustmentTargets}</Button>
 			</fieldset>}
-			<MotionMasksPanel key={`mask/${layer.id}`} copy={copy} revision={project.revision} masks={layer.masks} width={size[0]} height={size[1]} disabled={disabled} onEdit={edit} onError={failed} />
+			<MotionMasksPanel key={`mask/${composition.id}/${layer.id}`} copy={copy} masks={layer.masks} width={size[0]} height={size[1]} disabled={disabled} onEdit={edit} onError={failed} />
 			<MotionEffectsPanel key={`effect/${layer.id}`} copy={copy} revision={project.revision} effects={layer.effects} width={size[0]} height={size[1]} disabled={disabled} onEdit={edit} onError={failed} />
 		</>}
 		{!layer && <p>{copy.motionscaperCompositingEmpty}</p>}

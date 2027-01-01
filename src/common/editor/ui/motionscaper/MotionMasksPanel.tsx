@@ -7,10 +7,11 @@ import { motionEllipsePath, motionRectanglePath } from '../../motion-shape-primi
 import { createMotionAuthoredMask, type MotionscaperCompositingEdit } from '../../../../motionscaper/editor-compositing-commands.ts';
 import { parseMotionNumberInput } from './motion-exact-input.ts';
 
-type Props = Readonly<{ copy: Readonly<Record<string, string>>; masks: readonly MotionMask[]; width: number; height: number; revision: number; disabled: boolean; onEdit: (edit: MotionscaperCompositingEdit) => void; onError: (error: unknown) => void }>;
-export default function MotionMasksPanel({ copy, masks, width, height, revision, disabled, onEdit, onError }: Props) {
+type Props = Readonly<{ copy: Readonly<Record<string, string>>; masks: readonly MotionMask[]; width: number; height: number; disabled: boolean; onEdit: (edit: MotionscaperCompositingEdit) => void; onError: (error: unknown) => void }>;
+export default function MotionMasksPanel({ copy, masks, width, height, disabled, onEdit, onError }: Props) {
 	const [selected, setSelected] = useState(''); const [kind, setKind] = useState('rectangle'); const [fields, setFields] = useState(['0', '0', String(width), String(height)]);
 	const value = masks.find(({ id }) => id === selected) ?? masks[0]; const index = value ? masks.indexOf(value) : -1;
+	const settingsKey = value ? JSON.stringify([value.id, value.operation, value.inverted, value.opacity.value, ...value.feather.value, value.expansion.value]) : undefined;
 	const reorder = (delta: number) => { const ids = masks.map(({ id }) => id); [ids[index], ids[index + delta]] = [ids[index + delta], ids[index]]; onEdit({ type: 'mask', change: { type: 'reorder', ids } }); };
 	const add = () => { try {
 		const [x, y, w, h] = fields.map(parseMotionNumberInput) as [number, number, number, number];
@@ -26,7 +27,7 @@ export default function MotionMasksPanel({ copy, masks, width, height, revision,
 			{fields.map((field, i) => <label key={i}>{copy[`motionscaperMaskField_${i}`]}<EditorInput value={field} onChange={(event) => setFields(fields.map((entry, index) => index === i ? event.currentTarget.value : entry))} /></label>)}
 			<Button variant="secondary" onClick={add}>{copy.motionscaperAddMask}</Button>
 		</fieldset>
-		{value && <MaskForm key={`${value.id}/${revision}`} copy={copy} value={value} disabled={disabled} onError={onError} onSubmit={(next) => onEdit({ type: 'mask', change: { type: 'replace', value: next } })} />}
+		{value && <MaskForm key={settingsKey} copy={copy} value={value} disabled={disabled} onError={onError} onSubmit={(next) => onEdit({ type: 'mask', change: { type: 'replace', value: next } })} />}
 	</section>;
 }
 function MaskForm({ copy, value, disabled, onSubmit, onError }: Readonly<{ copy: Props['copy']; value: MotionMask; disabled: boolean; onSubmit: (mask: MotionMask) => void; onError: Props['onError'] }>) {
