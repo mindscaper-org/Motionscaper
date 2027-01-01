@@ -24,7 +24,7 @@ export default function MotionPropertyDialog({ copy, project, busy, canUndo, can
 	const id = useId(); const [compositionId, setCompositionId] = useState(project.primaryCompositionId); const [layerId, setLayerId] = useState('');
 	const [path, setPath] = useState('transform.position'); const [channel, setChannel] = useState(0); const [selected, setSelected] = useState<readonly Rational[]>([]);
 	const [at, setAt] = useState('0'); const [value, setValue] = useState('0'); const [delta, setDelta] = useState('1'); const [shape, setShape] = useState<InterpolationShape['kind']>('linear');
-	const [handles, setHandles] = useState<readonly string[]>(['', '', '', '']); const [error, setError] = useState<string | null>(null); const [working, setWorking] = useState(false);
+	const [handles, setHandles] = useState<Readonly<Partial<Record<number, string>>>>({}); const [error, setError] = useState<string | null>(null); const [working, setWorking] = useState(false);
 	const composition = project.compositions.find((entry) => entry.id === compositionId) ?? project.compositions[0];
 	const layer = composition.layers.find((entry) => entry.id === layerId) ?? composition.layers[0];
 	const properties = layer ? motionLayerProperties(layer).filter((entry): entry is typeof entry & { readonly property: MotionNumericProperty } => entry.property.kind !== 'path') : [];
@@ -37,7 +37,7 @@ export default function MotionPropertyDialog({ copy, project, busy, canUndo, can
 	const begin = from >= 0 ? curve?.anchors[from] : undefined; const end = from >= 0 ? curve?.anchors[from + 1] : undefined;
 	const segment = from >= 0 ? curve?.segments[from] : undefined;
 	const disabled = busy || working;
-	const reset = () => { setSelected([]); setHandles(['', '', '', '']); setError(null); };
+	const reset = () => { setSelected([]); setHandles({}); setError(null); };
 	const run = async (operation: () => Promise<void>) => { setError(null); setWorking(true); try { await operation(); } catch (failure) { setError(failure instanceof Error ? failure.message : copy.motionscaperFailed); } finally { setWorking(false); } };
 	const edit = (create: () => MotionscaperPropertyEdit) => {
 		if (!layer || !current) return;
@@ -52,6 +52,7 @@ export default function MotionPropertyDialog({ copy, project, busy, canUndo, can
 		if (index % 2 === 0) return format(point?.position ?? addRationals(begin.position, multiplyRationals(subtractRationals(end.position, begin.position), { num: index < 2 ? 1 : 2, den: 3 })));
 		return String(point?.value ?? begin.value + (end.value - begin.value) * (index < 2 ? 1 : 2) / 3);
 	};
+	const handleValue = (index: number) => handles[index] ?? handleDefault(index);
 	return <AudioEditorDialogShell title={copy.motionscaperProperties} onClose={disabled ? undefined : onClose} width={900} initialFocus="[data-motion-property]" bodyClassName="kw-audio-editor-dialog__body audio-editor-controlled-dialog__body motionscaper-property-body"
 		footer={<DialogFooter className="audio-editor-dialog-footer" rightContent={<Button variant="secondary" disabled={disabled} onClick={onClose}>{copy.motionscaperClose}</Button>} />}>
 		<fieldset disabled={disabled} className="motionscaper-timeline-actions"><legend>{copy.motionscaperPropertySelection}</legend>
@@ -86,7 +87,7 @@ export default function MotionPropertyDialog({ copy, project, busy, canUndo, can
 			</fieldset>
 			<ul className="motionscaper-keyframe-list">{curve?.anchors.map((anchor, index) => <li key={`${anchor.position.num}/${anchor.position.den}`} data-motion-keyframe-row data-motion-interpolation={curve.segments[index]?.kind ?? 'none'}>
 				<label><EditorInput type="checkbox" checked={chosen.some((position) => compareRationals(position, anchor.position) === 0)} disabled={disabled} onChange={(event) => {
-					setSelected(event.currentTarget.checked ? [...chosen, anchor.position] : chosen.filter((position) => compareRationals(position, anchor.position) !== 0)); setHandles(['', '', '', '']);
+					setSelected(event.currentTarget.checked ? [...chosen, anchor.position] : chosen.filter((position) => compareRationals(position, anchor.position) !== 0)); setHandles({});
 				}} />{copy.motionscaperKeyframe} {format(anchor.position)}</label>
 				<span>{anchor.value}</span><span>{copy[`motionscaperInterpolation_${curve.segments[index]?.kind ?? 'none'}`]}</span>
 			</li>)}</ul>
@@ -94,9 +95,9 @@ export default function MotionPropertyDialog({ copy, project, busy, canUndo, can
 				<label htmlFor={`${id}-interpolation`}>{copy.motionscaperInterpolation}</label><EditorSelect id={`${id}-interpolation`} value={shape} onChange={(event) => setShape(event.currentTarget.value as InterpolationShape['kind'])}>
 					{(['hold', 'linear', 'eased', 'bezier'] as const).map((kind) => <option key={kind} value={kind}>{copy[`motionscaperInterpolation_${kind}`]}</option>)}
 				</EditorSelect>
-				{shape === 'bezier' && [0, 1, 2, 3].map((index) => <label key={index}>{copy[`motionscaperBezier_${index}`]}<EditorInput value={handles[index] || handleDefault(index)} onChange={(event) => setHandles(handles.map((entry, offset) => offset === index ? event.currentTarget.value : entry))} /></label>)}
+				{shape === 'bezier' && [0, 1, 2, 3].map((index) => <label key={index}>{copy[`motionscaperBezier_${index}`]}<EditorInput value={handleValue(index)} onChange={(event) => setHandles({ ...handles, [index]: event.currentTarget.value })} /></label>)}
 				<Button variant="secondary" onClick={() => edit(() => ({ type: 'interpolation', fromPosition: begin!.position, channels: [activeChannel], shape: shape === 'bezier'
-					? { kind: shape, control1: { position: exact(handles[0] || handleDefault(0)), value: number(handles[1] || handleDefault(1)) }, control2: { position: exact(handles[2] || handleDefault(2)), value: number(handles[3] || handleDefault(3)) } } : { kind: shape } }))}>{copy.motionscaperApplyInterpolation}</Button>
+					? { kind: shape, control1: { position: exact(handleValue(0)), value: number(handleValue(1)) }, control2: { position: exact(handleValue(2)), value: number(handleValue(3)) } } : { kind: shape } }))}>{copy.motionscaperApplyInterpolation}</Button>
 			</fieldset>
 		</>}
 		{!property && <p>{copy.motionscaperNoLayers}</p>}
