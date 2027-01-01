@@ -138,7 +138,7 @@ export class MotionscaperDocumentSession {
 			if (!composition) throw new Error('The primary composition is unavailable.');
 			await this.#edit([
 				{ type: 'project/rename', title: settings.title },
-				{ type: 'composition/replace', composition: { ...composition, name: settings.title,
+				{ type: 'composition/replace', composition: { ...composition,
 					width: settings.width, height: settings.height, frameRate: settings.frameRate, durationFrames: settings.durationFrames } },
 			], []);
 		});

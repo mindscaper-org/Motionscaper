@@ -49,6 +49,39 @@ test('nesting a composition preserves its unapplied settings draft', async ({ pa
 	await expect(name).toHaveValue('Child');
 });
 
+test('project settings preserve the separately named primary composition', async ({ page }) => {
+	await page.goto('/embed/en/');
+	await menu(page, 'File', 'New Composition');
+	await page.getByLabel('Project title', { exact: true }).fill('Launch package');
+	await page.getByRole('button', { name: 'Create', exact: true }).click();
+	await expect(page.getByRole('dialog')).toHaveCount(0);
+	await menu(page, 'File', 'Compositions');
+	const manager = page.getByRole('dialog', { name: 'Compositions', exact: true });
+	const names = manager.getByRole('combobox', { name: 'Composition', exact: true }).locator('option');
+	await manager.getByLabel('Composition name', { exact: true }).fill('Independent outro');
+	await manager.getByRole('button', { name: 'Create Empty Composition', exact: true }).click();
+	await expect(names).toHaveText(['Launch package', 'Independent outro']);
+	const primary = manager.getByRole('button', { name: 'Set as Primary Composition', exact: true });
+	await primary.click();
+	await expect(primary).toBeDisabled();
+	await close(page);
+	await menu(page, 'View', 'Composition Settings');
+	const settings = page.getByRole('dialog', { name: 'Composition Settings', exact: true });
+	await settings.getByLabel('Width', { exact: true }).fill('240');
+	await settings.getByRole('button', { name: 'Apply', exact: true }).click();
+	await expect(settings).toHaveCount(0);
+	await expect(page.locator('[data-motion-workspace]')).toContainText('240 × 1080');
+	await menu(page, 'File', 'Compositions');
+	await expect(names).toHaveText(['Launch package', 'Independent outro']);
+	await close(page);
+	await menu(page, 'View', 'Composition Settings');
+	await settings.getByLabel('Project title', { exact: true }).fill('Updated launch package');
+	await settings.getByRole('button', { name: 'Apply', exact: true }).click();
+	await expect(page.locator('[data-motion-project-title]')).toHaveText('Updated launch package');
+	await menu(page, 'File', 'Compositions');
+	await expect(names).toHaveText(['Launch package', 'Independent outro']);
+});
+
 async function openSharedLayerArchive(page: Page): Promise<void> {
 	const base = createMotionscaperProject({ id: 'p', title: 'First', compositionId: 'first', width: 100, height: 100, durationFrames: 30 });
 	const composition = base.compositions[0]!;
