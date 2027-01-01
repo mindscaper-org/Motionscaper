@@ -31,12 +31,25 @@ test('menu text style, retained font, layout and runs render and survive undo an
 	expect(bold.every((value, index) => index % 4 !== 1 && index % 4 !== 2 || value === 0)).toBe(true);
 	await menu(page, 'Layer', 'Text and Appearance'); await dialog.getByRole('button', { name: 'Undo', exact: true }).click(); await close(page); expect(await pixels(page)).toEqual(before);
 	await menu(page, 'Layer', 'Text and Appearance'); await dialog.getByRole('button', { name: 'Redo', exact: true }).click();
-	await dialog.getByRole('combobox', { name: 'Alignment', exact: true }).selectOption('center'); await dialog.getByRole('spinbutton', { name: 'Line height', exact: true }).fill('1.5'); await dialog.getByRole('button', { name: 'Apply Text Layout', exact: true }).click();
+	const text = dialog.getByRole('textbox', { name: 'Text', exact: true });
+	const alignment = dialog.getByRole('combobox', { name: 'Alignment', exact: true });
+	const applyLayout = dialog.getByRole('button', { name: 'Apply Text Layout', exact: true });
+	await text.fill('Motion layout draft');
+	await alignment.selectOption('center');
+	await dialog.getByRole('spinbutton', { name: 'Line height', exact: true }).fill('1.5');
+	await applyLayout.click();
+	await expect(applyLayout).toBeEnabled();
+	await expect(text).toHaveValue('Motion layout draft');
+	await alignment.selectOption('right');
+	await dialog.getByRole('button', { name: 'Apply Text Style', exact: true }).click();
+	await expect(dialog.getByRole('combobox', { name: 'Text run', exact: true }).locator('option:checked')).toHaveText('1: Motion layout draft');
+	await expect(alignment).toHaveValue('right');
+	await applyLayout.click();
 	await dialog.getByRole('button', { name: 'Add Text Run', exact: true }).click(); await dialog.getByRole('textbox', { name: 'Text', exact: true }).fill('!'); await dialog.getByRole('button', { name: 'Apply Text Style', exact: true }).click();
 	await expect(dialog.getByRole('combobox', { name: 'Text run', exact: true }).locator('option')).toHaveCount(2); await close(page); const final = await pixels(page); expect(final).not.toEqual(bold);
 	await saveReopen(page); expect(await pixels(page)).toEqual(final); await menu(page, 'Layer', 'Text and Appearance');
-	await expect(dialog.getByRole('combobox', { name: 'Font face', exact: true }).locator('option:checked')).toContainText('Bold'); await expect(dialog.getByRole('textbox', { name: 'Text', exact: true })).toHaveValue('motion');
-	await expect(dialog.getByRole('combobox', { name: 'Text run', exact: true }).locator('option')).toHaveCount(2); await expect(dialog.getByRole('combobox', { name: 'Alignment', exact: true })).toHaveValue('center'); await expect(dialog.getByRole('spinbutton', { name: 'Line height', exact: true })).toHaveValue('1.5');
+	await expect(dialog.getByRole('combobox', { name: 'Font face', exact: true }).locator('option:checked')).toContainText('Bold'); await expect(text).toHaveValue('Motion layout draft');
+	await expect(dialog.getByRole('combobox', { name: 'Text run', exact: true }).locator('option')).toHaveCount(2); await expect(alignment).toHaveValue('right'); await expect(dialog.getByRole('spinbutton', { name: 'Line height', exact: true })).toHaveValue('1.5');
 });
 test('menu gradients and strokes change actual pixels and retain appearance on reopen', async ({ page }: { page: Page }) => {
 	await create(page, 'New Rectangle'); await menu(page, 'Layer', 'Text and Appearance'); const dialog = page.getByRole('dialog', { name: 'Text and Appearance', exact: true });

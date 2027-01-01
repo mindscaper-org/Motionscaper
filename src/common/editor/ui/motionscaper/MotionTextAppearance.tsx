@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { EditorInput, EditorSelect, EditorTextarea } from '../EditorNativeControls.tsx';
-import { useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { Button } from '@soundscaper/design-system/Button';
 import type { MotionAsset } from '../../motion-asset.ts';
 import type { MotionTextDocument, MotionTextRun } from '../../motion-composition.ts';
@@ -8,7 +8,7 @@ import { motionColor, motionScalar } from '../../motion-property.ts';
 import type { MotionscaperAppearanceEdit } from '../../../../motionscaper/editor-appearance-commands.ts';
 import { MotionAppearanceColor, MotionAppearanceNumber, motionAppearanceColorDraft, parseMotionAppearanceColor, type MotionAppearanceCopy } from './MotionAppearanceFields.tsx';
 import { parseMotionNumberInput } from './motion-exact-input.ts';
-type Props = Readonly<{ copy: MotionAppearanceCopy; document: MotionTextDocument; fonts: readonly MotionAsset[]; revision: number; disabled: boolean;
+type Props = Readonly<{ copy: MotionAppearanceCopy; document: MotionTextDocument; fonts: readonly MotionAsset[]; disabled: boolean;
 	onEdit: (edit: MotionscaperAppearanceEdit) => void; onError: (error: unknown) => void; onImportFont: (file: File, style: string, edit: Extract<MotionscaperAppearanceEdit, { type: 'text-run' }>) => void }>;
 export default function MotionTextAppearance(props: Props) {
 	const { copy, document, disabled, onEdit } = props; const [selected, setSelected] = useState(0); const index = Math.min(selected, document.runs.length - 1), run = document.runs[index];
@@ -20,13 +20,23 @@ export default function MotionTextAppearance(props: Props) {
 			<Button variant="secondary" disabled={index === 0} onClick={() => { onEdit({ type: 'move-text-run', index, toIndex: index - 1 }); setSelected(index - 1); }}>{copy.motionscaperMoveEarlier}</Button>
 			<Button variant="secondary" disabled={index === document.runs.length - 1} onClick={() => { onEdit({ type: 'move-text-run', index, toIndex: index + 1 }); setSelected(index + 1); }}>{copy.motionscaperMoveLater}</Button>
 		</fieldset>
-		<TextRunForm key={`${index}/${props.revision}`} {...props} run={run} index={index} />
-		<TextLayoutForm key={`layout/${props.revision}`} {...props} />
+		<TextRunForm key={index} {...props} run={run} index={index} />
+		<TextLayoutForm key={JSON.stringify([document.align, document.lineHeight.value, ...document.boxSize.value])} {...props} />
 	</section>;
 }
 function TextRunForm({ copy, run, index, fonts, disabled, onEdit, onError, onImportFont }: Props & Readonly<{ run: MotionTextRun; index: number }>) {
-	const [text, setText] = useState(run.text); const [font, setFont] = useState(run.fontAssetId); const [size, setSize] = useState(String(run.fontSize.value));
-	const [tracking, setTracking] = useState(String(run.tracking.value)); const [color, setColor] = useState(() => motionAppearanceColorDraft(run.color.value)); const [style, setStyle] = useState('Regular');
+	const { text: authoredText, fontAssetId: authoredFont } = run;
+	const authoredSize = String(run.fontSize.value), authoredTracking = String(run.tracking.value);
+	const [red, green, blue, alpha] = run.color.value;
+	const [text, setText] = useState(authoredText); const [font, setFont] = useState(authoredFont); const [size, setSize] = useState(authoredSize);
+	const [tracking, setTracking] = useState(authoredTracking); const [color, setColor] = useState(() => motionAppearanceColorDraft([red, green, blue, alpha])); const [style, setStyle] = useState('Regular');
+	useLayoutEffect(() => {
+		setText(authoredText);
+		setFont(authoredFont);
+		setSize(authoredSize);
+		setTracking(authoredTracking);
+		setColor(motionAppearanceColorDraft([red, green, blue, alpha]));
+	}, [authoredText, authoredFont, authoredSize, authoredTracking, red, green, blue, alpha]);
 	const draft = (): Extract<MotionscaperAppearanceEdit, { type: 'text-run' }> => ({ type: 'text-run', index, text, fontAssetId: font, fontSize: parseMotionNumberInput(size), tracking: parseMotionNumberInput(tracking), color: parseMotionAppearanceColor(color) });
 	const submit = () => { try { onEdit(draft()); } catch (error) { onError(error); } };
 	return <fieldset disabled={disabled} className="motionscaper-timeline-actions"><legend>{copy.motionscaperTextRun} {index + 1}</legend>
